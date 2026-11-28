@@ -117,6 +117,29 @@ export default defineConfig({
                 rules: { '2flex/no-internal-import': 'off' },
             },
             {
+                // the registry holds the blocks that are copied into the
+                // projects of the users, they import the library by its name
+                files: ['packages/registry/blocks/**'],
+                rules: { '2flex/no-internal-import': 'off' },
+            },
+            {
+                // the blocks of the registry are tested like the library is
+                files: ['packages/registry/tests/**'],
+                rules: {
+                    'vitest/no-focused-tests': 'error',
+                    'vitest/no-disabled-tests': 'error',
+                    'vitest/no-identical-title': 'error',
+                    'vitest/no-standalone-expect': 'error',
+                    'vitest/require-top-level-describe': 'error',
+                    'vitest/consistent-test-it': 'error',
+                    // the suites name the class under test in PascalCase
+                    'vitest/prefer-lowercase-title': 'off',
+                    // the tests assert on the behavior of loosely typed
+                    // values and cast them on purpose
+                    'typescript/no-explicit-any': 'off',
+                },
+            },
+            {
                 // `BlockConstructor` describes a constructor signature and
                 // cannot be expressed without `any`
                 files: ['packages/2flex-react/src/types.ts'],

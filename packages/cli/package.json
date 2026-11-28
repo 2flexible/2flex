@@ -1,0 +1,47 @@
+{
+    "name": "@2flexible/cli",
+    "version": "0.1.0",
+    "description": "The command line of the custom blocks of 2flex.",
+    "author": "nazarovabuzar",
+    "license": "MIT",
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/2flexible/2flex.git",
+        "directory": "packages/cli"
+    },
+    "homepage": "https://2flexible/2flex",
+    "type": "module",
+    "bin": {
+        "2flex": "bin/2flex.mjs"
+    },
+    "files": [
+        "bin",
+        "lib",
+        "src",
+        "!src/tests"
+    ],
+    "keywords": [
+        "2flexible",
+        "2flex",
+        "canvas",
+        "blocks",
+        "cli",
+        "registry"
+    ],
+    "scripts": {
+        "clean": "premove ./lib ./tsbuild ./coverage",
+        "lint": "vp lint",
+        "format": "vp fmt",
+        "build": "vp pack --tsconfig tsconfig.json",
+        "watch": "vp pack --tsconfig tsconfig.json --watch",
+        "compile": "tsc --build",
+        "test": "vp test",
+        "test:ci": "vp test --run"
+    },
+    "devDependencies": {
+        "@types/node": "catalog:",
+        "premove": "^4.0.0",
+        "vite": "catalog:",
+        "vite-plus": "catalog:"
+    }
+}

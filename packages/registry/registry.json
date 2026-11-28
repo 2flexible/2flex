@@ -1,0 +1,106 @@
+{
+    "$schema": "https://2flexible-new.com/registry/schema.json",
+    "name": "2flex",
+    "homepage": "https://2flexible.com/2flex",
+    "items": [
+        {
+            "name": "checkbox",
+            "type": "block",
+            "title": "Checkbox",
+            "description": "A box that is checked and unchecked with a click.",
+            "dependencies": [],
+            "itemDependencies": [],
+            "block": "CheckboxBlock",
+            "files": [
+                {
+                    "path": "blocks/checkbox/checkbox.ts",
+                    "target": "checkbox/checkbox.ts",
+                    "exports": ["CheckboxBlock"]
+                }
+            ]
+        },
+        {
+            "name": "checkbox-react",
+            "type": "block",
+            "title": "Checkbox for React",
+            "description": "A box that is checked and unchecked with a click, as a react component.",
+            "dependencies": [],
+            "itemDependencies": ["checkbox"],
+            "variant": "react",
+            "block": "CheckboxBlock",
+            "files": [
+                {
+                    "path": "blocks/checkbox/checkbox.react.ts",
+                    "target": "checkbox/checkbox.react.ts",
+                    "exports": ["Checkbox"]
+                }
+            ]
+        },
+        {
+            "name": "input",
+            "type": "block",
+            "title": "Input",
+            "description": "A field of text that can be edited on the canvas.",
+            "dependencies": [],
+            "itemDependencies": [],
+            "block": "InputBlock",
+            "files": [
+                {
+                    "path": "blocks/input/input.ts",
+                    "target": "input/input.ts",
+                    "exports": ["InputBlock"]
+                }
+            ]
+        },
+        {
+            "name": "input-react",
+            "type": "block",
+            "title": "Input for React",
+            "description": "A field of text that can be edited on the canvas, as a react component.",
+            "dependencies": [],
+            "itemDependencies": ["input"],
+            "variant": "react",
+            "block": "InputBlock",
+            "files": [
+                {
+                    "path": "blocks/input/input.react.ts",
+                    "target": "input/input.react.ts",
+                    "exports": ["Input"]
+                }
+            ]
+        },
+        {
+            "name": "selectbox",
+            "type": "block",
+            "title": "Selectbox",
+            "description": "A box that holds a list of values, one of them is selected.",
+            "dependencies": [],
+            "itemDependencies": [],
+            "block": "SelectboxBlock",
+            "files": [
+                {
+                    "path": "blocks/selectbox/selectbox.ts",
+                    "target": "selectbox/selectbox.ts",
+                    "exports": ["SelectboxBlock"]
+                }
+            ]
+        },
+        {
+            "name": "selectbox-react",
+            "type": "block",
+            "title": "Selectbox for React",
+            "description": "A box that holds a list of values, one of them is selected, as a react component.",
+            "dependencies": [],
+            "itemDependencies": ["selectbox"],
+            "variant": "react",
+            "block": "SelectboxBlock",
+            "files": [
+                {
+                    "path": "blocks/selectbox/selectbox.react.ts",
+                    "target": "selectbox/selectbox.react.ts",
+                    "exports": ["Selectbox"]
+                }
+            ]
+        }
+    ]
+}

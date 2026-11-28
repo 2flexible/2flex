@@ -624,6 +624,48 @@ importers:
         specifier: 'catalog:'
         version: 5.1.0(@types/node@24.0.13)(@vitest/browser-playwright@5.1.0(@voidzero-dev/vite-plus-core@8.3.8000(@types/node@24.0.13)(typescript@5.8.3)(yaml@2.9.1))(playwright@1.62.1)(vitest@5.1.0))(@vitest/browser-preview@5.1.0)(@vitest/coverage-v8@5.1.0(@vitest/browser@5.1.0)(vitest@5.1.0))(@vitest/ui@5.1.0(vitest@5.1.0))(@voidzero-dev/vite-plus-core@8.3.8000(@types/node@24.0.13)(typescript@5.8.3)(yaml@2.9.1))(jsdom@29.0.2(canvas@3.2.3))
 
+  packages/cli:
+    devDependencies:
+      '@types/node':
+        specifier: 'catalog:'
+        version: 24.0.13
+      premove:
+        specifier: ^4.0.0
+        version: 4.0.0
+      vite:
+        specifier: 'catalog:'
+        version: '@voidzero-dev/vite-plus-core@8.3.8000(@types/node@24.0.13)(typescript@5.8.3)(yaml@2.9.1)'
+      vite-plus:
+        specifier: 'catalog:'
+        version: 1.7.0(@types/node@24.0.13)(@vitest/browser-playwright@5.1.0(@voidzero-dev/vite-plus-core@8.3.8000(@types/node@24.0.13)(typescript@5.8.3)(yaml@2.9.1))(playwright@1.62.1)(vitest@5.1.0))(@vitest/coverage-v8@5.1.0(@vitest/browser@5.1.0)(vitest@5.1.0))(@vitest/ui@5.1.0(vitest@5.1.0))(jsdom@29.0.2(canvas@3.2.3))(playwright@1.62.1)(typescript@5.8.3)(yaml@2.9.1)
+
+  packages/registry:
+    devDependencies:
+      '@2flexible/2flex':
+        specifier: workspace:*
+        version: link:../2flex
+      '@2flexible/2flex-react':
+        specifier: workspace:*
+        version: link:../2flex-react
+      '@vitest/browser':
+        specifier: 'catalog:'
+        version: 5.1.0(@voidzero-dev/vite-plus-core@8.3.8000(@types/node@24.0.13)(typescript@5.8.3)(yaml@2.9.1))(vitest@5.1.0)
+      '@vitest/browser-playwright':
+        specifier: 'catalog:'
+        version: 5.1.0(@voidzero-dev/vite-plus-core@8.3.8000(@types/node@24.0.13)(typescript@5.8.3)(yaml@2.9.1))(playwright@1.62.1)(vitest@5.1.0)
+      playwright:
+        specifier: 'catalog:'
+        version: 1.62.1
+      vite:
+        specifier: 'catalog:'
+        version: '@voidzero-dev/vite-plus-core@8.3.8000(@types/node@24.0.13)(typescript@5.8.3)(yaml@2.9.1)'
+      vite-plus:
+        specifier: 'catalog:'
+        version: 1.7.0(@types/node@24.0.13)(@vitest/browser-playwright@5.1.0(@voidzero-dev/vite-plus-core@8.3.8000(@types/node@24.0.13)(typescript@5.8.3)(yaml@2.9.1))(playwright@1.62.1)(vitest@5.1.0))(@vitest/coverage-v8@5.1.0(@vitest/browser@5.1.0)(vitest@5.1.0))(@vitest/ui@5.1.0(vitest@5.1.0))(jsdom@29.0.2(canvas@3.2.3))(playwright@1.62.1)(typescript@5.8.3)(yaml@2.9.1)
+      vitest:
+        specifier: 'catalog:'
+        version: 5.1.0(@types/node@24.0.13)(@vitest/browser-playwright@5.1.0(@voidzero-dev/vite-plus-core@8.3.8000(@types/node@24.0.13)(typescript@5.8.3)(yaml@2.9.1))(playwright@1.62.1)(vitest@5.1.0))(@vitest/browser-preview@5.1.0)(@vitest/coverage-v8@5.1.0(@vitest/browser@5.1.0)(vitest@5.1.0))(@vitest/ui@5.1.0(vitest@5.1.0))(@voidzero-dev/vite-plus-core@8.3.8000(@types/node@24.0.13)(typescript@5.8.3)(yaml@2.9.1))(jsdom@29.0.2(canvas@3.2.3))
+
 packages:
 
   '@asamuzakjp/css-color@5.1.10':
