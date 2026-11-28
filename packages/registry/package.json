@@ -1,0 +1,38 @@
+{
+    "name": "@2flexible/registry",
+    "version": "0.0.0",
+    "private": true,
+    "description": "The registry of the custom blocks of 2flex.",
+    "author": "nazarovabuzar",
+    "license": "MIT",
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/2flexible/2flex.git",
+        "directory": "packages/registry"
+    },
+    "homepage": "https://2flexible/2flex",
+    "type": "module",
+    "keywords": [
+        "2flexible",
+        "2flex",
+        "canvas",
+        "blocks",
+        "registry"
+    ],
+    "scripts": {
+        "lint": "vp lint",
+        "format": "vp fmt",
+        "test": "vp test",
+        "test:ci": "vp test --run"
+    },
+    "devDependencies": {
+        "@2flexible/2flex": "workspace:*",
+        "@2flexible/2flex-react": "workspace:*",
+        "@vitest/browser": "catalog:",
+        "@vitest/browser-playwright": "catalog:",
+        "playwright": "catalog:",
+        "vite": "catalog:",
+        "vite-plus": "catalog:",
+        "vitest": "catalog:"
+    }
+}

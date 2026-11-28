@@ -1,0 +1,476 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test'
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { dirname, join } from 'node:path'
+import { add } from '../../add'
+import {
+    DEFAULT_BLOCKS,
+    DEFAULT_IMPORT,
+    DEFAULT_REGISTRY,
+    loadConfig,
+} from '../../config'
+import { parseBarrel, renderBarrel, rewriteImports } from '../../files'
+import { resolveItems, type RegistrySource } from '../../registry'
+import { type CliConfig, type RegistryItem } from '../../types'
+
+const folders: string[] = []
+
+const createProject = async (files: Record<string, string>) => {
+    const folder = await mkdtemp(join(tmpdir(), '2flex-cli-'))
+    folders.push(folder)
+    for (const [path, content] of Object.entries(files)) {
+        const target = join(folder, path)
+        await mkdir(dirname(target), { recursive: true })
+        await writeFile(target, content, 'utf8')
+    }
+    return folder
+}
+
+const registryFiles = {
+    'registry/registry.json': JSON.stringify({
+        items: [
+            {
+                name: 'checkbox',
+                block: 'CheckboxBlock',
+                files: [
+                    {
+                        path: 'blocks/checkbox/checkbox.ts',
+                        target: 'checkbox/checkbox.ts',
+                        exports: ['CheckboxBlock'],
+                    },
+                ],
+            },
+            {
+                name: 'checkbox-react',
+                block: 'CheckboxBlock',
+                variant: 'react',
+                itemDependencies: ['checkbox'],
+                files: [
+                    {
+                        path: 'blocks/checkbox/checkbox.react.ts',
+                        target: 'checkbox/checkbox.react.ts',
+                        exports: ['Checkbox'],
+                    },
+                ],
+            },
+        ],
+    }),
+    'registry/blocks/checkbox/checkbox.ts':
+        "import { Block } from '@2flexible/2flex'\n",
+    'registry/blocks/checkbox/checkbox.react.ts':
+        "import { makeBlockComponent } from '@2flexible/2flex-react'\n",
+}
+
+/**
+ * A registry that is served by a website, every item is a file of its own
+ * with the content of the files of the block.
+ */
+const servedRegistryFiles = {
+    'registry/index.json': JSON.stringify({
+        items: [
+            {
+                name: 'checkbox',
+                block: 'CheckboxBlock',
+                files: [
+                    {
+                        path: 'blocks/checkbox/checkbox.ts',
+                        target: 'checkbox/checkbox.ts',
+                        exports: ['CheckboxBlock'],
+                    },
+                ],
+            },
+        ],
+    }),
+    'registry/checkbox.json': JSON.stringify({
+        name: 'checkbox',
+        block: 'CheckboxBlock',
+        files: [
+            {
+                path: 'blocks/checkbox/checkbox.ts',
+                target: 'checkbox/checkbox.ts',
+                exports: ['CheckboxBlock'],
+                content: "import { Block } from '@2flexible/2flex'\n",
+            },
+        ],
+    }),
+}
+
+const config = (overrides: Partial<CliConfig> = {}): CliConfig => ({
+    registry: DEFAULT_REGISTRY,
+    blocks: DEFAULT_BLOCKS,
+    import: DEFAULT_IMPORT,
+    reactImport: '@2flexible/2flex-react',
+    react: 'auto',
+    ...overrides,
+})
+
+describe('the configuration', () => {
+    afterEach(async () => {
+        await Promise.all(
+            folders.splice(0).map((folder) => rm(folder, { recursive: true }))
+        )
+    })
+
+    it('should use the defaults when the project has no configuration', async () => {
+        const folder = await createProject({})
+        const { config: found, found: exists } = await loadConfig(folder)
+        expect(exists).toBe(false)
+        expect(found.registry).toBe(DEFAULT_REGISTRY)
+        expect(found.blocks).toBe(DEFAULT_BLOCKS)
+        expect(found.import).toBe(DEFAULT_IMPORT)
+    })
+
+    it('should find the configuration in a parent folder', async () => {
+        const folder = await createProject({
+            '2flex.json': JSON.stringify({ blocks: 'app/blocks' }),
+            'app/page.ts': '',
+        })
+        const {
+            config: found,
+            root,
+            found: exists,
+        } = await loadConfig(join(folder, 'app'))
+        expect(exists).toBe(true)
+        expect(found.blocks).toBe('app/blocks')
+        expect(root).toBe(folder)
+    })
+
+    it('should fail when the configuration is not valid json', async () => {
+        const folder = await createProject({ '2flex.json': '{' })
+        await expect(loadConfig(folder)).rejects.toThrow(
+            /2flex\.json.*not valid JSON/
+        )
+    })
+})
+
+describe('the imports of a block', () => {
+    it('should keep the imports of the library', () => {
+        const content = "import { Block } from '@2flexible/2flex'\n"
+        expect(rewriteImports(content, config())).toBe(content)
+    })
+
+    it('should rewrite the import of the library', () => {
+        const content = "import { Block } from '@2flexible/2flex'\n"
+        expect(rewriteImports(content, config({ import: '@/lib/2flex' }))).toBe(
+            "import { Block } from '@/lib/2flex'\n"
+        )
+    })
+
+    it('should rewrite the import of the react bindings', () => {
+        const content =
+            "import { makeBlockComponent } from '@2flexible/2flex-react'\n"
+        expect(
+            rewriteImports(
+                content,
+                config({ reactImport: '@/lib/2flex-react' })
+            )
+        ).toBe("import { makeBlockComponent } from '@/lib/2flex-react'\n")
+    })
+})
+
+describe('the barrel of the blocks', () => {
+    it('should read the exports of a barrel', () => {
+        const parsed = parseBarrel(
+            "export { A } from './a'\nexport { B, C } from './b'\n"
+        )
+        expect(parsed).toEqual([
+            { names: ['A'], module: './a' },
+            { names: ['B', 'C'], module: './b' },
+        ])
+    })
+
+    it('should not read a barrel that holds something else', () => {
+        expect(parseBarrel('const a = 1\n')).toBeUndefined()
+    })
+
+    it('should write the exports in the order of their modules', () => {
+        const content = renderBarrel([
+            { names: ['B'], module: './b' },
+            { names: ['A'], module: './a' },
+        ])
+        expect(content).toBe(
+            "export { A } from './a'\nexport { B } from './b'\n"
+        )
+    })
+})
+
+describe('the items of a registry', () => {
+    const source = (items: RegistryItem[]): RegistrySource => ({
+        base: '/registry',
+        remote: false,
+        registry: { items },
+    })
+
+    it('should add the items a block needs before it', async () => {
+        const items = await resolveItems(
+            source([
+                {
+                    name: 'a',
+                    files: [],
+                    itemDependencies: ['b'],
+                },
+                { name: 'b', files: [] },
+            ]),
+            ['a']
+        )
+        expect(items.map((item) => item.name)).toEqual(['b', 'a'])
+    })
+
+    it('should fail when the registry has no item with that name', async () => {
+        await expect(resolveItems(source([]), ['ghost'])).rejects.toThrow(
+            /no item named "ghost"/
+        )
+    })
+
+    it('should fail when an item needs an item that is not there', async () => {
+        await expect(
+            resolveItems(
+                source([
+                    {
+                        name: 'a',
+                        files: [],
+                        itemDependencies: ['ghost'],
+                    },
+                ]),
+                ['a']
+            )
+        ).rejects.toThrow(/needs "ghost"/)
+    })
+
+    it('should read the content of a file of an item', async () => {
+        const items = await resolveItems(
+            source([
+                {
+                    name: 'a',
+                    files: [
+                        {
+                            path: 'blocks/a/a.ts',
+                            target: 'a/a.ts',
+                            content: 'my own block\n',
+                        },
+                    ],
+                },
+            ]),
+            ['a']
+        )
+        expect(items[0].files[0].content).toBe('my own block\n')
+    })
+})
+
+describe('the command that adds blocks', () => {
+    beforeEach(() => {
+        vi.spyOn(console, 'log').mockImplementation(() => undefined)
+    })
+
+    afterEach(async () => {
+        vi.restoreAllMocks()
+        await Promise.all(
+            folders.splice(0).map((folder) => rm(folder, { recursive: true }))
+        )
+    })
+
+    it('should write the blocks into the folder of the blocks', async () => {
+        const folder = await createProject({
+            '2flex.json': JSON.stringify({
+                registry: 'registry',
+                blocks: 'src/blocks',
+            }),
+            ...registryFiles,
+        })
+        await add({
+            command: 'add',
+            items: ['checkbox'],
+            overwrite: false,
+            cwd: folder,
+        })
+        const written = await readFile(
+            join(folder, 'src/blocks/checkbox/checkbox.ts'),
+            'utf8'
+        )
+        expect(written).toContain("from '@2flexible/2flex'")
+    })
+
+    it('should write the blocks of a registry that is served', async () => {
+        const folder = await createProject({
+            '2flex.json': JSON.stringify({
+                registry: 'registry',
+                blocks: 'src/blocks',
+            }),
+            ...servedRegistryFiles,
+        })
+        await add({
+            command: 'add',
+            items: ['checkbox'],
+            overwrite: false,
+            cwd: folder,
+        })
+        const written = await readFile(
+            join(folder, 'src/blocks/checkbox/checkbox.ts'),
+            'utf8'
+        )
+        expect(written).toContain("from '@2flexible/2flex'")
+    })
+
+    it('should write the barrel of the blocks', async () => {
+        const folder = await createProject({
+            '2flex.json': JSON.stringify({
+                registry: 'registry',
+                blocks: 'src/blocks',
+            }),
+            ...registryFiles,
+        })
+        await add({
+            command: 'add',
+            items: ['checkbox'],
+            overwrite: false,
+            cwd: folder,
+        })
+        const barrel = await readFile(
+            join(folder, 'src/blocks/index.ts'),
+            'utf8'
+        )
+        expect(barrel).toBe(
+            "export { CheckboxBlock } from './checkbox/checkbox'\n"
+        )
+    })
+
+    it('should keep the react files out of a project without react', async () => {
+        const folder = await createProject({
+            '2flex.json': JSON.stringify({
+                registry: 'registry',
+                blocks: 'src/blocks',
+            }),
+            ...registryFiles,
+        })
+        await add({
+            command: 'add',
+            items: ['checkbox-react'],
+            overwrite: false,
+            cwd: folder,
+        })
+        await expect(
+            readFile(
+                join(folder, 'src/blocks/checkbox/checkbox.react.ts'),
+                'utf8'
+            )
+        ).rejects.toThrow(/ENOENT/)
+    })
+
+    it('should write the base of a react block', async () => {
+        const folder = await createProject({
+            '2flex.json': JSON.stringify({
+                registry: 'registry',
+                blocks: 'src/blocks',
+            }),
+            ...registryFiles,
+        })
+        await add({
+            command: 'add',
+            items: ['checkbox-react'],
+            overwrite: false,
+            cwd: folder,
+        })
+        const written = await readFile(
+            join(folder, 'src/blocks/checkbox/checkbox.ts'),
+            'utf8'
+        )
+        expect(written).toContain("from '@2flexible/2flex'")
+    })
+
+    it('should write the react files into a project of react', async () => {
+        const folder = await createProject({
+            '2flex.json': JSON.stringify({
+                registry: 'registry',
+                blocks: 'src/blocks',
+            }),
+            'package.json': JSON.stringify({
+                dependencies: { react: '^19.0.0' },
+            }),
+            ...registryFiles,
+        })
+        await add({
+            command: 'add',
+            items: ['checkbox-react'],
+            overwrite: false,
+            cwd: folder,
+        })
+        const written = await readFile(
+            join(folder, 'src/blocks/checkbox/checkbox.react.ts'),
+            'utf8'
+        )
+        expect(written).toContain("from '@2flexible/2flex-react'")
+        const barrel = await readFile(
+            join(folder, 'src/blocks/index.ts'),
+            'utf8'
+        )
+        expect(barrel).toContain(
+            "export { Checkbox } from './checkbox/checkbox.react'"
+        )
+    })
+
+    it('should keep a file that is different', async () => {
+        const folder = await createProject({
+            '2flex.json': JSON.stringify({
+                registry: 'registry',
+                blocks: 'src/blocks',
+            }),
+            'src/blocks/checkbox/checkbox.ts': 'my own block\n',
+            ...registryFiles,
+        })
+        await add({
+            command: 'add',
+            items: ['checkbox'],
+            overwrite: false,
+            cwd: folder,
+        })
+        const written = await readFile(
+            join(folder, 'src/blocks/checkbox/checkbox.ts'),
+            'utf8'
+        )
+        expect(written).toBe('my own block\n')
+    })
+
+    it('should write a file that is different when it is told to', async () => {
+        const folder = await createProject({
+            '2flex.json': JSON.stringify({
+                registry: 'registry',
+                blocks: 'src/blocks',
+            }),
+            'src/blocks/checkbox/checkbox.ts': 'my own block\n',
+            ...registryFiles,
+        })
+        await add({
+            command: 'add',
+            items: ['checkbox'],
+            overwrite: true,
+            cwd: folder,
+        })
+        const written = await readFile(
+            join(folder, 'src/blocks/checkbox/checkbox.ts'),
+            'utf8'
+        )
+        expect(written).toContain("from '@2flexible/2flex'")
+    })
+
+    it('should leave a barrel that holds something else alone', async () => {
+        const folder = await createProject({
+            '2flex.json': JSON.stringify({
+                registry: 'registry',
+                blocks: 'src/blocks',
+            }),
+            'src/blocks/index.ts': 'my own barrel\n',
+            ...registryFiles,
+        })
+        await add({
+            command: 'add',
+            items: ['checkbox'],
+            overwrite: false,
+            cwd: folder,
+        })
+        const barrel = await readFile(
+            join(folder, 'src/blocks/index.ts'),
+            'utf8'
+        )
+        expect(barrel).toBe('my own barrel\n')
+    })
+})
