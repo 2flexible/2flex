@@ -1,0 +1,65 @@
+{
+    "skill_name": "registry-block",
+    "queries": [
+        {
+            "query": "add a switch block to the registry of 2flex so the cli can install it",
+            "should_trigger": true,
+            "split": "train"
+        },
+        {
+            "query": "publish a block of the registry with its react component",
+            "should_trigger": true,
+            "split": "train"
+        },
+        {
+            "query": "the registry needs a block that holds a list of values",
+            "should_trigger": true,
+            "split": "train"
+        },
+        {
+            "query": "add a react variant of a block that is already in the registry",
+            "should_trigger": true,
+            "split": "validation"
+        },
+        {
+            "query": "the checkbox of the registry does not install, the barrel does not know the class",
+            "should_trigger": true,
+            "split": "validation"
+        },
+        {
+            "query": "add a triangle shape to the library",
+            "should_trigger": false,
+            "split": "train"
+        },
+        {
+            "query": "add a new command to the cli that prints the version",
+            "should_trigger": false,
+            "split": "train"
+        },
+        {
+            "query": "write an example that shows how to install a block with the cli",
+            "should_trigger": false,
+            "split": "train"
+        },
+        {
+            "query": "add a mixin that makes every block draggable",
+            "should_trigger": false,
+            "split": "train"
+        },
+        {
+            "query": "write a documentation page about the registry",
+            "should_trigger": false,
+            "split": "validation"
+        },
+        {
+            "query": "bump the version of the package and publish it to npm",
+            "should_trigger": false,
+            "split": "validation"
+        },
+        {
+            "query": "the rectangle block draws at the wrong position, fix the code",
+            "should_trigger": false,
+            "split": "validation"
+        }
+    ]
+}

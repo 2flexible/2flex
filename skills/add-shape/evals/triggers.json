@@ -1,0 +1,85 @@
+{
+    "skill_name": "add-shape",
+    "queries": [
+        {
+            "query": "add a triangle shape to 2flex so I can put it on a canvas",
+            "should_trigger": true,
+            "split": "train"
+        },
+        {
+            "query": "we need a new kind of element in the scene, a badge block with a rounded background",
+            "should_trigger": true,
+            "split": "train"
+        },
+        {
+            "query": "create a hexagon block for 2flex with a fill colour option",
+            "should_trigger": true,
+            "split": "train"
+        },
+        {
+            "query": "can you add a star shape to the library? five points, filled",
+            "should_trigger": true,
+            "split": "train"
+        },
+        {
+            "query": "add a polygon shape to 2flex",
+            "should_trigger": true,
+            "split": "validation"
+        },
+        {
+            "query": "how do I write a custom shape for the canvas in 2flex?",
+            "should_trigger": true,
+            "split": "validation"
+        },
+        {
+            "query": "the library needs support for a new block type, an ellipse with a border",
+            "should_trigger": true,
+            "split": "validation"
+        },
+        {
+            "query": "add the checkbox block to the registry so the cli can install it",
+            "should_trigger": false,
+            "split": "train"
+        },
+        {
+            "query": "add a new example that shows a bouncing ball on the canvas",
+            "should_trigger": false,
+            "split": "train"
+        },
+        {
+            "query": "the rectangle block draws at the wrong position, can you fix it?",
+            "should_trigger": false,
+            "split": "train"
+        },
+        {
+            "query": "add a mixin that makes every block draggable",
+            "should_trigger": false,
+            "split": "train"
+        },
+        {
+            "query": "add a new line height option to the text block",
+            "should_trigger": false,
+            "split": "train"
+        },
+        {
+            "query": "add a react component for the circle shape",
+            "should_trigger": false,
+            "split": "validation"
+        },
+        {
+            "query": "write a documentation page about the viewport of the canvas",
+            "should_trigger": false,
+            "split": "validation"
+        },
+        {
+            "query": "bump the version of the package and publish it to npm",
+            "should_trigger": false,
+            "split": "validation"
+        },
+        {
+            "query": "how do I draw a custom path on the canvas context of 2flex?",
+            "should_trigger": false,
+            "split": "validation"
+        }
+    ]
+}

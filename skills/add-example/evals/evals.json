@@ -1,0 +1,58 @@
+{
+    "skill_name": "add-example",
+    "evals": [
+        {
+            "id": 1,
+            "prompt": "Add an example to 2flex that shows how a block reacts to the mouse. It should be a standalone project under examples/2flex.",
+            "expected_output": "A folder with a meta.json, the code of the example, the project written by the scaffold and an entry in the index of the examples.",
+            "files": [],
+            "expectations": [
+                "The example lives in examples/2flex/<group>/<example> and the name of the folder is kebab-case",
+                "The meta.json holds a title and a description that names what the example shows",
+                "The code of the example imports the library by its name, @2flexible/2flex",
+                "The package.json, the tsconfig.json and the index.html are written by pnpm run scaffold-examples",
+                "The index of the examples is regenerated with pnpm run write-examples-index",
+                "The checker of the skill, node skills/add-example/scripts/check-example.mjs 2flex/<group>/<example>, reports every step that is missing"
+            ]
+        },
+        {
+            "id": 2,
+            "prompt": "Write a new example for the react bindings of 2flex that shows a shape as a component.",
+            "expected_output": "An example under examples/2flex-react with the kind react in its meta.",
+            "files": [],
+            "expectations": [
+                "The example lives in examples/2flex-react and its meta holds kind react",
+                "The meta holds a title and a description",
+                "The project of the example is written by the scaffold",
+                "The example is listed in the index of the react bindings",
+                "pnpm run verify:examples builds the example and opens it in a browser"
+            ]
+        },
+        {
+            "id": 3,
+            "prompt": "The examples of 2flex have no page that shows the nesting of blocks. Add one, and make sure it is verified in a browser.",
+            "expected_output": "An example that nests blocks, with its project, its entry in the index and a browser check.",
+            "files": [],
+            "expectations": [
+                "The example is written in the code of the example, not in the project",
+                "The page of the example holds a canvas element",
+                "The example is listed in the index of the examples of the package",
+                "pnpm run verify:examples checks that the example is drawn and holds no error",
+                "The description of the example is the sentence under the title of the page"
+            ]
+        },
+        {
+            "id": 4,
+            "prompt": "Add an example that shows the animation of a block in 2flex. Follow the way the other examples of the repository are written.",
+            "expected_output": "An example of the animation, written the way a consumer of the package writes the code.",
+            "files": [],
+            "expectations": [
+                "The example uses the public api of the library and imports it by its name",
+                "The group of the example is one of the numbered groups of the examples",
+                "The project of the example is written by the scaffold and not by hand",
+                "The example is listed in the index of the examples",
+                "The example is verified with pnpm run verify:examples"
+            ]
+        }
+    ]
+}

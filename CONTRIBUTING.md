@@ -195,3 +195,28 @@ pnpm run changeset
 
 A changeset holds a short sentence about the change and the kind of it, a
 patch, a minor or a major version.
+
+## Working with agents
+
+The rules that hold a change of the repository are written for the agents
+that work on it, in [AGENTS.md](AGENTS.md). The procedures that need more
+than a few steps are written as skills, in the `skills` folder, they are read
+on demand by the agent that matches the task.
+
+| Skill               | Use it for                          |
+| ------------------- | ----------------------------------- |
+| `add-shape`         | A new block or shape in the library |
+| `add-mixin`         | A new mixin in the library          |
+| `write-docs`        | A page of the documentation         |
+| `add-example`       | A new example                       |
+| `registry-block`    | A new block of the registry         |
+| `release-changeset` | A changeset and a release           |
+
+Every skill holds a checker that reports the steps of its procedure that are
+not done, so it is the gate of the workflow:
+
+```bash
+node skills/add-shape/scripts/check-block.mjs TriangleBlock
+```
+
+The index of the skills is [skills/README.md](skills/README.md).

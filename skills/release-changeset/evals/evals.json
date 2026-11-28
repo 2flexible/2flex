@@ -1,0 +1,57 @@
+{
+    "skill_name": "release-changeset",
+    "evals": [
+        {
+            "id": 1,
+            "prompt": "The triangle shape of 2flex is on the branch, it is a new feature of the library. Write the changeset for it.",
+            "expected_output": "A changeset that bumps @2flexible/2flex with a minor version and a note of the change.",
+            "files": [],
+            "expectations": [
+                "The changeset is a markdown file in the .changeset folder with a kebab-case name",
+                "The frontmatter names @2flexible/2flex with the kind minor",
+                "The body starts with a short sentence about the change",
+                "The points of the change are grouped under a heading that starts with ###",
+                "The points start with a verb in the past tense and name the symbols in backticks"
+            ]
+        },
+        {
+            "id": 2,
+            "prompt": "We fixed the width of the border of a rectangle in 2flex. Write the note for the changelog and tell me the version it needs.",
+            "expected_output": "A changeset that bumps @2flexible/2flex with a patch version.",
+            "files": [],
+            "expectations": [
+                "The kind of the version is patch, a fix does not break the api",
+                "The frontmatter names @2flexible/2flex with the kind patch",
+                "The body of the changeset holds the note of the fix",
+                "The note is written in the past tense",
+                "The checker of the skill, node skills/release-changeset/scripts/check-changeset.mjs @2flexible/2flex, reports every step that is missing"
+            ]
+        },
+        {
+            "id": 3,
+            "prompt": "We renamed the option background of the rectangle to backgroundColor in 2flex. That breaks the code of the users, what kind of version does it need?",
+            "expected_output": "A changeset that bumps @2flexible/2flex with a major version.",
+            "files": [],
+            "expectations": [
+                "The kind of the version is major, a renamed option breaks the code of the users",
+                "The frontmatter holds the major version",
+                "The body of the changeset names the option that was renamed",
+                "The note is written in the past tense",
+                "The release is not run by hand, it runs when the change is merged into main"
+            ]
+        },
+        {
+            "id": 4,
+            "prompt": "The react bindings of 2flex got a new hook, the useBlock hook. It is the first release of the package, write the changeset and the release.",
+            "expected_output": "A changeset that bumps @2flexible/2flex-react with a minor version, and the steps of the release.",
+            "files": [],
+            "expectations": [
+                "The frontmatter names @2flexible/2flex-react with the kind minor",
+                "The body of the changeset holds the note of the release and the components",
+                "The release builds the packages with pnpm run build:all",
+                "The versions are written with pnpm run changeset:version and the packages are published with pnpm run changeset:publish",
+                "The notes of the release are written into the CHANGELOG.md of the package"
+            ]
+        }
+    ]
+}

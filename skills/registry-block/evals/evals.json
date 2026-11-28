@@ -1,0 +1,58 @@
+{
+    "skill_name": "registry-block",
+    "evals": [
+        {
+            "id": 1,
+            "prompt": "Add a switch block to the registry of 2flex, so the users of the command line can install it. It should have a react component as well.",
+            "expected_output": "The files of the block and of the component, the items of the registry, the test and a changeset.",
+            "files": [],
+            "expectations": [
+                "The files of the block live in packages/registry/blocks/switch, the block and the component of react",
+                "The block imports the library by its name and its class ends with Block",
+                "The registry holds the item switch and the item switch-react",
+                "The item switch-react holds the variant react and the itemDependencies of the item switch",
+                "The exports of the files hold the names the files export, SwitchBlock and Switch",
+                "A test lives in packages/registry/tests/unit/switch.test.ts"
+            ]
+        },
+        {
+            "id": 2,
+            "prompt": "The registry of 2flex needs a block that holds a list of values. Add it with its react component, and make sure the cli can install it.",
+            "expected_output": "A block of the registry with its component, its items in the manifest and a test.",
+            "files": [],
+            "expectations": [
+                "The item of the block is named after the block and the item of the component carries the framework in its name",
+                "The path of a file is the place of the file in the registry and the target is the place of the file in the project",
+                "The block of the registry imports the library by its name",
+                "The checker of the skill, node skills/registry-block/scripts/check-registry-item.mjs <name>, reports every step that is missing",
+                "A changeset bumps @2flexible/registry and names the new block"
+            ]
+        },
+        {
+            "id": 3,
+            "prompt": "Add a react component for a block of the registry that already exists, the slider.",
+            "expected_output": "The component of react and the item of the registry that holds it.",
+            "files": [],
+            "expectations": [
+                "The file of the component is packages/registry/blocks/slider/slider.react.ts",
+                "The item of the component is named slider-react and holds the variant react",
+                "The item of the component needs the item of the block in its itemDependencies",
+                "The exports of the file hold the name of the component",
+                "The block of the registry is written with the public api of the library"
+            ]
+        },
+        {
+            "id": 4,
+            "prompt": "The checkbox of the registry does not install correctly, the barrel of the project does not know the class. Look at the manifest of the registry and fix it.",
+            "expected_output": "The item of the checkbox in the manifest of the registry, with the exports that match the file.",
+            "files": [],
+            "expectations": [
+                "The exports of the file of the item hold the names the file really exports",
+                "The path of the file points at the file inside of the registry and the target at the place inside of the project",
+                "The react item depends on the item of the block",
+                "The checker of the skill reports the item that is not right",
+                "The change is written down in a changeset"
+            ]
+        }
+    ]
+}
