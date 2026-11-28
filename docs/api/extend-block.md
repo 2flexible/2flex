@@ -16,9 +16,9 @@ Adds the typed option accessors and the method `set` to a block class.
 
 ## Type Parameters
 
-| Type Parameter                                                               |
-| ---------------------------------------------------------------------------- |
-| <a id="type-parameter-toptions"></a> `TOptions` _extends_ `BaseBlockOptions` |
+| Type Parameter                                                                                        |
+| ----------------------------------------------------------------------------------------------------- |
+| <a id="type-parameter-toptions"></a> `TOptions` _extends_ [`BaseBlockOptions`](base-block-options.md) |
 
 ## Returns
 

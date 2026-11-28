@@ -24,7 +24,8 @@ new Canvas(
    canvasId,
    width,
    height,
-   options?
+   options?,
+   element?
 ): Canvas;
 ```
 
@@ -38,6 +39,7 @@ Creates a canvas and binds it to an element of the page.
 | `width`    | `number`                                                | The width of the canvas in pixels.                                                  |
 | `height`   | `number`                                                | The height of the canvas in pixels.                                                 |
 | `options?` | [`CanvasOptions`](canvas-options.md) & `ICssProperties` | The options of the canvas and the style properties that are applied to the element. |
+| `element?` | `HTMLCanvasElement`                                     | -                                                                                   |
 
 #### Returns
 
@@ -216,6 +218,37 @@ sharp. It falls back to `1` when the canvas came to a rest.
 
 ## Methods
 
+### fromElement()
+
+```ts
+static fromElement(
+   element,
+   width,
+   height,
+   options?
+): Canvas;
+```
+
+Creates a canvas and binds it to a `canvas` element of the page.
+
+The element is used as it is, it is not moved into the document and it
+is not dropped when the canvas is destroyed.
+
+#### Parameters
+
+| Parameter  | Type                                                    | Description                                                                         |
+| ---------- | ------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| `element`  | `HTMLCanvasElement`                                     | The `canvas` element to draw on.                                                    |
+| `width`    | `number`                                                | The width of the canvas in pixels.                                                  |
+| `height`   | `number`                                                | The height of the canvas in pixels.                                                 |
+| `options?` | [`CanvasOptions`](canvas-options.md) & `ICssProperties` | The options of the canvas and the style properties that are applied to the element. |
+
+#### Returns
+
+`Canvas`
+
+---
+
 ### add()
 
 ```ts
@@ -228,9 +261,9 @@ The blocks are added to the scene on the next frame.
 
 #### Parameters
 
-| Parameter   | Type                                |
-| ----------- | ----------------------------------- |
-| ...`blocks` | `BaseBlock`\<`BaseBlockOptions`\>[] |
+| Parameter   | Type                                                                          |
+| ----------- | ----------------------------------------------------------------------------- |
+| ...`blocks` | [`BaseBlock`](base-block.md)\<[`BaseBlockOptions`](base-block-options.md)\>[] |
 
 #### Returns
 
@@ -250,9 +283,9 @@ The blocks are removed from the scene on the next frame.
 
 #### Parameters
 
-| Parameter   | Type                                |
-| ----------- | ----------------------------------- |
-| ...`blocks` | `BaseBlock`\<`BaseBlockOptions`\>[] |
+| Parameter   | Type                                                                          |
+| ----------- | ----------------------------------------------------------------------------- |
+| ...`blocks` | [`BaseBlock`](base-block.md)\<[`BaseBlockOptions`](base-block-options.md)\>[] |
 
 #### Returns
 
@@ -316,9 +349,9 @@ held blocks of a custom class.
 
 #### Parameters
 
-| Parameter   | Type                   |
-| ----------- | ---------------------- |
-| ...`blocks` | _typeof_ `BaseBlock`[] |
+| Parameter   | Type                                    |
+| ----------- | --------------------------------------- |
+| ...`blocks` | _typeof_ [`BaseBlock`](base-block.md)[] |
 
 #### Returns
 
@@ -342,7 +375,66 @@ Searches the scene and returns every block that matches the query.
 
 #### Returns
 
-`BaseBlock`\<`BaseBlockOptions`\>[]
+[`BaseBlock`](base-block.md)\<[`BaseBlockOptions`](base-block-options.md)\>[]
+
+---
+
+### flush()
+
+```ts
+flush(): void;
+```
+
+Applies the changes that are waiting in the queue of the canvas.
+
+The canvas applies the queued changes inside of its render loop, this
+method runs the same work right away.
+
+#### Returns
+
+`void`
+
+---
+
+### resize()
+
+```ts
+resize(width, height): void;
+```
+
+Changes the size of the canvas.
+
+The element of the canvas is resized too and the scene is laid out
+again.
+
+#### Parameters
+
+| Parameter | Type     | Description                         |
+| --------- | -------- | ----------------------------------- |
+| `width`   | `number` | The width of the canvas in pixels.  |
+| `height`  | `number` | The height of the canvas in pixels. |
+
+#### Returns
+
+`void`
+
+---
+
+### destroy()
+
+```ts
+destroy(): void;
+```
+
+Releases the canvas.
+
+The render loop is stopped, the listeners are removed and the scene is
+dropped. The element of the canvas is kept when it was given to the
+canvas, it belongs to whoever owns it.
+
+#### Returns
+
+`void`
 
 ---
 
@@ -589,9 +681,9 @@ demandInvoke(block): void;
 
 #### Parameters
 
-| Parameter | Type        |
-| --------- | ----------- |
-| `block`   | `BaseBlock` |
+| Parameter | Type                         |
+| --------- | ---------------------------- |
+| `block`   | [`BaseBlock`](base-block.md) |
 
 #### Returns
 
@@ -607,9 +699,9 @@ demandAddBlock(block): void;
 
 #### Parameters
 
-| Parameter | Type        |
-| --------- | ----------- |
-| `block`   | `BaseBlock` |
+| Parameter | Type                         |
+| --------- | ---------------------------- |
+| `block`   | [`BaseBlock`](base-block.md) |
 
 #### Returns
 
@@ -625,9 +717,9 @@ demandRemoveBlock(block): void;
 
 #### Parameters
 
-| Parameter | Type        |
-| --------- | ----------- |
-| `block`   | `BaseBlock` |
+| Parameter | Type                         |
+| --------- | ---------------------------- |
+| `block`   | [`BaseBlock`](base-block.md) |
 
 #### Returns
 
@@ -671,11 +763,11 @@ demandAddEvent(
 
 #### Parameters
 
-| Parameter | Type                     |
-| --------- | ------------------------ |
-| `block`   | `BaseBlock`              |
-| `event`   | `string`                 |
-| `func`    | `CustomEvent`\<`Event`\> |
+| Parameter | Type                         |
+| --------- | ---------------------------- |
+| `block`   | [`BaseBlock`](base-block.md) |
+| `event`   | `string`                     |
+| `func`    | `CustomEvent`\<`Event`\>     |
 
 #### Returns
 

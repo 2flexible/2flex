@@ -6,6 +6,12 @@ slug: circle-block-options
 
 # Interface: CircleBlockOptions
 
+The options every block understands.
+
+The options of the blocks are read through accessors. Calling an option
+without a value returns the current one, calling it with a value writes the
+new one.
+
 ## Properties
 
 ### name?

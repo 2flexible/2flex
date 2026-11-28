@@ -613,9 +613,9 @@ __childAdjustment?: (b) => void;
 
 #### Parameters
 
-| Parameter | Type        |
-| --------- | ----------- |
-| `b`       | `BaseBlock` |
+| Parameter | Type                         |
+| --------- | ---------------------------- |
+| `b`       | [`BaseBlock`](base-block.md) |
 
 #### Returns
 
@@ -631,9 +631,9 @@ __childClipping?: (b) => void;
 
 #### Parameters
 
-| Parameter | Type        |
-| --------- | ----------- |
-| `b`       | `BaseBlock` |
+| Parameter | Type                         |
+| --------- | ---------------------------- |
+| `b`       | [`BaseBlock`](base-block.md) |
 
 #### Returns
 
@@ -705,9 +705,9 @@ clipChild?: (b) => void;
 
 #### Parameters
 
-| Parameter | Type        |
-| --------- | ----------- |
-| `b`       | `BaseBlock` |
+| Parameter | Type                         |
+| --------- | ---------------------------- |
+| `b`       | [`BaseBlock`](base-block.md) |
 
 #### Returns
 
@@ -1523,11 +1523,11 @@ addProperty<TBlock, TVal, TResolved>(
 
 #### Type Parameters
 
-| Type Parameter                                                                          | Default type                      |
-| --------------------------------------------------------------------------------------- | --------------------------------- |
-| <a id="type-parameter-tblock"></a> `TBlock` _extends_ `BaseBlock`\<`BaseBlockOptions`\> | `BaseBlock`\<`BaseBlockOptions`\> |
-| <a id="type-parameter-tval"></a> `TVal`                                                 | `unknown`                         |
-| <a id="type-parameter-tresolved"></a> `TResolved`                                       | `TVal`                            |
+| Type Parameter                                                                                                                    | Default type                                                                |
+| --------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| <a id="type-parameter-tblock"></a> `TBlock` _extends_ [`BaseBlock`](base-block.md)\<[`BaseBlockOptions`](base-block-options.md)\> | [`BaseBlock`](base-block.md)\<[`BaseBlockOptions`](base-block-options.md)\> |
+| <a id="type-parameter-tval"></a> `TVal`                                                                                           | `unknown`                                                                   |
+| <a id="type-parameter-tresolved"></a> `TResolved`                                                                                 | `TVal`                                                                      |
 
 #### Parameters
 
@@ -1575,9 +1575,9 @@ getOptionCache<K>(key):
 
 ##### Type Parameters
 
-| Type Parameter                                                       |
-| -------------------------------------------------------------------- |
-| <a id="type-parameter-k"></a> `K` _extends_ keyof `BaseBlockOptions` |
+| Type Parameter                                                                                |
+| --------------------------------------------------------------------------------------------- |
+| <a id="type-parameter-k"></a> `K` _extends_ keyof [`BaseBlockOptions`](base-block-options.md) |
 
 ##### Parameters
 
@@ -1587,7 +1587,7 @@ getOptionCache<K>(key):
 
 ##### Returns
 
-\| [`ResolvedValue`](resolved-value.md)\<`NonNullable`\<`BaseBlockOptions`\[`K`\]\>\>
+\| [`ResolvedValue`](resolved-value.md)\<`NonNullable`\<[`BaseBlockOptions`](base-block-options.md)\[`K`\]\>\>
 \| `undefined`
 
 #### Call Signature
@@ -1626,9 +1626,9 @@ getOptionCurrent<K>(key):
 
 ##### Type Parameters
 
-| Type Parameter                                                         |
-| ---------------------------------------------------------------------- |
-| <a id="type-parameter-k-1"></a> `K` _extends_ keyof `BaseBlockOptions` |
+| Type Parameter                                                                                  |
+| ----------------------------------------------------------------------------------------------- |
+| <a id="type-parameter-k-1"></a> `K` _extends_ keyof [`BaseBlockOptions`](base-block-options.md) |
 
 ##### Parameters
 
@@ -1638,7 +1638,7 @@ getOptionCurrent<K>(key):
 
 ##### Returns
 
-\| [`ResolvedValue`](resolved-value.md)\<`NonNullable`\<`BaseBlockOptions`\[`K`\]\>\>
+\| [`ResolvedValue`](resolved-value.md)\<`NonNullable`\<[`BaseBlockOptions`](base-block-options.md)\[`K`\]\>\>
 \| `undefined`
 
 #### Call Signature
@@ -1760,13 +1760,13 @@ __valueHandler<T, O>(
 
 #### Parameters
 
-| Parameter         | Type                                                                |
-| ----------------- | ------------------------------------------------------------------- |
-| `opt`             | `T` \| `undefined`                                                  |
-| `option`          | `string`                                                            |
-| `defaultOpt`      | `O`                                                                 |
-| `widthRelated?`   | `boolean`                                                           |
-| `valueConverter?` | `ValueConverterFunc`\<`T`, `O`, `BaseBlock`\<`BaseBlockOptions`\>\> |
+| Parameter         | Type                                                                                                          |
+| ----------------- | ------------------------------------------------------------------------------------------------------------- |
+| `opt`             | `T` \| `undefined`                                                                                            |
+| `option`          | `string`                                                                                                      |
+| `defaultOpt`      | `O`                                                                                                           |
+| `widthRelated?`   | `boolean`                                                                                                     |
+| `valueConverter?` | `ValueConverterFunc`\<`T`, `O`, [`BaseBlock`](base-block.md)\<[`BaseBlockOptions`](base-block-options.md)\>\> |
 
 #### Returns
 
@@ -2061,9 +2061,9 @@ __addChildInternal(block): void;
 
 #### Parameters
 
-| Parameter | Type        |
-| --------- | ----------- |
-| `block`   | `BaseBlock` |
+| Parameter | Type                         |
+| --------- | ---------------------------- |
+| `block`   | [`BaseBlock`](base-block.md) |
 
 #### Returns
 
@@ -2079,9 +2079,9 @@ __removeChildInternal(block): void;
 
 #### Parameters
 
-| Parameter | Type        |
-| --------- | ----------- |
-| `block`   | `BaseBlock` |
+| Parameter | Type                         |
+| --------- | ---------------------------- |
+| `block`   | [`BaseBlock`](base-block.md) |
 
 #### Returns
 
@@ -2367,9 +2367,9 @@ listOnlyChilds<T>(_func): void;
 
 #### Type Parameters
 
-| Type Parameter                                                                  |
-| ------------------------------------------------------------------------------- |
-| <a id="type-parameter-t-3"></a> `T` _extends_ `BaseBlock`\<`BaseBlockOptions`\> |
+| Type Parameter                                                                                                            |
+| ------------------------------------------------------------------------------------------------------------------------- |
+| <a id="type-parameter-t-3"></a> `T` _extends_ [`BaseBlock`](base-block.md)\<[`BaseBlockOptions`](base-block-options.md)\> |
 
 #### Parameters
 
@@ -2430,9 +2430,9 @@ addDependency(target): void;
 
 #### Parameters
 
-| Parameter | Type        |
-| --------- | ----------- |
-| `target`  | `BaseBlock` |
+| Parameter | Type                         |
+| --------- | ---------------------------- |
+| `target`  | [`BaseBlock`](base-block.md) |
 
 #### Returns
 
@@ -2448,9 +2448,9 @@ removeDependency(target): void;
 
 #### Parameters
 
-| Parameter | Type        |
-| --------- | ----------- |
-| `target`  | `BaseBlock` |
+| Parameter | Type                         |
+| --------- | ---------------------------- |
+| `target`  | [`BaseBlock`](base-block.md) |
 
 #### Returns
 
@@ -2466,10 +2466,10 @@ bindTo(block, options): void;
 
 #### Parameters
 
-| Parameter | Type        |
-| --------- | ----------- |
-| `block`   | `BaseBlock` |
-| `options` | `string`[]  |
+| Parameter | Type                         |
+| --------- | ---------------------------- |
+| `block`   | [`BaseBlock`](base-block.md) |
+| `options` | `string`[]                   |
 
 #### Returns
 
@@ -2485,9 +2485,9 @@ unbind(block): void;
 
 #### Parameters
 
-| Parameter | Type        |
-| --------- | ----------- |
-| `block`   | `BaseBlock` |
+| Parameter | Type                         |
+| --------- | ---------------------------- |
+| `block`   | [`BaseBlock`](base-block.md) |
 
 #### Returns
 
@@ -2503,9 +2503,9 @@ findChilds<TQuery>(queries): BaseBlock<BaseBlockOptions>[];
 
 #### Type Parameters
 
-| Type Parameter                                                                        |
-| ------------------------------------------------------------------------------------- |
-| <a id="type-parameter-tquery"></a> `TQuery` _extends_ `Partial`\<`BaseBlockOptions`\> |
+| Type Parameter                                                                                                 |
+| -------------------------------------------------------------------------------------------------------------- |
+| <a id="type-parameter-tquery"></a> `TQuery` _extends_ `Partial`\<[`BaseBlockOptions`](base-block-options.md)\> |
 
 #### Parameters
 
@@ -2515,7 +2515,7 @@ findChilds<TQuery>(queries): BaseBlock<BaseBlockOptions>[];
 
 #### Returns
 
-`BaseBlock`\<`BaseBlockOptions`\>[]
+[`BaseBlock`](base-block.md)\<[`BaseBlockOptions`](base-block-options.md)\>[]
 
 ---
 
@@ -2531,9 +2531,9 @@ The child is added to the scene on the next frame.
 
 #### Parameters
 
-| Parameter | Type        | Description       |
-| --------- | ----------- | ----------------- |
-| `block`   | `BaseBlock` | The block to add. |
+| Parameter | Type                         | Description       |
+| --------- | ---------------------------- | ----------------- |
+| `block`   | [`BaseBlock`](base-block.md) | The block to add. |
 
 #### Returns
 
@@ -2553,9 +2553,9 @@ The child is removed from the scene on the next frame.
 
 #### Parameters
 
-| Parameter | Type        | Description          |
-| --------- | ----------- | -------------------- |
-| `block`   | `BaseBlock` | The block to remove. |
+| Parameter | Type                         | Description          |
+| --------- | ---------------------------- | -------------------- |
+| `block`   | [`BaseBlock`](base-block.md) | The block to remove. |
 
 #### Returns
 

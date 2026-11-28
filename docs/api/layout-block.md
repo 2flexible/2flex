@@ -101,9 +101,9 @@ The child is added to the scene on the next frame.
 
 #### Parameters
 
-| Parameter | Type        | Description       |
-| --------- | ----------- | ----------------- |
-| `block`   | `BaseBlock` | The block to add. |
+| Parameter | Type                         | Description       |
+| --------- | ---------------------------- | ----------------- |
+| `block`   | [`BaseBlock`](base-block.md) | The block to add. |
 
 #### Returns
 
@@ -119,9 +119,9 @@ listOnlyChilds<T>(_func): void;
 
 #### Type Parameters
 
-| Type Parameter                                                                  |
-| ------------------------------------------------------------------------------- |
-| <a id="type-parameter-t-1"></a> `T` _extends_ `BaseBlock`\<`BaseBlockOptions`\> |
+| Type Parameter                                                                                                            |
+| ------------------------------------------------------------------------------------------------------------------------- |
+| <a id="type-parameter-t-1"></a> `T` _extends_ [`BaseBlock`](base-block.md)\<[`BaseBlockOptions`](base-block-options.md)\> |
 
 #### Parameters
 
@@ -147,9 +147,9 @@ The child is removed from the scene on the next frame.
 
 #### Parameters
 
-| Parameter | Type        | Description          |
-| --------- | ----------- | -------------------- |
-| `block`   | `BaseBlock` | The block to remove. |
+| Parameter | Type                         | Description          |
+| --------- | ---------------------------- | -------------------- |
+| `block`   | [`BaseBlock`](base-block.md) | The block to remove. |
 
 #### Returns
 

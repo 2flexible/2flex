@@ -5,4 +5,4 @@
 ### Patch Changes
 
 - Updated dependencies [389d9ac]
-  - @2flexible/2flex-react@0.2.0
+    - @2flexible/2flex-react@0.2.0
