@@ -124,12 +124,16 @@ export class CanvasGrid {
             return
         }
 
+        // the tiles are rebuilt, the blocks are put back in them
+        const blocks = this.getBlocks()
+
         this.originCol = newOriginCol
         this.originRow = newOriginRow
         this.cols = newEndCol - newOriginCol + 1
         this.rows = newEndRow - newOriginRow + 1
         this.#buildTiles()
         this.#blockTiles.clear()
+        for (const block of blocks) this.addBlock(block)
     }
 
     expand(bbox: HotCornerArea): void {
@@ -359,6 +363,14 @@ export class CanvasGrid {
 
     markAllDirty() {
         for (const tile of this.#tiles.values()) tile.dirty = true
+    }
+
+    // every block of the grid, a block is in more than one tile
+    getBlocks(): BaseBlock[] {
+        const blocks = new Set<BaseBlock>()
+        for (const tile of this.#tiles.values())
+            for (const block of tile.blocks) blocks.add(block)
+        return [...blocks]
     }
 
     // changes the density of every tile

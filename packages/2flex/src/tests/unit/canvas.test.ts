@@ -1579,6 +1579,19 @@ describe('Canvas', () => {
             canvas.resize(500, 400)
             expect(element.style.width).toBe('')
         })
+        it('should keep the blocks of the scene painted', async () => {
+            canvas = new Canvas('myCanvas', 400, 500)
+            canvas.add(paintedBlock(new Block({}), '#ff0000', 10, 10))
+            await flush()
+            expect(pixelAt(canvas, 50, 50)).toEqual([255, 0, 0, 255])
+
+            // the canvas is bigger, its grid grows and the blocks have to be
+            // put back in the tiles of it
+            canvas.resize(800, 600)
+            await flush()
+
+            expect(pixelAt(canvas, 50, 50)).toEqual([255, 0, 0, 255])
+        })
     })
 
     describe('destroy', () => {

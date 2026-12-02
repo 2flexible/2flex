@@ -1,0 +1,65 @@
+{
+    "skill_name": "release-changeset",
+    "queries": [
+        {
+            "query": "write the changeset for the new triangle shape of 2flex",
+            "should_trigger": true,
+            "split": "train"
+        },
+        {
+            "query": "we fixed the width of the border of a rectangle, write the note for the changelog",
+            "should_trigger": true,
+            "split": "train"
+        },
+        {
+            "query": "the new hook of the react bindings needs a changeset, write it",
+            "should_trigger": true,
+            "split": "train"
+        },
+        {
+            "query": "we renamed the option background of the rectangle, which version does that need?",
+            "should_trigger": true,
+            "split": "validation"
+        },
+        {
+            "query": "publish the packages to npm and bump the version of the library",
+            "should_trigger": true,
+            "split": "validation"
+        },
+        {
+            "query": "add a triangle shape to the library",
+            "should_trigger": false,
+            "split": "train"
+        },
+        {
+            "query": "write a documentation page about the viewport of the canvas",
+            "should_trigger": false,
+            "split": "train"
+        },
+        {
+            "query": "add an example that shows a bouncing ball",
+            "should_trigger": false,
+            "split": "train"
+        },
+        {
+            "query": "add the switch block to the registry",
+            "should_trigger": false,
+            "split": "train"
+        },
+        {
+            "query": "add a mixin that makes every block draggable",
+            "should_trigger": false,
+            "split": "validation"
+        },
+        {
+            "query": "the rectangle block draws at the wrong position, fix the code",
+            "should_trigger": false,
+            "split": "validation"
+        },
+        {
+            "query": "the tests of the library fail on the branch, fix the test",
+            "should_trigger": false,
+            "split": "validation"
+        }
+    ]
+}

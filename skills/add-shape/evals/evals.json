@@ -1,0 +1,59 @@
+{
+    "skill_name": "add-shape",
+    "evals": [
+        {
+            "id": 1,
+            "prompt": "Add a triangle shape to 2flex. It is a filled triangle with a fill colour option, and it has to be exported so a consumer of the package can add it to a canvas.",
+            "expected_output": "A new TriangleBlock in packages/2flex/src/shapes/TriangleBlock.ts, exported by the barrel of the shapes and by the package, with a test, a guide page, an entry in the navigation and a changeset.",
+            "files": [],
+            "expectations": [
+                "The class is named TriangleBlock and extends ShapeBlock<T>",
+                "The options are an exported interface TriangleBlockOptions that extends ShapeBlockOptions",
+                "The accessors are a non exported interface TriangleBlockAccessors that is merged into the class",
+                "The class and the type of its options are exported from packages/2flex/src/shapes/index.ts and from packages/2flex/src/index.ts",
+                "A test lives in packages/2flex/src/tests/unit/triangleBlock.test.ts and the suite names TriangleBlock in PascalCase",
+                "The guide docs/triangle.md is registered in docs/config.json and a changeset names the class"
+            ]
+        },
+        {
+            "id": 2,
+            "prompt": "The library needs a new shape for the canvas, a star with five points and a colour of its own. Do it the way the other shapes of 2flex are done.",
+            "expected_output": "A StarBlock that follows the pattern of the shapes of the library, with the options of the parent, a drawing routine and the exports of the package.",
+            "files": [],
+            "expectations": [
+                "The shape is written in packages/2flex/src/shapes/StarBlock.ts and follows the pattern of CircleBlock",
+                "Every option is declared as a property of the block in #defineProperties",
+                "The draw method returns when the block has no context and reads the box of the block",
+                "The imports of the file are relative and the types are imported inline",
+                "The reference under docs/api is regenerated rather than edited by hand"
+            ]
+        },
+        {
+            "id": 3,
+            "prompt": "Add a hexagon block to the 2flex library and make sure everything that belongs to a new block is there as well.",
+            "expected_output": "The hexagon block with its test, its documentation, its entry in the navigation, the regenerated reference and a changeset.",
+            "files": [],
+            "expectations": [
+                "The class is named HexagonBlock and ends with Block",
+                "The options type is named HexagonBlockOptions and ends with Options",
+                "The options of the hexagon are documented with a doc comment that ends with a period",
+                "The guide of the shape is docs/hexagon.md and it is listed in docs/config.json",
+                "docs/api-index.md lists the new class",
+                "The checker of the skill, node skills/add-shape/scripts/check-block.mjs HexagonBlock, reports every step that is missing"
+            ]
+        },
+        {
+            "id": 4,
+            "prompt": "I want a custom element on the canvas of 2flex, a badge with a rounded background and a label. Add it to the library.",
+            "expected_output": "A badge block of the library, exported by the package, with a test, a guide and a changeset.",
+            "files": [],
+            "expectations": [
+                "The block is a class of the package that extends ShapeBlock and is exported by the package",
+                "The block uses the accessors of the library instead of holding the state of its options itself",
+                "The test of the block runs in the browser mode of the runner of the library",
+                "The errors of the block start with the prefix [2flex]",
+                "A changeset bumps @2flexible/2flex and names the new block"
+            ]
+        }
+    ]
+}

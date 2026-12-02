@@ -1,0 +1,58 @@
+{
+    "skill_name": "add-mixin",
+    "evals": [
+        {
+            "id": 1,
+            "prompt": "Add a mixin to 2flex that gives every block a drop shadow. The mixin should be usable by any block, so it belongs in packages/2flex/src/mixins.",
+            "expected_output": "A ShadowBlock mixin with the options IShadowOptions, the accessors ShadowBlockAccessors, the wiring in Block.ts, a test and a changeset.",
+            "files": [],
+            "expectations": [
+                "The file of the mixin is packages/2flex/src/mixins/ShadowBlock.ts",
+                "The options are an exported interface IShadowOptions that extends BaseBlockOptions",
+                "The accessors are a non exported interface ShadowBlockAccessors that is merged into the class of the factory",
+                "The factory takes a BlockConstructor and returns the class of the mixin",
+                "The options of the mixin are added to BlockOptions and the factory is put into the chain of Block.ts",
+                "A test lives in packages/2flex/src/tests/unit/shadowBlock.test.ts"
+            ]
+        },
+        {
+            "id": 2,
+            "prompt": "The blocks of 2flex need a new behaviour, they should be able to snap to a grid while they are dragged. Write the mixin.",
+            "expected_output": "A mixin that adds the behaviour to every block, following the pattern of the mixins of the library.",
+            "files": [],
+            "expectations": [
+                "The mixin is a factory that extends the class it is given and returns a class",
+                "The constructor of the mixin takes a rest parameter and hands it to the base class",
+                "The private state of the mixin is written with a # and is not reachable from the block",
+                "The options of the mixin are declared with addProperty",
+                "The behaviour is registered with the hooks of the base block, such as __addEvent and __invokeChange"
+            ]
+        },
+        {
+            "id": 3,
+            "prompt": "I need a mixin in 2flex that makes a block focusable with the keyboard. Follow the conventions of the repository, the linter is strict about the names.",
+            "expected_output": "A mixin whose names follow the rules of the lint rule 2flex/mixin-options-naming, wired into the block of the library.",
+            "files": [],
+            "expectations": [
+                "The options interface is named I<Name>Options and extends BaseBlockOptions",
+                "The accessors interface is named <Name>BlockAccessors and is not exported",
+                "The class of the factory merges the accessors before it is returned",
+                "The name of the file of the mixin is the name of the mixin in PascalCase",
+                "The checker of the skill, node skills/add-mixin/scripts/check-mixin.mjs <Name>Block, reports every step that is missing"
+            ]
+        },
+        {
+            "id": 4,
+            "prompt": "Add a mixin to 2flex that lets the user change the opacity of a block with a drag. Make sure the whole library still passes its checks.",
+            "expected_output": "A mixin with its options, its wiring in the chain of the mixins, a test and a changeset, with the checks of the repository passing.",
+            "files": [],
+            "expectations": [
+                "The options of the mixin extend BaseBlockOptions and are documented with a doc comment",
+                "The mixin is applied in packages/2flex/src/Block.ts next to the other mixins",
+                "The test of the mixin runs in the browser mode of the runner of the library",
+                "A changeset bumps @2flexible/2flex and names the mixin",
+                "The whole suite of the library is run, a mixin changes every block"
+            ]
+        }
+    ]
+}

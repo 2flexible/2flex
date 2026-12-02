@@ -80,6 +80,26 @@ describe('CanvasGrid', () => {
 
         expect(grid.allTiles.length).toBeGreaterThan(0)
     })
+    it('should keep the blocks when the grid grows', () => {
+        const grid = new CanvasGrid(400, 400, 256)
+        const block = makeBlock(1, 10, 10)
+        grid.addBlock(block)
+
+        // the canvas is bigger, the grid has to grow, which rebuilds its
+        // tiles, so the blocks have to be put back in them
+        grid.resize(2000, 2000)
+
+        expect(tileAt(grid, 0, 0)!.blocks.has(block)).toBe(true)
+    })
+    it('should keep the blocks when the grid shrinks', () => {
+        const grid = new CanvasGrid(2000, 2000, 256)
+        const block = makeBlock(1, 10, 10)
+        grid.addBlock(block)
+
+        grid.resize(400, 400)
+
+        expect(tileAt(grid, 0, 0)!.blocks.has(block)).toBe(true)
+    })
     it('should rasterize the tiles at one by default', () => {
         const grid = new CanvasGrid(400, 400, 256)
 

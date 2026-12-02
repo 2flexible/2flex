@@ -1,0 +1,65 @@
+{
+    "skill_name": "add-mixin",
+    "queries": [
+        {
+            "query": "add a mixin to 2flex that gives every block a drop shadow",
+            "should_trigger": true,
+            "split": "train"
+        },
+        {
+            "query": "the blocks of 2flex need to snap to a grid while they are dragged, write the mixin",
+            "should_trigger": true,
+            "split": "train"
+        },
+        {
+            "query": "I want a behaviour that every block of the library can do — how is that written?",
+            "should_trigger": true,
+            "split": "train"
+        },
+        {
+            "query": "add a mixin that makes a block focusable with the keyboard",
+            "should_trigger": true,
+            "split": "validation"
+        },
+        {
+            "query": "extend every block of 2flex with an opacity that can be dragged",
+            "should_trigger": true,
+            "split": "validation"
+        },
+        {
+            "query": "add a triangle shape to the library",
+            "should_trigger": false,
+            "split": "train"
+        },
+        {
+            "query": "the rectangle block should draw a rounded corner, change that block",
+            "should_trigger": false,
+            "split": "train"
+        },
+        {
+            "query": "add a checkbox block to the registry",
+            "should_trigger": false,
+            "split": "train"
+        },
+        {
+            "query": "add a react hook that gives me the canvas of the component",
+            "should_trigger": false,
+            "split": "train"
+        },
+        {
+            "query": "write an example that shows how to drag a block",
+            "should_trigger": false,
+            "split": "validation"
+        },
+        {
+            "query": "document the mixins of the library in a new page",
+            "should_trigger": false,
+            "split": "validation"
+        },
+        {
+            "query": "add a new option to the text block, a letter spacing option",
+            "should_trigger": false,
+            "split": "validation"
+        }
+    ]
+}

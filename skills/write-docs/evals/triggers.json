@@ -1,0 +1,65 @@
+{
+    "skill_name": "write-docs",
+    "queries": [
+        {
+            "query": "write a documentation page for the viewport of the 2flex canvas",
+            "should_trigger": true,
+            "split": "train"
+        },
+        {
+            "query": "the docs of 2flex fail the link check, the layout page points at a page that does not exist",
+            "should_trigger": true,
+            "split": "train"
+        },
+        {
+            "query": "add a new guide about custom drawing and put it in the navigation",
+            "should_trigger": true,
+            "split": "train"
+        },
+        {
+            "query": "the description of the CircleBlock class is missing from the api reference, fix it",
+            "should_trigger": true,
+            "split": "validation"
+        },
+        {
+            "query": "rewrite the introduction page of the documentation, it reads badly",
+            "should_trigger": true,
+            "split": "validation"
+        },
+        {
+            "query": "add a triangle shape to the library",
+            "should_trigger": false,
+            "split": "train"
+        },
+        {
+            "query": "add a mixin that makes every block draggable",
+            "should_trigger": false,
+            "split": "train"
+        },
+        {
+            "query": "write an example that shows how to nest blocks",
+            "should_trigger": false,
+            "split": "train"
+        },
+        {
+            "query": "add the selectbox block to the registry",
+            "should_trigger": false,
+            "split": "train"
+        },
+        {
+            "query": "bump the version of the package and write the changelog entry",
+            "should_trigger": false,
+            "split": "validation"
+        },
+        {
+            "query": "the rectangle block draws at the wrong position, fix the code",
+            "should_trigger": false,
+            "split": "validation"
+        },
+        {
+            "query": "make the sidebar of the website show the guides in a different order",
+            "should_trigger": false,
+            "split": "validation"
+        }
+    ]
+}
