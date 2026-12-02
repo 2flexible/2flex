@@ -1,6 +1,6 @@
 {
     "name": "@2flexible/registry",
-    "version": "0.0.0",
+    "version": "0.0.1",
     "private": true,
     "description": "The registry of the custom blocks of 2flex.",
     "author": "nazarovabuzar",
