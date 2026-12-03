@@ -24,7 +24,7 @@ jobs:
     # The workflow skips a push that carries its own commit, otherwise it
     # would run again and again. Only the subject of the commit is checked,
     # a squash merge lists the commits of the branch in the body.
-    if: "${{ !startsWith(github.event.head_commit.message, 'ci: apply automated fixes') }}"
+    if: "${{ !startsWith(github.event.head_commit.message, 'ci: apply automated fixes') && !startsWith(github.head_ref, 'changeset-release/') }}"
     name: autofix
     runs-on: ubuntu-latest
     steps:

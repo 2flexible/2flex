@@ -91,13 +91,14 @@ library, the bindings are bumped only when they change themselves.
 ### 4. The release
 
 The release runs when the change is merged into `main`, the workflow
-`release.yml` builds every package, versions the changesets and publishes
-the packages to npm.
+`release.yml` builds every package and versions the changesets, it opens the
+pull request `changeset-release/main` with the versions and the notes of the
+release. The packages are published to npm when that pull request is merged.
 
 ```bash
-pnpm run build:all
+pnpm run build:packages
 pnpm run changeset:version
-pnpm run changeset:publish
+pnpm exec changeset publish --tag latest
 ```
 
 The versions are written into the `package.json` of the packages, the notes
@@ -123,9 +124,15 @@ while the change has no note. Fix what it reports and run it again.
   `TriangleBlock`", not "Adds" and not "The `TriangleBlock` is added".
 - **The note names the symbols in backticks**, so the changelog of the
   package reads well on the page of the release.
-- **A private package is not published**, the registry is private, so a
-  changeset of it does not reach npm.
+- **A private package is not published**, a changeset of a private package
+  does not reach npm.
 - **The workflow of the release does not run on a pull request**, it runs on
   a push into `main`, so the version is not written by hand.
+- **The pull request of the version is not checked by the workflow of the
+  checks**, it holds nothing but the version of the packages.
+- **The arguments of a script are passed to it by pnpm**, the separator
+  between the script and its arguments is not one of them, so the publish is
+  `pnpm exec changeset publish --tag latest` and not
+  `pnpm run changeset:publish -- --tag latest`.
 - **The changesets of the repository are not deleted by hand**, the version
   command consumes them and writes the notes into the changelog.

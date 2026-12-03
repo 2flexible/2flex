@@ -35,7 +35,7 @@ jobs:
           cache: true
           run-install: true
       - name: Build
-        run: pnpm run build:all
+        run: pnpm run build:packages
       - name: Define Tag
         run: |
           if [ "${GITHUB_REF_NAME}" = "main" ]; then
@@ -47,7 +47,9 @@ jobs:
         uses: changesets/action@v1
         with:
           version: pnpm run changeset:version
-          publish: pnpm run changeset:publish -- --tag ${{ env.TAG }}
+          # The arguments of a script are passed to it by pnpm, the separator
+          # between the script and its arguments is not one of them.
+          publish: pnpm exec changeset publish --tag ${{ env.TAG }}
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           NPM_TOKEN: ${{ secrets.NPM_TOKEN }}

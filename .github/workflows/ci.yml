@@ -5,6 +5,7 @@ on:
     branches:
       - main
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -20,6 +21,9 @@ env:
 
 jobs:
   check:
+    # The pull request of the version holds nothing but the version of the
+    # packages, the code it holds was checked in the pull request before it.
+    if: ${{ !startsWith(github.head_ref, 'changeset-release/') }}
     name: Check
     runs-on: ubuntu-latest
     steps:
@@ -32,10 +36,15 @@ jobs:
         with:
           node-version: '24'
           cache: true
+      # The examples are type checked against the build of the library, so the
+      # build of the packages has to run before the check.
+      - name: Build the packages
+        run: pnpm run build:packages
       - name: Check formatting, lint and types
         run: vp check
 
   test:
+    if: ${{ !startsWith(github.head_ref, 'changeset-release/') }}
     name: Test
     runs-on: ubuntu-latest
     steps:
@@ -56,6 +65,7 @@ jobs:
         run: vp test --run
 
   build:
+    if: ${{ !startsWith(github.head_ref, 'changeset-release/') }}
     name: Build
     runs-on: ubuntu-latest
     steps:
@@ -72,6 +82,7 @@ jobs:
         run: pnpm run build:ci
 
   docs:
+    if: ${{ !startsWith(github.head_ref, 'changeset-release/') }}
     name: Docs
     runs-on: ubuntu-latest
     steps:
