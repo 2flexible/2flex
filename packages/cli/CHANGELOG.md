@@ -1,5 +1,14 @@
 # @2flexible/cli
 
+## 0.1.2
+
+### Patch Changes
+
+- ff68c97: Add the boiler SCADA template to the registry and the support of templates
+  in the command line. `npx 2flex add boiler-scada` writes the screen of the
+  boiler into the folder of the templates, the folder is read from the new
+  `templates` key of the `2flex.json` of the project.
+
 ## 0.1.1
 
 ### Patch Changes
