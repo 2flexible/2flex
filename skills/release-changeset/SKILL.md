@@ -134,5 +134,12 @@ while the change has no note. Fix what it reports and run it again.
   between the script and its arguments is not one of them, so the publish is
   `pnpm exec changeset publish --tag latest` and not
   `pnpm run changeset:publish -- --tag latest`.
+- **The packages are published with the trusted publisher of npm**, the
+  token of npm is not given to the action. The token is written into the
+  npmrc of the runner and it is used instead of the identity of the
+  workflow, so the registry refuses the publish.
+- **Every package has a trusted publisher of its own**, it is set on the page
+  of the package on npmjs.com, the workflow of the release is the publisher
+  of them all.
 - **The changesets of the repository are not deleted by hand**, the version
   command consumes them and writes the notes into the changelog.
