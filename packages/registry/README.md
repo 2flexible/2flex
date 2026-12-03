@@ -1,12 +1,13 @@
-# The registry of the custom blocks of 2flex
+# The registry of the custom blocks and templates of 2flex
 
-The registry holds the blocks that are written into the projects of the users.
-The website of the library serves the registry, the command line reads it from
-there and writes the blocks into a project.
+The registry holds the blocks and the templates that are written into the
+projects of the users. The website of the library serves the registry, the
+command line reads it from there and writes the blocks into a project.
 
 ```bash
 npx @2flexible/cli add checkbox         # the block for the core library
 npx @2flexible/cli add checkbox-react   # the block for a project of react
+npx @2flexible/cli add boiler-scada     # the scene of the boiler
 ```
 
 ## The flow
@@ -17,6 +18,7 @@ npx @2flexible/cli add checkbox-react   # the block for a project of react
 | The website reads them while it builds | `src/lib/registry-source.ts` of the website     |
 | The website serves them as json        | `/registry/index.json`, `/registry/<name>.json` |
 | The command line writes them           | `src/blocks/<name>/<name>.ts` of the project    |
+| The command line writes the templates  | `src/templates/<name>/<name>.ts` of the project |
 
 The website reads the registry from the repository of the library, the same
 way it reads the documentation, so the site never holds a copy of it. The
@@ -29,10 +31,14 @@ the library.
 registry.json                          the index of the items
 blocks/checkbox/checkbox.ts            the source of a block
 blocks/checkbox/checkbox.react.ts      the react component of a block
+templates/boiler-scada/BoilerScada.ts  the source of a template
+templates/boiler-scada/shapes/         the shapes of a template
 ```
 
 Every block has a folder of its own, the files of the block are written into
-the folder of the block in the project of the user as well.
+the folder of the block in the project of the user as well. A template has a
+folder of its own too, it holds a scene and every part of the scene is a file
+of its own, so a project can change a part of it without touching the rest.
 
 The index holds an item for every block:
 
@@ -93,6 +99,44 @@ version of the block is told when it is added.
   variant is written into every project.
 - The item of a framework holds the component of the block, the block itself
   is a dependency of it, so it is written as well.
+
+## The templates of the registry
+
+A template is a scene, it is written into the folder of the templates and it
+gets a barrel of its own. The folder of the templates is read from the
+`templates` key of the `2flex.json` of the project, it is `src/templates` when
+the project has no configuration.
+
+```json
+{
+    "name": "boiler-scada",
+    "type": "template",
+    "title": "Boiler SCADA",
+    "description": "A boiler control screen with a deaerator, a steam drum, a burner, a stack, pipes, instruments and two control panels.",
+    "dependencies": [],
+    "itemDependencies": [],
+    "blocks": ["ValveBlock", "PumpBlock"],
+    "files": [
+        {
+            "path": "templates/boiler-scada/BoilerScada.ts",
+            "target": "boiler-scada/BoilerScada.ts",
+            "exports": ["createBoilerScada"]
+        }
+    ]
+}
+```
+
+- `type` is the kind of the item, `block` or `template`. An item without a
+  kind is a block.
+- `blocks` are the classes of the item, they have to be registered on a
+  canvas. A template holds many classes, the field names them all.
+- The first file of a template is its entry, the first export of the entry is
+  the function that builds the scene. The command line prints it.
+
+A template is a set of blocks of its own, so it holds no block of the
+registry. Every part of the scene is a file of its own, the parts that have a
+state of their own are blocks with options, the parts that are only drawn are
+composed of the blocks of the library.
 
 ## The blocks of the registry
 

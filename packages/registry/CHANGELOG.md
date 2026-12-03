@@ -1,6 +1,6 @@
 # @2flexible/registry
 
-## 0.0.1
+## 0.1.1
 
 ### Patch Changes
 

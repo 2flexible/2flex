@@ -24,6 +24,12 @@ export const DEFAULT_REGISTRY = 'https://2flexible-new.com/registry'
 export const DEFAULT_BLOCKS = 'src/blocks'
 
 /**
+ * The folder the templates are written into when the project has no
+ * configuration.
+ */
+export const DEFAULT_TEMPLATES = 'src/templates'
+
+/**
  * The package the blocks import the library from.
  */
 export const DEFAULT_IMPORT = '@2flexible/2flex'
@@ -85,6 +91,7 @@ export async function loadConfig(cwd: string): Promise<LoadedConfig> {
     const config: CliConfig = {
         registry: DEFAULT_REGISTRY,
         blocks: DEFAULT_BLOCKS,
+        templates: DEFAULT_TEMPLATES,
         import: DEFAULT_IMPORT,
         reactImport: DEFAULT_REACT_IMPORT,
         react: 'auto',
@@ -102,6 +109,8 @@ export async function loadConfig(cwd: string): Promise<LoadedConfig> {
     }
     if (typeof parsed.registry === 'string') config.registry = parsed.registry
     if (typeof parsed.blocks === 'string') config.blocks = parsed.blocks
+    if (typeof parsed.templates === 'string')
+        config.templates = parsed.templates
     if (typeof parsed.import === 'string') config.import = parsed.import
     if (typeof parsed.reactImport === 'string')
         config.reactImport = parsed.reactImport

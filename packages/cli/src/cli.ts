@@ -5,7 +5,7 @@ import { type CliOptions } from './types'
 
 const HELP = `
   Usage
-    2flex add <item...>   Add blocks of the registry to the project
+    2flex add <item...>   Add blocks and templates of the registry to the project
     2flex list            List the items of the registry
 
   Options
@@ -19,7 +19,8 @@ const HELP = `
 
   The items of the registry are named after the block and the framework of
   it, "checkbox" is the block and "checkbox-react" is the block with its
-  react component.
+  react component. A template is a scene, it is written into the folder of
+  the templates.
 `
 
 /**

@@ -32,6 +32,10 @@
         "src",
         "!src/tests"
     ],
+    "publishConfig": {
+        "access": "public",
+        "provenance": true
+    },
     "keywords": [
         "2flexible",
         "too flexible",

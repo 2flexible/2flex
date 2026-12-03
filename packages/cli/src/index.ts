@@ -7,6 +7,7 @@ export {
     DEFAULT_IMPORT,
     DEFAULT_REACT_IMPORT,
     DEFAULT_REGISTRY,
+    DEFAULT_TEMPLATES,
     detectProjectKind,
     findConfigRoot,
     loadConfig,
@@ -35,4 +36,5 @@ export type {
     RegistryFile,
     RegistryIndex,
     RegistryItem,
+    RegistryItemType,
 } from './types'

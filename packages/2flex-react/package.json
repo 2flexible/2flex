@@ -32,6 +32,10 @@
         "src",
         "!src/tests"
     ],
+    "publishConfig": {
+        "access": "public",
+        "provenance": true
+    },
     "keywords": [
         "2flexible",
         "2flex",
@@ -51,7 +55,7 @@
         "test:ci": "vp test --run"
     },
     "dependencies": {
-        "@2flexible/2flex": "workspace:*"
+        "@2flexible/2flex": "workspace:^"
     },
     "peerDependencies": {
         "react": ">=18"

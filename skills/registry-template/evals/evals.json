@@ -1,0 +1,32 @@
+{
+    "skill_name": "registry-template",
+    "evals": [
+        {
+            "id": 1,
+            "prompt": "Add a template of the registry of 2flex that holds a screen of a mimic board, so the users of the command line can install it with npx 2flex add.",
+            "expected_output": "The files of the template, the item of the registry, the test and a changeset.",
+            "files": [],
+            "expectations": [
+                "The files of the template live in packages/registry/templates/<name>, the entry of the template and the blocks of the scene",
+                "The entry of the template exports the function that builds the scene",
+                "The item of the registry holds the kind template and the classes of the template",
+                "The blocks of the template import the library by its name and their classes end with Block",
+                "The path and the target of a file hold the same folders, so the relative imports of the template keep their shape",
+                "A test lives in packages/registry/tests/unit/<name>.test.ts"
+            ]
+        },
+        {
+            "id": 2,
+            "prompt": "The registry of 2flex needs a boiler screen as a template. It should be installable with the command line and every part of it should be a block of its own.",
+            "expected_output": "A template of the registry with a block per part of the scene, its item in the manifest and a test.",
+            "files": [],
+            "expectations": [
+                "Every part of the scene that has a state of its own is a block with options",
+                "The item of the template holds the kind template, the classes of the template and a file per part",
+                "The exports of the files hold the names the files export",
+                "The checker of the skill, node skills/registry-template/scripts/check-registry-item.mjs <name>, reports every step that is missing",
+                "A changeset bumps @2flexible/registry and names the new template"
+            ]
+        }
+    ]
+}

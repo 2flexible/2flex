@@ -101,6 +101,149 @@
                     "exports": ["Selectbox"]
                 }
             ]
+        },
+        {
+            "name": "boiler-scada",
+            "type": "template",
+            "title": "Boiler SCADA",
+            "description": "A boiler control screen with a deaerator, a steam drum, a burner, a stack, pipes, instruments and two control panels.",
+            "dependencies": [],
+            "itemDependencies": [],
+            "blocks": [
+                "ValveBlock",
+                "PumpBlock",
+                "FanBlock",
+                "GaugeBlock",
+                "FlameBlock",
+                "PipeRunBlock",
+                "EconomizerCoilBlock",
+                "LevelScaleBlock",
+                "InstrumentBlock",
+                "ValueBadgeBlock",
+                "DeaeratorBlock",
+                "BoilerDrumBlock",
+                "BurnerBlock",
+                "StackBlock",
+                "PanelButtonBlock",
+                "PidFaceplateBlock",
+                "BurnerPanelBlock"
+            ],
+            "files": [
+                {
+                    "path": "templates/boiler-scada/BoilerScada.ts",
+                    "target": "boiler-scada/BoilerScada.ts",
+                    "exports": [
+                        "createBoilerScada",
+                        "SCADA_WIDTH",
+                        "SCADA_HEIGHT"
+                    ]
+                },
+                {
+                    "path": "templates/boiler-scada/theme.ts",
+                    "target": "boiler-scada/theme.ts",
+                    "exports": [
+                        "mediumColors",
+                        "scadaTheme",
+                        "scadaFont",
+                        "scadaMonoFont"
+                    ]
+                },
+                {
+                    "path": "templates/boiler-scada/tags.ts",
+                    "target": "boiler-scada/tags.ts",
+                    "exports": ["boilerTags"]
+                },
+                {
+                    "path": "templates/boiler-scada/text.ts",
+                    "target": "boiler-scada/text.ts",
+                    "exports": ["toText", "addTextProperty"]
+                },
+                {
+                    "path": "templates/boiler-scada/shapes/ValveBlock.ts",
+                    "target": "boiler-scada/shapes/ValveBlock.ts",
+                    "exports": ["ValveBlock"]
+                },
+                {
+                    "path": "templates/boiler-scada/shapes/PumpBlock.ts",
+                    "target": "boiler-scada/shapes/PumpBlock.ts",
+                    "exports": ["PumpBlock"]
+                },
+                {
+                    "path": "templates/boiler-scada/shapes/FanBlock.ts",
+                    "target": "boiler-scada/shapes/FanBlock.ts",
+                    "exports": ["FanBlock"]
+                },
+                {
+                    "path": "templates/boiler-scada/shapes/GaugeBlock.ts",
+                    "target": "boiler-scada/shapes/GaugeBlock.ts",
+                    "exports": ["GaugeBlock"]
+                },
+                {
+                    "path": "templates/boiler-scada/shapes/FlameBlock.ts",
+                    "target": "boiler-scada/shapes/FlameBlock.ts",
+                    "exports": ["FlameBlock"]
+                },
+                {
+                    "path": "templates/boiler-scada/shapes/PipeRunBlock.ts",
+                    "target": "boiler-scada/shapes/PipeRunBlock.ts",
+                    "exports": ["PipeRunBlock", "pipeThrough"]
+                },
+                {
+                    "path": "templates/boiler-scada/shapes/EconomizerCoilBlock.ts",
+                    "target": "boiler-scada/shapes/EconomizerCoilBlock.ts",
+                    "exports": ["EconomizerCoilBlock"]
+                },
+                {
+                    "path": "templates/boiler-scada/shapes/LevelScaleBlock.ts",
+                    "target": "boiler-scada/shapes/LevelScaleBlock.ts",
+                    "exports": ["LevelScaleBlock"]
+                },
+                {
+                    "path": "templates/boiler-scada/instruments/InstrumentBlock.ts",
+                    "target": "boiler-scada/instruments/InstrumentBlock.ts",
+                    "exports": ["InstrumentBlock"]
+                },
+                {
+                    "path": "templates/boiler-scada/instruments/ValueBadgeBlock.ts",
+                    "target": "boiler-scada/instruments/ValueBadgeBlock.ts",
+                    "exports": ["ValueBadgeBlock"]
+                },
+                {
+                    "path": "templates/boiler-scada/equipment/DeaeratorBlock.ts",
+                    "target": "boiler-scada/equipment/DeaeratorBlock.ts",
+                    "exports": ["DeaeratorBlock"]
+                },
+                {
+                    "path": "templates/boiler-scada/equipment/BoilerDrumBlock.ts",
+                    "target": "boiler-scada/equipment/BoilerDrumBlock.ts",
+                    "exports": ["BoilerDrumBlock"]
+                },
+                {
+                    "path": "templates/boiler-scada/equipment/BurnerBlock.ts",
+                    "target": "boiler-scada/equipment/BurnerBlock.ts",
+                    "exports": ["BurnerBlock"]
+                },
+                {
+                    "path": "templates/boiler-scada/equipment/StackBlock.ts",
+                    "target": "boiler-scada/equipment/StackBlock.ts",
+                    "exports": ["StackBlock"]
+                },
+                {
+                    "path": "templates/boiler-scada/panels/PanelButtonBlock.ts",
+                    "target": "boiler-scada/panels/PanelButtonBlock.ts",
+                    "exports": ["PanelButtonBlock"]
+                },
+                {
+                    "path": "templates/boiler-scada/panels/PidFaceplateBlock.ts",
+                    "target": "boiler-scada/panels/PidFaceplateBlock.ts",
+                    "exports": ["PidFaceplateBlock"]
+                },
+                {
+                    "path": "templates/boiler-scada/panels/BurnerPanelBlock.ts",
+                    "target": "boiler-scada/panels/BurnerPanelBlock.ts",
+                    "exports": ["BurnerPanelBlock"]
+                }
+            ]
         }
     ]
 }

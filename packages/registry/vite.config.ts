@@ -44,6 +44,9 @@ export default defineConfig({
                         instances: [{ browser: 'chromium' }],
                         headless: true,
                         screenshotFailures: false,
+                        // the screen of the boiler is drawn in a canvas of
+                        // the size of the screen, so the browser holds it
+                        viewport: { width: 1320, height: 560 },
                     },
                 },
             },
