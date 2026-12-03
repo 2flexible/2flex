@@ -1,5 +1,12 @@
 # @2flexible/2flex-react
 
+## 0.2.2
+
+### Patch Changes
+
+- 52a12f2: Published the command line, the registry and the react bindings to npm for
+  the first time, the workflow of the release publishes them now.
+
 ## 0.2.1
 
 ### Patch Changes

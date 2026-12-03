@@ -1,5 +1,12 @@
 # 2flex-react-example-custom-block
 
+## 0.0.3
+
+### Patch Changes
+
+- Updated dependencies [52a12f2]
+  - @2flexible/2flex-react@0.2.2
+
 ## 0.0.2
 
 ### Patch Changes
