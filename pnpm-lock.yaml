@@ -590,7 +590,7 @@ importers:
   packages/2flex-react:
     dependencies:
       '@2flexible/2flex':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../2flex
     devDependencies:
       '@types/react':
@@ -642,10 +642,10 @@ importers:
   packages/registry:
     devDependencies:
       '@2flexible/2flex':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../2flex
       '@2flexible/2flex-react':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../2flex-react
       '@vitest/browser':
         specifier: 'catalog:'

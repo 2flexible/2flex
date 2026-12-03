@@ -20,6 +20,9 @@ export async function list(options: CliOptions): Promise<void> {
     const width = Math.max(...items.map((item) => item.name.length))
     for (const item of items) {
         const description = item.description ?? item.title ?? ''
-        console.log(`  ${item.name.padEnd(width)}  ${description}`)
+        const kind = item.type ?? 'block'
+        console.log(
+            `  ${item.name.padEnd(width)}  ${kind.padEnd(8)}  ${description}`
+        )
     }
 }

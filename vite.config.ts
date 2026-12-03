@@ -117,9 +117,15 @@ export default defineConfig({
                 rules: { '2flex/no-internal-import': 'off' },
             },
             {
-                // the registry holds the blocks that are copied into the
-                // projects of the users, they import the library by its name
+                // the blocks of the registry are copied into the projects of
+                // the users, they import the library by its name
                 files: ['packages/registry/blocks/**'],
+                rules: { '2flex/no-internal-import': 'off' },
+            },
+            {
+                // the templates of the registry are copied into the projects
+                // of the users, they import the library by its name
+                files: ['packages/registry/templates/**'],
                 rules: { '2flex/no-internal-import': 'off' },
             },
             {
@@ -164,6 +170,9 @@ export default defineConfig({
             // the code of conduct is a legal document, it is kept as it was
             // written
             'CODE_OF_CONDUCT.md',
+            // the changelogs are written by changesets, they keep the text of
+            // the changeset they were made from
+            '**/CHANGELOG.md',
         ],
         overrides: [
             {

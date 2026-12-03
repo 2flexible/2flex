@@ -14,5 +14,5 @@
         },
         "types": ["node"]
     },
-    "include": ["blocks", "tests", "package.json"]
+    "include": ["blocks", "templates", "tests", "package.json"]
 }

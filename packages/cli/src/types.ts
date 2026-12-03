@@ -32,6 +32,14 @@ export interface RegistryFile {
 }
 
 /**
+ * The kind of an item of a registry.
+ *
+ * A block is a class that is registered on a canvas, a template is a scene
+ * that is built from the blocks of the library.
+ */
+export type RegistryItemType = 'block' | 'template'
+
+/**
  * An item of a registry.
  */
 export interface RegistryItem {
@@ -41,8 +49,10 @@ export interface RegistryItem {
     name: string
     /**
      * The kind of the item.
+     *
+     * The value is `block` or `template`, an item without a kind is a block.
      */
-    type?: string
+    type?: RegistryItemType
     /**
      * The title of the item.
      */
@@ -77,6 +87,13 @@ export interface RegistryItem {
      * registered on a canvas.
      */
     block?: string
+    /**
+     * The names of the classes of the item, they have to be registered on a
+     * canvas.
+     *
+     * A template holds a scene of many classes, the field names them all.
+     */
+    blocks?: string[]
 }
 
 /**
@@ -115,6 +132,11 @@ export interface CliConfig {
      * of the configuration.
      */
     blocks: string
+    /**
+     * The folder the templates are written into, it is relative to the folder
+     * of the configuration.
+     */
+    templates: string
     /**
      * The package the blocks import the library from.
      */

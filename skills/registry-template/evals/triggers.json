@@ -1,0 +1,60 @@
+{
+    "skill_name": "registry-template",
+    "queries": [
+        {
+            "query": "add a scene of a mimic board to the registry of 2flex so the cli can install it",
+            "should_trigger": true,
+            "split": "train"
+        },
+        {
+            "query": "publish a template of the registry that holds a boiler screen",
+            "should_trigger": true,
+            "split": "train"
+        },
+        {
+            "query": "the registry needs a template that shows a control room",
+            "should_trigger": true,
+            "split": "train"
+        },
+        {
+            "query": "add a template beside the blocks of the registry",
+            "should_trigger": true,
+            "split": "validation"
+        },
+        {
+            "query": "the template of the registry does not install, the barrel does not know the scene",
+            "should_trigger": true,
+            "split": "validation"
+        },
+        {
+            "query": "add a block of the registry with its react component",
+            "should_trigger": false,
+            "split": "train"
+        },
+        {
+            "query": "add a triangle shape to the library",
+            "should_trigger": false,
+            "split": "train"
+        },
+        {
+            "query": "add a new command to the cli that prints the version",
+            "should_trigger": false,
+            "split": "train"
+        },
+        {
+            "query": "write an example that shows how to install a template with the cli",
+            "should_trigger": false,
+            "split": "train"
+        },
+        {
+            "query": "write a documentation page about the registry",
+            "should_trigger": false,
+            "split": "validation"
+        },
+        {
+            "query": "bump the version of the package and publish it to npm",
+            "should_trigger": false,
+            "split": "validation"
+        }
+    ]
+}

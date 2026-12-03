@@ -18,7 +18,7 @@ a block, and the react bindings turn a block into a component.
 | `packages/2flex`       | The library itself, published as `@2flexible/2flex`       |
 | `packages/2flex-react` | The react bindings, published as `@2flexible/2flex-react` |
 | `packages/cli`         | The command line, published as `@2flexible/cli`           |
-| `packages/registry`    | The blocks that the command line writes into a project    |
+| `packages/registry`    | The blocks and templates the command line writes          |
 | `examples/2flex`       | The examples of the library, every one is a project       |
 | `examples/2flex-react` | The examples of the react bindings                        |
 | `docs`                 | The guides, written by hand, and the generated reference  |
@@ -125,4 +125,5 @@ demand by the agent that matches the task.
 | `write-docs`        | A page of the documentation         |
 | `add-example`       | A new example                       |
 | `registry-block`    | A new block of the registry         |
+| `registry-template` | A new template of the registry      |
 | `release-changeset` | A changeset and a release           |

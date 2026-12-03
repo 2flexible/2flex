@@ -7,6 +7,7 @@ import {
     DEFAULT_BLOCKS,
     DEFAULT_IMPORT,
     DEFAULT_REGISTRY,
+    DEFAULT_TEMPLATES,
     loadConfig,
 } from '../../config'
 import { parseBarrel, renderBarrel, rewriteImports } from '../../files'
@@ -95,9 +96,42 @@ const servedRegistryFiles = {
     }),
 }
 
+/**
+ * A registry that holds a template beside the blocks.
+ */
+const templateRegistryFiles = {
+    'registry/registry.json': JSON.stringify({
+        items: [
+            {
+                name: 'boiler-scada',
+                type: 'template',
+                title: 'Boiler SCADA',
+                blocks: ['ValveBlock'],
+                files: [
+                    {
+                        path: 'templates/boiler-scada/BoilerScada.ts',
+                        target: 'boiler-scada/BoilerScada.ts',
+                        exports: ['createBoilerScada'],
+                    },
+                    {
+                        path: 'templates/boiler-scada/shapes/ValveBlock.ts',
+                        target: 'boiler-scada/shapes/ValveBlock.ts',
+                        exports: ['ValveBlock'],
+                    },
+                ],
+            },
+        ],
+    }),
+    'registry/templates/boiler-scada/BoilerScada.ts':
+        "import { ValveBlock } from './shapes/ValveBlock'\n",
+    'registry/templates/boiler-scada/shapes/ValveBlock.ts':
+        "import { ShapeBlock } from '@2flexible/2flex'\n",
+}
+
 const config = (overrides: Partial<CliConfig> = {}): CliConfig => ({
     registry: DEFAULT_REGISTRY,
     blocks: DEFAULT_BLOCKS,
+    templates: DEFAULT_TEMPLATES,
     import: DEFAULT_IMPORT,
     reactImport: '@2flexible/2flex-react',
     react: 'auto',
@@ -117,6 +151,7 @@ describe('the configuration', () => {
         expect(exists).toBe(false)
         expect(found.registry).toBe(DEFAULT_REGISTRY)
         expect(found.blocks).toBe(DEFAULT_BLOCKS)
+        expect(found.templates).toBe(DEFAULT_TEMPLATES)
         expect(found.import).toBe(DEFAULT_IMPORT)
     })
 
@@ -472,5 +507,127 @@ describe('the command that adds blocks', () => {
             'utf8'
         )
         expect(barrel).toBe('my own barrel\n')
+    })
+})
+
+describe('the command that adds templates', () => {
+    beforeEach(() => {
+        vi.spyOn(console, 'log').mockImplementation(() => undefined)
+    })
+
+    afterEach(async () => {
+        vi.restoreAllMocks()
+        await Promise.all(
+            folders.splice(0).map((folder) => rm(folder, { recursive: true }))
+        )
+    })
+
+    it('should write the template into the folder of the templates', async () => {
+        const folder = await createProject({
+            '2flex.json': JSON.stringify({
+                registry: 'registry',
+                blocks: 'src/blocks',
+            }),
+            ...templateRegistryFiles,
+        })
+        await add({
+            command: 'add',
+            items: ['boiler-scada'],
+            overwrite: false,
+            cwd: folder,
+        })
+        const written = await readFile(
+            join(folder, 'src/templates/boiler-scada/BoilerScada.ts'),
+            'utf8'
+        )
+        expect(written).toContain("from './shapes/ValveBlock'")
+    })
+
+    it('should write the barrel of the templates', async () => {
+        const folder = await createProject({
+            '2flex.json': JSON.stringify({
+                registry: 'registry',
+                blocks: 'src/blocks',
+            }),
+            ...templateRegistryFiles,
+        })
+        await add({
+            command: 'add',
+            items: ['boiler-scada'],
+            overwrite: false,
+            cwd: folder,
+        })
+        const barrel = await readFile(
+            join(folder, 'src/templates/index.ts'),
+            'utf8'
+        )
+        expect(barrel).toContain(
+            "export { createBoilerScada } from './boiler-scada/BoilerScada'"
+        )
+        expect(barrel).toContain(
+            "export { ValveBlock } from './boiler-scada/shapes/ValveBlock'"
+        )
+    })
+
+    it('should keep the templates out of the folder of the blocks', async () => {
+        const folder = await createProject({
+            '2flex.json': JSON.stringify({
+                registry: 'registry',
+                blocks: 'src/blocks',
+            }),
+            ...templateRegistryFiles,
+        })
+        await add({
+            command: 'add',
+            items: ['boiler-scada'],
+            overwrite: false,
+            cwd: folder,
+        })
+        await expect(
+            readFile(join(folder, 'src/blocks/boiler-scada'), 'utf8')
+        ).rejects.toThrow(/ENOENT/)
+    })
+
+    it('should write the template into the folder of the configuration', async () => {
+        const folder = await createProject({
+            '2flex.json': JSON.stringify({
+                registry: 'registry',
+                blocks: 'src/blocks',
+                templates: 'app/scenes',
+            }),
+            ...templateRegistryFiles,
+        })
+        await add({
+            command: 'add',
+            items: ['boiler-scada'],
+            overwrite: false,
+            cwd: folder,
+        })
+        const written = await readFile(
+            join(folder, 'app/scenes/boiler-scada/BoilerScada.ts'),
+            'utf8'
+        )
+        expect(written).toContain("from './shapes/ValveBlock'")
+    })
+
+    it('should print how the scene of the template is built', async () => {
+        const folder = await createProject({
+            '2flex.json': JSON.stringify({
+                registry: 'registry',
+                blocks: 'src/blocks',
+            }),
+            ...templateRegistryFiles,
+        })
+        const log = vi.spyOn(console, 'log')
+        await add({
+            command: 'add',
+            items: ['boiler-scada'],
+            overwrite: false,
+            cwd: folder,
+        })
+        const printed = log.mock.calls.map((call) => call.join(' ')).join('\n')
+        expect(printed).toContain('createBoilerScada')
+        expect(printed).toContain('canvas.add(scene.root)')
+        expect(printed).toContain('canvas.registerBlocks(ValveBlock)')
     })
 })

@@ -33,6 +33,7 @@ jobs:
         with:
           node-version: '24'
           cache: true
+          run-install: true
       - name: Build
         run: pnpm run build:all
       - name: Define Tag

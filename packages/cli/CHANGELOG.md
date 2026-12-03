@@ -1,8 +1,8 @@
 # @2flexible/cli
 
-## 0.2.0
+## 0.1.1
 
-### Minor Changes
+### Patch Changes
 
 - 82818f4: The command line that adds the custom blocks of 2flex to a project.
 

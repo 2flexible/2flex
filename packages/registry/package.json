@@ -1,7 +1,6 @@
 {
     "name": "@2flexible/registry",
-    "version": "0.0.1",
-    "private": true,
+    "version": "0.1.1",
     "description": "The registry of the custom blocks of 2flex.",
     "author": "nazarovabuzar",
     "license": "MIT",
@@ -12,6 +11,22 @@
     },
     "homepage": "https://2flexible/2flex",
     "type": "module",
+    "exports": {
+        "./registry.json": "./registry.json",
+        "./blocks/*": "./blocks/*",
+        "./templates/*": "./templates/*",
+        "./package.json": "./package.json"
+    },
+    "files": [
+        "blocks",
+        "templates",
+        "registry.json",
+        "README.md"
+    ],
+    "publishConfig": {
+        "access": "public",
+        "provenance": true
+    },
     "keywords": [
         "2flexible",
         "2flex",
@@ -25,9 +40,13 @@
         "test": "vp test",
         "test:ci": "vp test --run"
     },
+    "peerDependencies": {
+        "@2flexible/2flex": "workspace:^",
+        "@2flexible/2flex-react": "workspace:^"
+    },
     "devDependencies": {
-        "@2flexible/2flex": "workspace:*",
-        "@2flexible/2flex-react": "workspace:*",
+        "@2flexible/2flex": "workspace:^",
+        "@2flexible/2flex-react": "workspace:^",
         "@vitest/browser": "catalog:",
         "@vitest/browser-playwright": "catalog:",
         "playwright": "catalog:",

@@ -1,6 +1,6 @@
 {
     "name": "@2flexible/cli",
-    "version": "0.2.0",
+    "version": "0.1.1",
     "description": "The command line of the custom blocks of 2flex.",
     "author": "nazarovabuzar",
     "license": "MIT",
@@ -11,6 +11,22 @@
     },
     "homepage": "https://2flexible/2flex",
     "type": "module",
+    "types": "lib/index.d.ts",
+    "main": "lib/index.cjs",
+    "module": "lib/index.js",
+    "exports": {
+        ".": {
+            "import": {
+                "types": "./lib/index.d.ts",
+                "default": "./lib/index.js"
+            },
+            "require": {
+                "types": "./lib/index.d.cts",
+                "default": "./lib/index.cjs"
+            }
+        },
+        "./package.json": "./package.json"
+    },
     "bin": {
         "2flex": "bin/2flex.mjs"
     },
@@ -20,6 +36,10 @@
         "src",
         "!src/tests"
     ],
+    "publishConfig": {
+        "access": "public",
+        "provenance": true
+    },
     "keywords": [
         "2flexible",
         "2flex",
