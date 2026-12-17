@@ -35,7 +35,6 @@ export class GridTile {
     setRenderScale(renderScale: number) {
         if (this.renderScale === renderScale) return
         this.renderScale = renderScale
-        this.#syncBufferSize()
         this.dirty = true
     }
 
@@ -70,6 +69,7 @@ export class CanvasGrid {
     originRow: number
     #tiles: Map<string, GridTile>
     #blockTiles: Map<number, Set<string>>
+    #renderScale = 1
 
     constructor(
         canvasWidth: number,
@@ -94,10 +94,16 @@ export class CanvasGrid {
                 const worldRow = this.originRow + r
                 this.#tiles.set(
                     worldTileKey(worldCol, worldRow),
-                    new GridTile(worldCol, worldRow, this.tileSize)
+                    this.#createTile(worldCol, worldRow)
                 )
             }
         }
+    }
+
+    #createTile(col: number, row: number): GridTile {
+        const tile = new GridTile(col, row, this.tileSize)
+        tile.setRenderScale(this.#renderScale)
+        return tile
     }
 
     resize(canvasWidth: number, canvasHeight: number) {
@@ -210,7 +216,7 @@ export class CanvasGrid {
             for (let c = newOriginCol; c <= newEndCol; c++) {
                 const key = worldTileKey(c, r)
                 if (!this.#tiles.has(key)) {
-                    this.#tiles.set(key, new GridTile(c, r, this.tileSize))
+                    this.#tiles.set(key, this.#createTile(c, r))
                 }
             }
         }
@@ -375,6 +381,7 @@ export class CanvasGrid {
 
     // changes the density of every tile
     setRenderScale(renderScale: number) {
+        this.#renderScale = renderScale
         for (const tile of this.#tiles.values())
             tile.setRenderScale(renderScale)
     }

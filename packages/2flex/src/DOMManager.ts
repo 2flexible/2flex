@@ -81,6 +81,67 @@ export class CanvasDOMManager {
         this.#applySize(this.canvas)
     }
 
+    /** Returns the visible portion of the canvas in logical canvas pixels. */
+    visibleBounds() {
+        const element = this.canvas
+        const rect = element.getBoundingClientRect()
+        const scaleX = rect.width / (element.offsetWidth || 1)
+        const scaleY = rect.height / (element.offsetHeight || 1)
+        if (!scaleX || !scaleY) return { left: 0, top: 0, right: 0, bottom: 0 }
+        const style = getComputedStyle(element)
+        const paddingLeft = parseFloat(style.paddingLeft) || 0
+        const paddingRight = parseFloat(style.paddingRight) || 0
+        const paddingTop = parseFloat(style.paddingTop) || 0
+        const paddingBottom = parseFloat(style.paddingBottom) || 0
+        const x = rect.left + (element.clientLeft + paddingLeft) * scaleX
+        const y = rect.top + (element.clientTop + paddingTop) * scaleY
+        const width =
+            (element.clientWidth - paddingLeft - paddingRight) * scaleX
+        const height =
+            (element.clientHeight - paddingTop - paddingBottom) * scaleY
+        if (width <= 0 || height <= 0)
+            return { left: 0, top: 0, right: 0, bottom: 0 }
+
+        let left = Math.max(x, 0)
+        let top = Math.max(y, 0)
+        let right = Math.min(x + width, window.innerWidth)
+        let bottom = Math.min(y + height, window.innerHeight)
+        for (
+            let parent = element.parentElement;
+            parent;
+            parent = parent.parentElement
+        ) {
+            const { overflowX, overflowY } = getComputedStyle(parent)
+            if (overflowX === 'visible' && overflowY === 'visible') continue
+
+            const bounds = parent.getBoundingClientRect()
+            const parentScaleX = bounds.width / (parent.offsetWidth || 1)
+            const parentScaleY = bounds.height / (parent.offsetHeight || 1)
+            const clipLeft = bounds.left + parent.clientLeft * parentScaleX
+            const clipTop = bounds.top + parent.clientTop * parentScaleY
+            if (overflowX !== 'visible') {
+                left = Math.max(left, clipLeft)
+                right = Math.min(
+                    right,
+                    clipLeft + parent.clientWidth * parentScaleX
+                )
+            }
+            if (overflowY !== 'visible') {
+                top = Math.max(top, clipTop)
+                bottom = Math.min(
+                    bottom,
+                    clipTop + parent.clientHeight * parentScaleY
+                )
+            }
+        }
+        return {
+            left: ((left - x) * this.width) / width,
+            top: ((top - y) * this.height) / height,
+            right: ((right - x) * this.width) / width,
+            bottom: ((bottom - y) * this.height) / height,
+        }
+    }
+
     resetCanvas() {
         // an element that was given to the manager is kept, it is not looked
         // up in the document again

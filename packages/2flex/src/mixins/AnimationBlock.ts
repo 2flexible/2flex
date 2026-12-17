@@ -691,7 +691,9 @@ export const AnimationBlock = <TBase extends BlockConstructor<BaseBlock>>(
                     }
                 }
 
-                this.__invokeChange()
+                this.__invokeChange(
+                    callback ? undefined : Object.keys(keyframes)
+                )
             }
         }
         #applyFinalValues(animationId: AnimationId) {

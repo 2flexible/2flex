@@ -333,12 +333,30 @@ export type ValueConverterFunc<T, O, B extends BaseBlock = BaseBlock> = (
 type PropertyFunc = {
     (this: BaseBlock, opt?: unknown): unknown
     valueConverter?: ValueConverterFunc<unknown, unknown, BaseBlock>
+    localUpdate?: boolean
 }
 
 const DEFAULT_ROTATION_CENTER: SelfType = 'parent'
 const DEFAULT_FLEX_SHRINK = 1
 const DEFAULT_FLEX_BASIS: FlexBasis = 'auto'
 const DEFAULT_FLEX_GROW = 0
+
+const PARENT_LAYOUT_OPTIONS = [
+    'position',
+    'width',
+    'height',
+    'paddingLeft',
+    'paddingRight',
+    'paddingTop',
+    'paddingBottom',
+    'marginLeft',
+    'marginRight',
+    'marginTop',
+    'marginBottom',
+    'flexBasis',
+    'flexGrow',
+    'flexShrink',
+] as const satisfies readonly (keyof BaseBlockOptions)[]
 
 /**
  * The base of every block.
@@ -410,6 +428,7 @@ export class BaseBlock<
      */
     boundingBox: HotCornerArea
     #higestChildOrder?: number
+    #definingBaseProperties = true
 
     __childAdjustment?: (b: BaseBlock) => void
     __childClipping?: (b: BaseBlock) => void
@@ -440,6 +459,7 @@ export class BaseBlock<
         this.initOptions = new Map()
         this.#buildOptions(options)
         this.#defineProperties()
+        this.#definingBaseProperties = false
 
         this.realWidth = 0
         this.realHeight = 0
@@ -1425,6 +1445,8 @@ export class BaseBlock<
             func?.(this as TBlock, value)
             return value
         } as PropertyFunc
+        property.localUpdate =
+            !this.#definingBaseProperties && !func && !valueConverter
         property.valueConverter = valueConverter as
             | ValueConverterFunc<unknown, unknown, BaseBlock>
             | undefined
@@ -1661,13 +1683,64 @@ export class BaseBlock<
         block.__childAdjustment = undefined
         block.__resetParentRotation()
     }
-    __invokeChange() {
+    __hasRenderCallback(): boolean {
+        return this.getOptionCurrent('onRender') !== undefined
+    }
+    #canUpdateLocally(options?: readonly string[]): boolean {
+        if (!this.__hasParentBlock || !options?.length) return false
+        for (const key of options) {
+            const property = getPrototype(this, key)?.value as
+                | PropertyFunc
+                | undefined
+            if (!property?.localUpdate) return false
+        }
+        for (
+            let parent = this.parentNode;
+            parent;
+            parent = parent.__hasParentBlock ? parent.parentNode : undefined
+        ) {
+            if (parent.__hasRenderCallback()) return false
+        }
+        return true
+    }
+    __invokeChange(options?: readonly string[]) {
+        if (this.canvas && this.#canUpdateLocally(options)) {
+            // Dependencies still see the same block and ancestor notifications.
+            this.#invokeDependencies()
+            for (
+                let parent = this.parentNode;
+                parent;
+                parent = parent.__hasParentBlock ? parent.parentNode : undefined
+            )
+                parent.#invokeDependencies()
+            this.canvas.demandLocalUpdate(this)
+            return
+        }
         this.#invokeDependencies()
         if (this.__hasParentBlock) {
             this.parentNode?.__invokeChange()
             return
         }
         this.canvas?.demandInvoke(this)
+    }
+    __updateLocalOptions(): void {
+        const before = this.boundingBox
+        const previousLayout = PARENT_LAYOUT_OPTIONS.map((key) =>
+            this.getOptionCache(key)
+        )
+        this.updateCords()
+        const after = this.boundingBox
+        if (
+            PARENT_LAYOUT_OPTIONS.some(
+                (key, index) =>
+                    this.getOptionCurrent(key) !== previousLayout[index]
+            ) ||
+            before.topLeft.x !== after.topLeft.x ||
+            before.topLeft.y !== after.topLeft.y ||
+            before.bottomRight.x !== after.bottomRight.x ||
+            before.bottomRight.y !== after.bottomRight.y
+        )
+            this.parentNode?.__invokeChange()
     }
     __invokeDerivedSizeChanged() {
         this.__deriveSizeFromChilds()
@@ -1855,7 +1928,7 @@ export class BaseBlock<
         }
         if (Object.keys(before).length !== 0) {
             this.__invokeHistory(before, after)
-            this.__invokeChange()
+            this.__invokeChange(Object.keys(after))
         }
     }
     addDependency(target: BaseBlock) {

@@ -138,6 +138,13 @@ export interface CanvasOptions {
      * @defaultValue 2
      */
     maxQuality?: number
+    /**
+     * Rasterizes only the part of the canvas visible through the page and its
+     * scroll containers. Cropped pixels may be stale until they are visible.
+     *
+     * @defaultValue false
+     */
+    clipToViewport?: boolean
 }
 
 interface DefaultCanvasOptions extends Required<{
@@ -185,6 +192,7 @@ export type QueuePayloadMap = {
     'block:add': Set<BaseBlock>
     'block:remove': Set<BaseBlock>
     'block:cache': Set<BaseBlock>
+    'block:local': Set<BaseBlock>
     'block:history': {
         [nodeId: number]: {
             before: Record<string, unknown>
@@ -311,6 +319,7 @@ export class Canvas {
             tileSize: 256,
             qualitySettleDelay: 150,
             maxQuality: 2,
+            clipToViewport: false,
         }
 
         this.view = { tx: 0, ty: 0, scale: 1 }
@@ -409,6 +418,9 @@ export class Canvas {
             this.#defaultOptions.qualitySettleDelay = options.qualitySettleDelay
         if (options.maxQuality !== undefined)
             this.#defaultOptions.maxQuality = options.maxQuality
+
+        if (options.clipToViewport !== undefined)
+            this.#defaultOptions.clipToViewport = options.clipToViewport
 
         this.view = {
             tx: this.#defaultOptions.positionX,
@@ -662,6 +674,16 @@ export class Canvas {
         }
     }
     #renderCachedBlocks() {
+        for (const block of this.#queue['block:local'] ?? []) {
+            if (
+                this.#queue['block:cache']?.has(block) ||
+                block.nodeId === undefined ||
+                this.#scene.getByNodeId(block.nodeId) !== block
+            )
+                continue
+            block.__updateLocalOptions()
+            this.#grid.updateBlock(block)
+        }
         const invokedBlocks = this.#queue['block:cache']
         if (!invokedBlocks) return
         for (const block of invokedBlocks) {
@@ -677,16 +699,38 @@ export class Canvas {
         const v = this.view
         const dpr = this.#domCanvas.pixelRatio
 
+        const { left, top, right, bottom } = this.#defaultOptions.clipToViewport
+            ? this.#domCanvas.visibleBounds()
+            : { left: 0, top: 0, right: this.width, bottom: this.height }
+        if (right <= left || bottom <= top) return
+
         context.save()
         context.setTransform(1, 0, 0, 1, 0, 0)
-        context.clearRect(0, 0, this.width * dpr, this.height * dpr)
+        const pixelLeft = Math.floor(left * dpr)
+        const pixelTop = Math.floor(top * dpr)
+        context.clearRect(
+            pixelLeft,
+            pixelTop,
+            Math.ceil(right * dpr) - pixelLeft,
+            Math.ceil(bottom * dpr) - pixelTop
+        )
 
-        const vw = this.width / v.scale
-        const vh = this.height / v.scale
-        const wMinX = -v.tx / v.scale
-        const wMinY = -v.ty / v.scale
-        const wMaxX = wMinX + vw
-        const wMaxY = wMinY + vh
+        const wMinX = (left - v.tx) / v.scale
+        const wMinY = (top - v.ty) / v.scale
+        const wMaxX = (right - v.tx) / v.scale
+        const wMaxY = (bottom - v.ty) / v.scale
+
+        // A tile can straddle the crop, so its composited pixels need the same clip as the clear.
+        if (this.#defaultOptions.clipToViewport) {
+            context.beginPath()
+            context.rect(
+                pixelLeft,
+                pixelTop,
+                Math.ceil(right * dpr) - pixelLeft,
+                Math.ceil(bottom * dpr) - pixelTop
+            )
+            context.clip()
+        }
 
         context.setTransform(
             v.scale * dpr,
@@ -699,8 +743,6 @@ export class Canvas {
         const sortedBlocks = this.#scene.getSortedBlocksByZIndex()
         const tileSize = this.#grid.tileSize
         for (const tile of tiles) {
-            if (tile.dirty) tile.paint(sortedBlocks)
-            if (!tile.bitmap) continue
             const tx = tile.col * tileSize
             const ty = tile.row * tileSize
             if (
@@ -710,7 +752,9 @@ export class Canvas {
                 ty > wMaxY
             )
                 continue
-            context.drawImage(tile.bitmap, tx, ty, tileSize, tileSize)
+            if (tile.dirty) tile.paint(sortedBlocks)
+            if (tile.bitmap)
+                context.drawImage(tile.bitmap, tx, ty, tileSize, tileSize)
         }
         context.setTransform(1, 0, 0, 1, 0, 0)
         context.restore()
@@ -1382,6 +1426,10 @@ export class Canvas {
     demandInvoke(block: BaseBlock) {
         const set = (this.#queue['block:cache'] ??= new Set())
         set.add(block)
+    }
+    demandLocalUpdate(block: BaseBlock) {
+        const blocks = (this.#queue['block:local'] ??= new Set())
+        blocks.add(block)
     }
     demandAddBlock(block: BaseBlock) {
         const set = (this.#queue['block:add'] ??= new Set())

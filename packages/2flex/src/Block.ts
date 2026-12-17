@@ -61,6 +61,9 @@ export class Block<T extends BlockOptions = BlockOptions> extends OverflowBlock(
     set(options: T): void {
         super.set(options)
     }
+    override __hasRenderCallback(): boolean {
+        return this.#userOnRender !== undefined
+    }
     #onRender(thisBlock: Block, opt?: onRender) {
         // getter call returns already wrapped value, so it must not be
         // registered as a new user callback or it would wrap itself forever

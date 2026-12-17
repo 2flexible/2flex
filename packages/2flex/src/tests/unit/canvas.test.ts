@@ -1,6 +1,12 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vite-plus/test'
 import { page } from 'vite-plus/test/browser'
-import { Block, Canvas, RectangleBlock } from '@2flexible/2flex'
+import {
+    Block,
+    Canvas,
+    RectangleBlock,
+    ShapeBlock,
+    type ShapeBlockOptions,
+} from '@2flexible/2flex'
 import { SELECTABLE_RUNNING_EVENT } from '../../const'
 import { defaultBlocks } from '../../defaultBlocks'
 import {
@@ -105,10 +111,162 @@ const RED = [255, 0, 0, 255]
 const GREEN = [0, 255, 0, 255]
 const BLUE = [0, 0, 255, 255]
 
+interface TestShapeOptions extends ShapeBlockOptions {
+    phase?: number
+}
+
+class AnimatedSampleBlock extends ShapeBlock<TestShapeOptions> {
+    declare phase: (value?: number) => number
+
+    constructor(options: TestShapeOptions) {
+        super(options)
+        this.addProperty('phase', 0)
+    }
+
+    override draw(): void {
+        const context = this.context
+        if (!context) return
+        context.fillStyle = this.phase() > 0 ? 'red' : 'blue'
+        context.fillRect(this.x(), this.y(), this.width(), this.height())
+    }
+}
+
+class MeasuringSampleBlock extends AnimatedSampleBlock {
+    override updateCordinates(): void {
+        this.width(20 + this.phase())
+        super.updateCordinates()
+    }
+}
+
 describe('Canvas', () => {
     afterEach(() => {
         if (canvas) canvas.isFocused = false
         removeCanvasElements()
+    })
+
+    describe('render invalidation', () => {
+        it('updates an animated custom option and its bound dependents without updating the parent or its other children', async () => {
+            canvas = new Canvas('myCanvas', 640, 256)
+            const root = new RectangleBlock({ width: 640, height: 256 })
+            const animated = new AnimatedSampleBlock({
+                position: 'absolute',
+                x: 20,
+                y: 35,
+                width: 30,
+                height: 30,
+            })
+            const bound = new AnimatedSampleBlock({
+                position: 'absolute',
+                x: 280,
+                y: 35,
+                width: 30,
+                height: 30,
+            })
+            const sibling = new RectangleBlock({
+                position: 'absolute',
+                x: 550,
+                width: 25,
+                height: 25,
+            })
+            bound.bindTo(animated, ['phase'])
+            bound.addDependency(animated)
+            root.addChild(animated)
+            root.addChild(bound)
+            root.addChild(sibling)
+            canvas.add(root)
+            await flush(4)
+
+            const updateParent = vi.spyOn(root, 'updateCords')
+            const updateSibling = vi.spyOn(sibling, 'updateCords')
+            const drawSibling = vi.spyOn(sibling, 'draw')
+            const id = animated.animate({
+                phase: [0, 1],
+                duration: 1000,
+                autoStart: true,
+            })
+            await flush(6)
+            animated.animationStop(id)
+
+            expect(animated.phase()).toBeGreaterThan(0)
+            expect(bound.phase()).toBe(animated.phase())
+            expect(pixelAt(canvas, 25, 40)).toEqual(RED)
+            expect(pixelAt(canvas, 285, 40)).toEqual(RED)
+            expect(updateParent).not.toHaveBeenCalled()
+            expect(updateSibling).not.toHaveBeenCalled()
+            expect(drawSibling).not.toHaveBeenCalled()
+        })
+
+        it('updates the parent layout when a custom option changes the measured size', async () => {
+            canvas = new Canvas('myCanvas', 400, 200)
+            const root = new RectangleBlock({ height: 120 })
+            const child = new MeasuringSampleBlock({ height: 20 })
+            root.addChild(child)
+            canvas.add(root)
+            await flush(4)
+
+            expect(root.width()).toBe(20)
+            child.set({ phase: 40 })
+            await flush(4)
+            expect(root.width()).toBe(60)
+            expect(pixelAt(canvas, 55, 10)).toEqual(RED)
+        })
+
+        it('keeps dirty offscreen tiles deferred and draws their latest content at the current density', async () => {
+            canvas = new Canvas('myCanvas', 256, 256, {
+                qualitySettleDelay: 0,
+                positionZ: 2,
+            })
+            const offscreen = new AnimatedSampleBlock({
+                x: 280,
+                y: 20,
+                width: 40,
+                height: 40,
+            })
+            const draw = vi.spyOn(offscreen, 'draw')
+            canvas.add(offscreen)
+            await flush(4)
+            offscreen.set({ phase: 1 })
+            await flush(4)
+            expect(draw).not.toHaveBeenCalled()
+
+            canvas.view.tx = -550
+            await flush(4)
+            expect(canvas.renderScale).toBe(2)
+            expect(pixelAt(canvas, 25, 55)).toEqual(RED)
+
+            offscreen.set({ x: 525 })
+            await flush(4)
+            expect(pixelAt(canvas, 25, 55)[3]).toBe(0)
+        })
+
+        it('can defer tiles clipped by a browser scroll container', async () => {
+            canvas = new Canvas('myCanvas', 256, 768, {
+                clipToViewport: true,
+            })
+            const container = document.createElement('div')
+            container.style.cssText =
+                'width: 280px; height: 220px; overflow: auto'
+            document.body.append(container)
+            container.append(canvas.canvas)
+            const offscreen = new AnimatedSampleBlock({
+                x: 20,
+                y: 560,
+                width: 40,
+                height: 40,
+            })
+            const draw = vi.spyOn(offscreen, 'draw')
+            canvas.add(offscreen)
+            try {
+                await flush(4)
+                expect(draw).not.toHaveBeenCalled()
+                container.scrollTop = 480
+                await flush(4)
+                expect(draw).toHaveBeenCalled()
+                expect(pixelAt(canvas, 25, 565)).toEqual(BLUE)
+            } finally {
+                container.remove()
+            }
+        })
     })
 
     describe('constructor', () => {

@@ -130,11 +130,23 @@ describe('CanvasGrid', () => {
         const tile = tileAt(grid, 0, 0)!
 
         grid.setRenderScale(2)
+        expect(tile.dummyCanvas.width).toBe(256)
         tile.paint([])
 
         // the tile holds two pixels per world unit
         expect(tile.dummyCanvas.width).toBe(512)
         expect(tile.dummyCanvas.height).toBe(512)
+    })
+    it('should give newly expanded tiles the current render scale', () => {
+        const grid = new CanvasGrid(256, 256, 256)
+        grid.setRenderScale(2)
+        grid.expandByViewport(256, 0, 512, 256)
+
+        const tile = tileAt(grid, 2, 0)!
+        expect(tile.renderScale).toBe(2)
+        expect(tile.dummyCanvas.width).toBe(256)
+        tile.paint([])
+        expect(tile.dummyCanvas.width).toBe(512)
     })
     it('should draw the world coordinates into the tile pixels', () => {
         const grid = new CanvasGrid(400, 400, 256)
