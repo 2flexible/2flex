@@ -160,6 +160,12 @@ export interface ValveBlock extends OwnOptionAccessors<
 > converter of the option keeps the value of it a text. The helper
 > `addTextProperty` of the template does it.
 
+For animated equipment, keep the animation in the block that draws it.
+Use a property registered with `addProperty` and keyframe it with
+`animate()` for effects that change only the drawing. The template can
+pass the starting values and other options through the constructor.
+See the [animated artwork example](../registry-block/SKILL.md#animated-artwork).
+
 ### 3. The item of the registry
 
 `packages/registry/registry.json` holds an item per template.

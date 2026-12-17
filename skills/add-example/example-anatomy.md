@@ -89,6 +89,21 @@ initCanvas.add(block)
 The example imports the library by its name, the way a consumer of the
 package imports it.
 
+### Viewport clipping for scrollable previews
+
+A tall preview can use `clipToViewport: true` to rasterize only tiles
+visible through the page and its browser scroll containers.
+
+```ts
+const canvas = new Canvas('canvas', 1000, 3920, {
+    clipToViewport: true,
+})
+```
+
+Clipped pixels may be stale until they come into view. For examples that
+read or export the full canvas bitmap, leave the option at its default
+of `false`.
+
 ## The project of an example
 
 The `package.json` of an example is written by the script of the scaffold.

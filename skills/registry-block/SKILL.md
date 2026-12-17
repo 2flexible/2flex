@@ -97,6 +97,31 @@ export interface SwitchBlock extends OwnOptionAccessors<
 The class of a block of the registry ends with `Block` and the options end
 with `Options`, the linter holds both.
 
+#### Animated artwork
+
+Use the standard `animate()` API on the block's existing base class. For
+an effect that only changes the drawing, register a data property in the
+constructor and read it from `draw()`. For example, a rotating impeller
+can use a phase from 0 to 1.
+
+```ts
+this.addProperty('phase', 0)
+this.animate({
+    phase: [0, 1],
+    duration: 2000,
+    iterations: Infinity,
+    easing: 'linear',
+    autoStart: true,
+})
+```
+
+Declare `phase` in the block's options type and expose its accessor with
+`OwnOptionAccessors`. With a simple property and no animation callback,
+2flex can update a nested block locally when its layout is unchanged.
+Keep geometry changes and dependencies on the normal update path. If the
+effect needs a setter callback, a value converter, or an animation
+callback, the core may use a broader update.
+
 ### 2. The component of react
 
 `packages/registry/blocks/<name>/<name>.react.ts`

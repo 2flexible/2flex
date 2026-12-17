@@ -92,6 +92,9 @@ const block = new RectangleBlock({
 initCanvas.add(block)
 ```
 
+For a large canvas inside a browser scroll container, read the
+[viewport clipping guidance](example-anatomy.md#viewport-clipping-for-scrollable-previews).
+
 ### 4. The project of the example
 
 The files that are the same for every example are written by a script, so
