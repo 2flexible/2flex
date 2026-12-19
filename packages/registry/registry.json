@@ -103,30 +103,1302 @@
             ]
         },
         {
+            "name": "boiler-drum",
+            "type": "block",
+            "title": "Boiler Drum",
+            "description": "A cutaway boiler drum with an animated water surface and a configurable level.",
+            "dependencies": [],
+            "itemDependencies": [],
+            "block": "BoilerDrumBlock",
+            "files": [
+                {
+                    "path": "blocks/boiler-drum/boiler-drum.ts",
+                    "target": "boiler-drum/boiler-drum.ts",
+                    "exports": ["BoilerDrumBlock"]
+                },
+                {
+                    "path": "blocks/utilities/PipeEndpoints.ts",
+                    "target": "utilities/PipeEndpoints.ts"
+                },
+                {
+                    "path": "blocks/utilities/PipeFittingDrawing.ts",
+                    "target": "utilities/PipeFittingDrawing.ts"
+                }
+            ]
+        },
+        {
+            "name": "boiler-drum-react",
+            "type": "block",
+            "title": "Boiler Drum for React",
+            "description": "A cutaway boiler drum with an animated water surface and a configurable level.",
+            "dependencies": [],
+            "itemDependencies": ["boiler-drum"],
+            "block": "BoilerDrumBlock",
+            "files": [
+                {
+                    "path": "blocks/boiler-drum/boiler-drum.react.ts",
+                    "target": "boiler-drum/boiler-drum.react.ts",
+                    "exports": ["BoilerDrum"]
+                }
+            ],
+            "variant": "react"
+        },
+        {
+            "name": "top-cylinder-output",
+            "type": "block",
+            "title": "Top Cylinder Output",
+            "description": "A cutaway burner and flanged outlet pipe with an animated flame and heat pulse.",
+            "dependencies": [],
+            "itemDependencies": [],
+            "block": "TopCylinderOutputBlock",
+            "files": [
+                {
+                    "path": "blocks/top-cylinder-output/top-cylinder-output.ts",
+                    "target": "top-cylinder-output/top-cylinder-output.ts",
+                    "exports": ["TopCylinderOutputBlock"]
+                },
+                {
+                    "path": "blocks/utilities/PipeEndpoints.ts",
+                    "target": "utilities/PipeEndpoints.ts"
+                },
+                {
+                    "path": "blocks/utilities/PipeFittingDrawing.ts",
+                    "target": "utilities/PipeFittingDrawing.ts"
+                }
+            ]
+        },
+        {
+            "name": "top-cylinder-output-react",
+            "type": "block",
+            "title": "Top Cylinder Output for React",
+            "description": "A cutaway burner and flanged outlet pipe with an animated flame and heat pulse.",
+            "dependencies": [],
+            "itemDependencies": ["top-cylinder-output"],
+            "block": "TopCylinderOutputBlock",
+            "files": [
+                {
+                    "path": "blocks/top-cylinder-output/top-cylinder-output.react.ts",
+                    "target": "top-cylinder-output/top-cylinder-output.react.ts",
+                    "exports": ["TopCylinderOutput"]
+                }
+            ],
+            "variant": "react"
+        },
+        {
+            "name": "vertical-drum",
+            "type": "block",
+            "title": "Vertical Drum",
+            "description": "An upright cutaway drum with a domed shell and animated water level.",
+            "dependencies": [],
+            "itemDependencies": [],
+            "block": "VerticalDrumBlock",
+            "files": [
+                {
+                    "path": "blocks/vertical-drum/vertical-drum.ts",
+                    "target": "vertical-drum/vertical-drum.ts",
+                    "exports": ["VerticalDrumBlock"]
+                },
+                {
+                    "path": "blocks/utilities/PipeEndpoints.ts",
+                    "target": "utilities/PipeEndpoints.ts"
+                },
+                {
+                    "path": "blocks/utilities/PipeFittingDrawing.ts",
+                    "target": "utilities/PipeFittingDrawing.ts"
+                }
+            ]
+        },
+        {
+            "name": "vertical-drum-react",
+            "type": "block",
+            "title": "Vertical Drum for React",
+            "description": "An upright cutaway drum with a domed shell and animated water level.",
+            "dependencies": [],
+            "itemDependencies": ["vertical-drum"],
+            "block": "VerticalDrumBlock",
+            "files": [
+                {
+                    "path": "blocks/vertical-drum/vertical-drum.react.ts",
+                    "target": "vertical-drum/vertical-drum.react.ts",
+                    "exports": ["VerticalDrum"]
+                }
+            ],
+            "variant": "react"
+        },
+        {
+            "name": "centrifugal-blower",
+            "type": "block",
+            "title": "Centrifugal Blower",
+            "description": "A centrifugal blower with three flanged ports and an animated impeller.",
+            "dependencies": [],
+            "itemDependencies": [],
+            "block": "CentrifugalBlowerBlock",
+            "files": [
+                {
+                    "path": "blocks/centrifugal-blower/centrifugal-blower.ts",
+                    "target": "centrifugal-blower/centrifugal-blower.ts",
+                    "exports": ["CentrifugalBlowerBlock"]
+                },
+                {
+                    "path": "blocks/utilities/PipeEndpoints.ts",
+                    "target": "utilities/PipeEndpoints.ts"
+                },
+                {
+                    "path": "blocks/utilities/PipeFittingDrawing.ts",
+                    "target": "utilities/PipeFittingDrawing.ts"
+                }
+            ]
+        },
+        {
+            "name": "centrifugal-blower-react",
+            "type": "block",
+            "title": "Centrifugal Blower for React",
+            "description": "A centrifugal blower with three flanged ports and an animated impeller.",
+            "dependencies": [],
+            "itemDependencies": ["centrifugal-blower"],
+            "block": "CentrifugalBlowerBlock",
+            "files": [
+                {
+                    "path": "blocks/centrifugal-blower/centrifugal-blower.react.ts",
+                    "target": "centrifugal-blower/centrifugal-blower.react.ts",
+                    "exports": ["CentrifugalBlower"]
+                }
+            ],
+            "variant": "react"
+        },
+        {
+            "name": "inline-gauge",
+            "type": "block",
+            "title": "Inline Gauge",
+            "description": "A flanged inline gauge with a graduated dial and an animated waveform.",
+            "dependencies": [],
+            "itemDependencies": [],
+            "block": "InlineGaugeBlock",
+            "files": [
+                {
+                    "path": "blocks/inline-gauge/inline-gauge.ts",
+                    "target": "inline-gauge/inline-gauge.ts",
+                    "exports": ["InlineGaugeBlock"]
+                },
+                {
+                    "path": "blocks/utilities/PipeEndpoints.ts",
+                    "target": "utilities/PipeEndpoints.ts"
+                },
+                {
+                    "path": "blocks/utilities/PipeFittingDrawing.ts",
+                    "target": "utilities/PipeFittingDrawing.ts"
+                }
+            ]
+        },
+        {
+            "name": "inline-gauge-react",
+            "type": "block",
+            "title": "Inline Gauge for React",
+            "description": "A flanged inline gauge with a graduated dial and an animated waveform.",
+            "dependencies": [],
+            "itemDependencies": ["inline-gauge"],
+            "block": "InlineGaugeBlock",
+            "files": [
+                {
+                    "path": "blocks/inline-gauge/inline-gauge.react.ts",
+                    "target": "inline-gauge/inline-gauge.react.ts",
+                    "exports": ["InlineGauge"]
+                }
+            ],
+            "variant": "react"
+        },
+        {
+            "name": "straight-pipe",
+            "type": "block",
+            "title": "Straight Pipe",
+            "description": "A straight flanged pipe with steel finishes and an animated water cutaway.",
+            "dependencies": [],
+            "itemDependencies": [],
+            "block": "StraightPipeBlock",
+            "files": [
+                {
+                    "path": "blocks/straight-pipe/straight-pipe.ts",
+                    "target": "straight-pipe/straight-pipe.ts",
+                    "exports": ["StraightPipeBlock"]
+                },
+                {
+                    "path": "blocks/utilities/PipeEndpoints.ts",
+                    "target": "utilities/PipeEndpoints.ts"
+                },
+                {
+                    "path": "blocks/utilities/PipeFittingDrawing.ts",
+                    "target": "utilities/PipeFittingDrawing.ts"
+                }
+            ]
+        },
+        {
+            "name": "straight-pipe-react",
+            "type": "block",
+            "title": "Straight Pipe for React",
+            "description": "A straight flanged pipe with steel finishes and an animated water cutaway.",
+            "dependencies": [],
+            "itemDependencies": ["straight-pipe"],
+            "block": "StraightPipeBlock",
+            "files": [
+                {
+                    "path": "blocks/straight-pipe/straight-pipe.react.ts",
+                    "target": "straight-pipe/straight-pipe.react.ts",
+                    "exports": ["StraightPipe"]
+                }
+            ],
+            "variant": "react"
+        },
+        {
+            "name": "four-way-cross",
+            "title": "Four-Way Cross",
+            "type": "block",
+            "description": "A four-port flanged fitting with steel finishes and an animated water cutaway.",
+            "dependencies": [],
+            "block": "FourWayCrossBlock",
+            "itemDependencies": [],
+            "files": [
+                {
+                    "path": "blocks/four-way-cross/four-way-cross.ts",
+                    "target": "four-way-cross/four-way-cross.ts",
+                    "exports": ["FourWayCrossBlock"]
+                },
+                {
+                    "path": "blocks/utilities/PipeEndpoints.ts",
+                    "target": "utilities/PipeEndpoints.ts"
+                },
+                {
+                    "path": "blocks/utilities/PipeFittingDrawing.ts",
+                    "target": "utilities/PipeFittingDrawing.ts"
+                }
+            ]
+        },
+        {
+            "name": "four-way-cross-react",
+            "title": "Four-Way Cross for React",
+            "type": "block",
+            "description": "A four-port flanged fitting with steel finishes and an animated water cutaway.",
+            "dependencies": [],
+            "block": "FourWayCrossBlock",
+            "itemDependencies": ["four-way-cross"],
+            "files": [
+                {
+                    "path": "blocks/four-way-cross/four-way-cross.react.ts",
+                    "target": "four-way-cross/four-way-cross.react.ts",
+                    "exports": ["FourWayCross"]
+                }
+            ],
+            "variant": "react"
+        },
+        {
+            "name": "s-bend-offset",
+            "title": "S-Bend Offset",
+            "type": "block",
+            "description": "A flanged S-bend with steel finishes and an animated water cutaway.",
+            "dependencies": [],
+            "block": "SBendOffsetBlock",
+            "itemDependencies": [],
+            "files": [
+                {
+                    "path": "blocks/s-bend-offset/s-bend-offset.ts",
+                    "target": "s-bend-offset/s-bend-offset.ts",
+                    "exports": ["SBendOffsetBlock"]
+                },
+                {
+                    "path": "blocks/utilities/PipeEndpoints.ts",
+                    "target": "utilities/PipeEndpoints.ts"
+                },
+                {
+                    "path": "blocks/utilities/PipeFittingDrawing.ts",
+                    "target": "utilities/PipeFittingDrawing.ts"
+                }
+            ]
+        },
+        {
+            "name": "s-bend-offset-react",
+            "title": "S-Bend Offset for React",
+            "type": "block",
+            "description": "A flanged S-bend with steel finishes and an animated water cutaway.",
+            "dependencies": [],
+            "block": "SBendOffsetBlock",
+            "itemDependencies": ["s-bend-offset"],
+            "files": [
+                {
+                    "path": "blocks/s-bend-offset/s-bend-offset.react.ts",
+                    "target": "s-bend-offset/s-bend-offset.react.ts",
+                    "exports": ["SBendOffset"]
+                }
+            ],
+            "variant": "react"
+        },
+        {
+            "name": "90-degree-elbow",
+            "title": "90-Degree Elbow",
+            "type": "block",
+            "description": "A flanged 90-degree elbow with steel finishes and animated water flow.",
+            "dependencies": [],
+            "block": "NinetyDegreeElbowBlock",
+            "itemDependencies": [],
+            "files": [
+                {
+                    "path": "blocks/90-degree-elbow/90-degree-elbow.ts",
+                    "target": "90-degree-elbow/90-degree-elbow.ts",
+                    "exports": ["NinetyDegreeElbowBlock"]
+                },
+                {
+                    "path": "blocks/utilities/PipeEndpoints.ts",
+                    "target": "utilities/PipeEndpoints.ts"
+                },
+                {
+                    "path": "blocks/utilities/PipeFittingDrawing.ts",
+                    "target": "utilities/PipeFittingDrawing.ts"
+                },
+                {
+                    "path": "blocks/utilities/PipeFittingBlock.ts",
+                    "target": "utilities/PipeFittingBlock.ts"
+                }
+            ]
+        },
+        {
+            "name": "90-degree-elbow-react",
+            "title": "90-Degree Elbow for React",
+            "type": "block",
+            "description": "A flanged 90-degree elbow with steel finishes and animated water flow.",
+            "dependencies": [],
+            "block": "NinetyDegreeElbowBlock",
+            "itemDependencies": ["90-degree-elbow"],
+            "files": [
+                {
+                    "path": "blocks/90-degree-elbow/90-degree-elbow.react.ts",
+                    "target": "90-degree-elbow/90-degree-elbow.react.ts",
+                    "exports": ["NinetyDegreeElbow"]
+                }
+            ],
+            "variant": "react"
+        },
+        {
+            "name": "y-branch",
+            "title": "Y-Branch",
+            "type": "block",
+            "description": "A flanged y-branch with steel finishes and animated water flow.",
+            "dependencies": [],
+            "block": "YBranchBlock",
+            "itemDependencies": [],
+            "files": [
+                {
+                    "path": "blocks/y-branch/y-branch.ts",
+                    "target": "y-branch/y-branch.ts",
+                    "exports": ["YBranchBlock"]
+                },
+                {
+                    "path": "blocks/utilities/PipeEndpoints.ts",
+                    "target": "utilities/PipeEndpoints.ts"
+                },
+                {
+                    "path": "blocks/utilities/PipeFittingDrawing.ts",
+                    "target": "utilities/PipeFittingDrawing.ts"
+                },
+                {
+                    "path": "blocks/utilities/PipeFittingBlock.ts",
+                    "target": "utilities/PipeFittingBlock.ts"
+                }
+            ]
+        },
+        {
+            "name": "y-branch-react",
+            "title": "Y-Branch for React",
+            "type": "block",
+            "description": "A flanged y-branch with steel finishes and animated water flow.",
+            "dependencies": [],
+            "block": "YBranchBlock",
+            "itemDependencies": ["y-branch"],
+            "files": [
+                {
+                    "path": "blocks/y-branch/y-branch.react.ts",
+                    "target": "y-branch/y-branch.react.ts",
+                    "exports": ["YBranch"]
+                }
+            ],
+            "variant": "react"
+        },
+        {
+            "name": "tee-junction",
+            "title": "Tee Junction",
+            "type": "block",
+            "description": "A three-port flanged tee with steel finishes and animated water flow.",
+            "dependencies": [],
+            "block": "TeeJunctionBlock",
+            "itemDependencies": [],
+            "files": [
+                {
+                    "path": "blocks/tee-junction/tee-junction.ts",
+                    "target": "tee-junction/tee-junction.ts",
+                    "exports": ["TeeJunctionBlock"]
+                },
+                {
+                    "path": "blocks/utilities/PipeEndpoints.ts",
+                    "target": "utilities/PipeEndpoints.ts"
+                },
+                {
+                    "path": "blocks/utilities/PipeFittingDrawing.ts",
+                    "target": "utilities/PipeFittingDrawing.ts"
+                },
+                {
+                    "path": "blocks/utilities/PipeFittingBlock.ts",
+                    "target": "utilities/PipeFittingBlock.ts"
+                }
+            ]
+        },
+        {
+            "name": "tee-junction-react",
+            "title": "Tee Junction for React",
+            "type": "block",
+            "description": "A three-port flanged tee with steel finishes and animated water flow.",
+            "dependencies": [],
+            "block": "TeeJunctionBlock",
+            "itemDependencies": ["tee-junction"],
+            "files": [
+                {
+                    "path": "blocks/tee-junction/tee-junction.react.ts",
+                    "target": "tee-junction/tee-junction.react.ts",
+                    "exports": ["TeeJunction"]
+                }
+            ],
+            "variant": "react"
+        },
+        {
+            "name": "pressure-regulator",
+            "title": "Pressure Regulator",
+            "type": "block",
+            "description": "A flanged pressure regulator with a brass T-handle and bolted diaphragm housing.",
+            "dependencies": [],
+            "block": "PressureRegulatorBlock",
+            "itemDependencies": [],
+            "files": [
+                {
+                    "path": "blocks/pressure-regulator/pressure-regulator.ts",
+                    "target": "pressure-regulator/pressure-regulator.ts",
+                    "exports": ["PressureRegulatorBlock"]
+                },
+                {
+                    "path": "blocks/utilities/PipeEndpoints.ts",
+                    "target": "utilities/PipeEndpoints.ts"
+                },
+                {
+                    "path": "blocks/utilities/PipeFittingDrawing.ts",
+                    "target": "utilities/PipeFittingDrawing.ts"
+                }
+            ]
+        },
+        {
+            "name": "pressure-regulator-react",
+            "title": "Pressure Regulator for React",
+            "type": "block",
+            "description": "A flanged pressure regulator with a brass T-handle and bolted diaphragm housing.",
+            "dependencies": [],
+            "block": "PressureRegulatorBlock",
+            "itemDependencies": ["pressure-regulator"],
+            "files": [
+                {
+                    "path": "blocks/pressure-regulator/pressure-regulator.react.ts",
+                    "target": "pressure-regulator/pressure-regulator.react.ts",
+                    "exports": ["PressureRegulator"]
+                }
+            ],
+            "variant": "react"
+        },
+        {
+            "name": "red-handwheel-valve",
+            "title": "Red Handwheel Valve",
+            "type": "block",
+            "description": "A flanged valve with a red handwheel and short steel stem.",
+            "dependencies": [],
+            "block": "RedHandwheelValveBlock",
+            "itemDependencies": [],
+            "files": [
+                {
+                    "path": "blocks/red-handwheel-valve/red-handwheel-valve.ts",
+                    "target": "red-handwheel-valve/red-handwheel-valve.ts",
+                    "exports": ["RedHandwheelValveBlock"]
+                },
+                {
+                    "path": "blocks/utilities/PipeEndpoints.ts",
+                    "target": "utilities/PipeEndpoints.ts"
+                },
+                {
+                    "path": "blocks/utilities/PipeFittingDrawing.ts",
+                    "target": "utilities/PipeFittingDrawing.ts"
+                },
+                {
+                    "path": "blocks/utilities/HandwheelValveBlock.ts",
+                    "target": "utilities/HandwheelValveBlock.ts"
+                }
+            ]
+        },
+        {
+            "name": "red-handwheel-valve-react",
+            "title": "Red Handwheel Valve for React",
+            "type": "block",
+            "description": "A flanged valve with a red handwheel and short steel stem.",
+            "dependencies": [],
+            "block": "RedHandwheelValveBlock",
+            "itemDependencies": ["red-handwheel-valve"],
+            "files": [
+                {
+                    "path": "blocks/red-handwheel-valve/red-handwheel-valve.react.ts",
+                    "target": "red-handwheel-valve/red-handwheel-valve.react.ts",
+                    "exports": ["RedHandwheelValve"]
+                }
+            ],
+            "variant": "react"
+        },
+        {
+            "name": "geared-valve",
+            "title": "Geared Valve",
+            "type": "block",
+            "description": "A flanged geared valve with a handwheel and a bolted gearbox.",
+            "dependencies": [],
+            "block": "GearedValveBlock",
+            "itemDependencies": [],
+            "files": [
+                {
+                    "path": "blocks/geared-valve/geared-valve.ts",
+                    "target": "geared-valve/geared-valve.ts",
+                    "exports": ["GearedValveBlock"]
+                },
+                {
+                    "path": "blocks/utilities/PipeEndpoints.ts",
+                    "target": "utilities/PipeEndpoints.ts"
+                },
+                {
+                    "path": "blocks/utilities/PipeFittingDrawing.ts",
+                    "target": "utilities/PipeFittingDrawing.ts"
+                }
+            ]
+        },
+        {
+            "name": "geared-valve-react",
+            "title": "Geared Valve for React",
+            "type": "block",
+            "description": "A flanged geared valve with a handwheel and a bolted gearbox.",
+            "dependencies": [],
+            "block": "GearedValveBlock",
+            "itemDependencies": ["geared-valve"],
+            "files": [
+                {
+                    "path": "blocks/geared-valve/geared-valve.react.ts",
+                    "target": "geared-valve/geared-valve.react.ts",
+                    "exports": ["GearedValve"]
+                }
+            ],
+            "variant": "react"
+        },
+        {
+            "name": "green-handwheel-valve",
+            "title": "Green Handwheel Valve",
+            "type": "block",
+            "description": "A flanged valve with a green handwheel and extended brass stem.",
+            "dependencies": [],
+            "block": "GreenHandwheelValveBlock",
+            "itemDependencies": [],
+            "files": [
+                {
+                    "path": "blocks/green-handwheel-valve/green-handwheel-valve.ts",
+                    "target": "green-handwheel-valve/green-handwheel-valve.ts",
+                    "exports": ["GreenHandwheelValveBlock"]
+                },
+                {
+                    "path": "blocks/utilities/PipeEndpoints.ts",
+                    "target": "utilities/PipeEndpoints.ts"
+                },
+                {
+                    "path": "blocks/utilities/PipeFittingDrawing.ts",
+                    "target": "utilities/PipeFittingDrawing.ts"
+                },
+                {
+                    "path": "blocks/utilities/HandwheelValveBlock.ts",
+                    "target": "utilities/HandwheelValveBlock.ts"
+                }
+            ]
+        },
+        {
+            "name": "green-handwheel-valve-react",
+            "title": "Green Handwheel Valve for React",
+            "type": "block",
+            "description": "A flanged valve with a green handwheel and extended brass stem.",
+            "dependencies": [],
+            "block": "GreenHandwheelValveBlock",
+            "itemDependencies": ["green-handwheel-valve"],
+            "files": [
+                {
+                    "path": "blocks/green-handwheel-valve/green-handwheel-valve.react.ts",
+                    "target": "green-handwheel-valve/green-handwheel-valve.react.ts",
+                    "exports": ["GreenHandwheelValve"]
+                }
+            ],
+            "variant": "react"
+        },
+        {
+            "name": "side-outlet-blower",
+            "title": "Side-Outlet Blower",
+            "type": "block",
+            "description": "A side-outlet blower with an animated swept impeller and a flanged discharge.",
+            "dependencies": [],
+            "block": "SideOutletBlowerBlock",
+            "itemDependencies": [],
+            "files": [
+                {
+                    "path": "blocks/side-outlet-blower/side-outlet-blower.ts",
+                    "target": "side-outlet-blower/side-outlet-blower.ts",
+                    "exports": ["SideOutletBlowerBlock"]
+                },
+                {
+                    "path": "blocks/utilities/PipeEndpoints.ts",
+                    "target": "utilities/PipeEndpoints.ts"
+                },
+                {
+                    "path": "blocks/utilities/PipeFittingDrawing.ts",
+                    "target": "utilities/PipeFittingDrawing.ts"
+                }
+            ]
+        },
+        {
+            "name": "side-outlet-blower-react",
+            "title": "Side-Outlet Blower for React",
+            "type": "block",
+            "description": "A side-outlet blower with an animated swept impeller and a flanged discharge.",
+            "dependencies": [],
+            "block": "SideOutletBlowerBlock",
+            "itemDependencies": ["side-outlet-blower"],
+            "files": [
+                {
+                    "path": "blocks/side-outlet-blower/side-outlet-blower.react.ts",
+                    "target": "side-outlet-blower/side-outlet-blower.react.ts",
+                    "exports": ["SideOutletBlower"]
+                }
+            ],
+            "variant": "react"
+        },
+        {
+            "name": "capped-exhaust-pipe",
+            "title": "Capped Exhaust Pipe",
+            "type": "block",
+            "description": "A rain-capped exhaust stack with animated wisps and a flanged inlet.",
+            "dependencies": [],
+            "block": "CappedExhaustPipeBlock",
+            "itemDependencies": [],
+            "files": [
+                {
+                    "path": "blocks/capped-exhaust-pipe/capped-exhaust-pipe.ts",
+                    "target": "capped-exhaust-pipe/capped-exhaust-pipe.ts",
+                    "exports": ["CappedExhaustPipeBlock"]
+                },
+                {
+                    "path": "blocks/utilities/PipeEndpoints.ts",
+                    "target": "utilities/PipeEndpoints.ts"
+                },
+                {
+                    "path": "blocks/utilities/PipeFittingDrawing.ts",
+                    "target": "utilities/PipeFittingDrawing.ts"
+                }
+            ]
+        },
+        {
+            "name": "capped-exhaust-pipe-react",
+            "title": "Capped Exhaust Pipe for React",
+            "type": "block",
+            "description": "A rain-capped exhaust stack with animated wisps and a flanged inlet.",
+            "dependencies": [],
+            "block": "CappedExhaustPipeBlock",
+            "itemDependencies": ["capped-exhaust-pipe"],
+            "files": [
+                {
+                    "path": "blocks/capped-exhaust-pipe/capped-exhaust-pipe.react.ts",
+                    "target": "capped-exhaust-pipe/capped-exhaust-pipe.react.ts",
+                    "exports": ["CappedExhaustPipe"]
+                }
+            ],
+            "variant": "react"
+        },
+        {
+            "name": "lever-relief-valve",
+            "title": "Lever Relief Valve",
+            "type": "block",
+            "description": "A lever relief valve with a domed bonnet and flanged bottom inlet and right discharge.",
+            "dependencies": [],
+            "block": "LeverReliefValveBlock",
+            "itemDependencies": [],
+            "files": [
+                {
+                    "path": "blocks/lever-relief-valve/lever-relief-valve.ts",
+                    "target": "lever-relief-valve/lever-relief-valve.ts",
+                    "exports": ["LeverReliefValveBlock"]
+                },
+                {
+                    "path": "blocks/utilities/PipeEndpoints.ts",
+                    "target": "utilities/PipeEndpoints.ts"
+                },
+                {
+                    "path": "blocks/utilities/PipeFittingDrawing.ts",
+                    "target": "utilities/PipeFittingDrawing.ts"
+                }
+            ]
+        },
+        {
+            "name": "lever-relief-valve-react",
+            "title": "Lever Relief Valve for React",
+            "type": "block",
+            "description": "A lever relief valve with a domed bonnet and flanged bottom inlet and right discharge.",
+            "dependencies": [],
+            "block": "LeverReliefValveBlock",
+            "itemDependencies": ["lever-relief-valve"],
+            "files": [
+                {
+                    "path": "blocks/lever-relief-valve/lever-relief-valve.react.ts",
+                    "target": "lever-relief-valve/lever-relief-valve.react.ts",
+                    "exports": ["LeverReliefValve"]
+                }
+            ],
+            "variant": "react"
+        },
+        {
+            "name": "dual-lever-valve-assembly",
+            "title": "Dual-Lever Valve Assembly",
+            "type": "block",
+            "description": "Two inline lever valves with a center test cock, bolted couplings, and flanged ends.",
+            "dependencies": [],
+            "block": "DualLeverValveAssemblyBlock",
+            "itemDependencies": [],
+            "files": [
+                {
+                    "path": "blocks/dual-lever-valve-assembly/dual-lever-valve-assembly.ts",
+                    "target": "dual-lever-valve-assembly/dual-lever-valve-assembly.ts",
+                    "exports": ["DualLeverValveAssemblyBlock"]
+                },
+                {
+                    "path": "blocks/utilities/PipeEndpoints.ts",
+                    "target": "utilities/PipeEndpoints.ts"
+                },
+                {
+                    "path": "blocks/utilities/PipeFittingDrawing.ts",
+                    "target": "utilities/PipeFittingDrawing.ts"
+                }
+            ]
+        },
+        {
+            "name": "dual-lever-valve-assembly-react",
+            "title": "Dual-Lever Valve Assembly for React",
+            "type": "block",
+            "description": "Two inline lever valves with a center test cock, bolted couplings, and flanged ends.",
+            "dependencies": [],
+            "block": "DualLeverValveAssemblyBlock",
+            "itemDependencies": ["dual-lever-valve-assembly"],
+            "files": [
+                {
+                    "path": "blocks/dual-lever-valve-assembly/dual-lever-valve-assembly.react.ts",
+                    "target": "dual-lever-valve-assembly/dual-lever-valve-assembly.react.ts",
+                    "exports": ["DualLeverValveAssembly"]
+                }
+            ],
+            "variant": "react"
+        },
+        {
+            "name": "feedwater-flow-meter",
+            "title": "Feedwater Flow Meter",
+            "type": "block",
+            "description": "A flanged feedwater flow meter with a cyan segmented display.",
+            "dependencies": [],
+            "block": "FeedwaterFlowMeterBlock",
+            "itemDependencies": [],
+            "files": [
+                {
+                    "path": "blocks/feedwater-flow-meter/feedwater-flow-meter.ts",
+                    "target": "feedwater-flow-meter/feedwater-flow-meter.ts",
+                    "exports": ["FeedwaterFlowMeterBlock"]
+                },
+                {
+                    "path": "blocks/utilities/PipeEndpoints.ts",
+                    "target": "utilities/PipeEndpoints.ts"
+                },
+                {
+                    "path": "blocks/utilities/PipeFittingDrawing.ts",
+                    "target": "utilities/PipeFittingDrawing.ts"
+                }
+            ]
+        },
+        {
+            "name": "feedwater-flow-meter-react",
+            "title": "Feedwater Flow Meter for React",
+            "type": "block",
+            "description": "A flanged feedwater flow meter with a cyan segmented display.",
+            "dependencies": [],
+            "block": "FeedwaterFlowMeterBlock",
+            "itemDependencies": ["feedwater-flow-meter"],
+            "files": [
+                {
+                    "path": "blocks/feedwater-flow-meter/feedwater-flow-meter.react.ts",
+                    "target": "feedwater-flow-meter/feedwater-flow-meter.react.ts",
+                    "exports": ["FeedwaterFlowMeter"]
+                }
+            ],
+            "variant": "react"
+        },
+        {
+            "name": "make-up-water-flow-meter",
+            "title": "Make-up Water Flow Meter",
+            "type": "block",
+            "description": "A flanged make-up water flow meter with an animated turbine and water-flow cutaway.",
+            "dependencies": [],
+            "block": "MakeupWaterFlowMeterBlock",
+            "itemDependencies": [],
+            "files": [
+                {
+                    "path": "blocks/make-up-water-flow-meter/make-up-water-flow-meter.ts",
+                    "target": "make-up-water-flow-meter/make-up-water-flow-meter.ts",
+                    "exports": ["MakeupWaterFlowMeterBlock"]
+                },
+                {
+                    "path": "blocks/utilities/PipeEndpoints.ts",
+                    "target": "utilities/PipeEndpoints.ts"
+                },
+                {
+                    "path": "blocks/utilities/PipeFittingDrawing.ts",
+                    "target": "utilities/PipeFittingDrawing.ts"
+                }
+            ]
+        },
+        {
+            "name": "make-up-water-flow-meter-react",
+            "title": "Make-up Water Flow Meter for React",
+            "type": "block",
+            "description": "A flanged make-up water flow meter with an animated turbine and water-flow cutaway.",
+            "dependencies": [],
+            "block": "MakeupWaterFlowMeterBlock",
+            "itemDependencies": ["make-up-water-flow-meter"],
+            "files": [
+                {
+                    "path": "blocks/make-up-water-flow-meter/make-up-water-flow-meter.react.ts",
+                    "target": "make-up-water-flow-meter/make-up-water-flow-meter.react.ts",
+                    "exports": ["MakeupWaterFlowMeter"]
+                }
+            ],
+            "variant": "react"
+        },
+        {
+            "name": "fuel-selector-valve",
+            "title": "Fuel Selector Valve",
+            "type": "block",
+            "description": "A fuel selector valve with Fuel A and Fuel B inlets, a shared outlet, a selector lever, and a pressure gauge.",
+            "dependencies": [],
+            "block": "FuelSelectorValveBlock",
+            "itemDependencies": [],
+            "files": [
+                {
+                    "path": "blocks/fuel-selector-valve/fuel-selector-valve.ts",
+                    "target": "fuel-selector-valve/fuel-selector-valve.ts",
+                    "exports": ["FuelSelectorValveBlock"]
+                },
+                {
+                    "path": "blocks/utilities/PipeEndpoints.ts",
+                    "target": "utilities/PipeEndpoints.ts"
+                },
+                {
+                    "path": "blocks/utilities/PipeFittingDrawing.ts",
+                    "target": "utilities/PipeFittingDrawing.ts"
+                }
+            ]
+        },
+        {
+            "name": "fuel-selector-valve-react",
+            "title": "Fuel Selector Valve for React",
+            "type": "block",
+            "description": "A fuel selector valve with Fuel A and Fuel B inlets, a shared outlet, a selector lever, and a pressure gauge.",
+            "dependencies": [],
+            "block": "FuelSelectorValveBlock",
+            "itemDependencies": ["fuel-selector-valve"],
+            "files": [
+                {
+                    "path": "blocks/fuel-selector-valve/fuel-selector-valve.react.ts",
+                    "target": "fuel-selector-valve/fuel-selector-valve.react.ts",
+                    "exports": ["FuelSelectorValve"]
+                }
+            ],
+            "variant": "react"
+        },
+        {
+            "name": "pressure-indicator-controller",
+            "title": "Pressure Indicator Controller",
+            "type": "block",
+            "description": "A pressure indicator controller with a trend display, four lamps, an analog gauge, and two pipe ports.",
+            "dependencies": [],
+            "block": "PressureIndicatorControllerBlock",
+            "itemDependencies": [],
+            "files": [
+                {
+                    "path": "blocks/pressure-indicator-controller/pressure-indicator-controller.ts",
+                    "target": "pressure-indicator-controller/pressure-indicator-controller.ts",
+                    "exports": ["PressureIndicatorControllerBlock"]
+                },
+                {
+                    "path": "blocks/utilities/PipeEndpoints.ts",
+                    "target": "utilities/PipeEndpoints.ts"
+                },
+                {
+                    "path": "blocks/utilities/PipeFittingDrawing.ts",
+                    "target": "utilities/PipeFittingDrawing.ts"
+                }
+            ]
+        },
+        {
+            "name": "pressure-indicator-controller-react",
+            "title": "Pressure Indicator Controller for React",
+            "type": "block",
+            "description": "A pressure indicator controller with a trend display, four lamps, an analog gauge, and two pipe ports.",
+            "dependencies": [],
+            "block": "PressureIndicatorControllerBlock",
+            "itemDependencies": ["pressure-indicator-controller"],
+            "files": [
+                {
+                    "path": "blocks/pressure-indicator-controller/pressure-indicator-controller.react.ts",
+                    "target": "pressure-indicator-controller/pressure-indicator-controller.react.ts",
+                    "exports": ["PressureIndicatorController"]
+                }
+            ],
+            "variant": "react"
+        },
+        {
+            "name": "dual-inlet-spray-chamber",
+            "title": "Dual-Inlet Spray Chamber",
+            "type": "block",
+            "description": "A cutaway spray chamber with two inlet flanges, flowing water, and a widening spray.",
+            "dependencies": [],
+            "block": "DualInletSprayChamberBlock",
+            "itemDependencies": [],
+            "files": [
+                {
+                    "path": "blocks/dual-inlet-spray-chamber/dual-inlet-spray-chamber.ts",
+                    "target": "dual-inlet-spray-chamber/dual-inlet-spray-chamber.ts",
+                    "exports": ["DualInletSprayChamberBlock"]
+                },
+                {
+                    "path": "blocks/utilities/PipeEndpoints.ts",
+                    "target": "utilities/PipeEndpoints.ts"
+                },
+                {
+                    "path": "blocks/utilities/PipeFittingDrawing.ts",
+                    "target": "utilities/PipeFittingDrawing.ts"
+                }
+            ]
+        },
+        {
+            "name": "dual-inlet-spray-chamber-react",
+            "title": "Dual-Inlet Spray Chamber for React",
+            "type": "block",
+            "description": "A cutaway spray chamber with two inlet flanges, flowing water, and a widening spray.",
+            "dependencies": [],
+            "block": "DualInletSprayChamberBlock",
+            "itemDependencies": ["dual-inlet-spray-chamber"],
+            "files": [
+                {
+                    "path": "blocks/dual-inlet-spray-chamber/dual-inlet-spray-chamber.react.ts",
+                    "target": "dual-inlet-spray-chamber/dual-inlet-spray-chamber.react.ts",
+                    "exports": ["DualInletSprayChamber"]
+                }
+            ],
+            "variant": "react"
+        },
+        {
+            "name": "heating-and-spray-cutaway",
+            "title": "Heating and Spray Cutaway",
+            "type": "block",
+            "description": "Two steel chambers with animated flames, a glowing coil, a water spray, and flanged pipe connections.",
+            "dependencies": [],
+            "block": "HeatingSprayCutawayBlock",
+            "itemDependencies": [],
+            "files": [
+                {
+                    "path": "blocks/heating-and-spray-cutaway/heating-and-spray-cutaway.ts",
+                    "target": "heating-and-spray-cutaway/heating-and-spray-cutaway.ts",
+                    "exports": ["HeatingSprayCutawayBlock"]
+                },
+                {
+                    "path": "blocks/utilities/ArtworkCache.ts",
+                    "target": "utilities/ArtworkCache.ts"
+                },
+                {
+                    "path": "blocks/utilities/PipeEndpoints.ts",
+                    "target": "utilities/PipeEndpoints.ts"
+                },
+                {
+                    "path": "blocks/utilities/PipeFittingDrawing.ts",
+                    "target": "utilities/PipeFittingDrawing.ts"
+                }
+            ]
+        },
+        {
+            "name": "heating-and-spray-cutaway-react",
+            "title": "Heating and Spray Cutaway for React",
+            "type": "block",
+            "description": "Two steel chambers with animated flames, a glowing coil, a water spray, and flanged pipe connections.",
+            "dependencies": [],
+            "block": "HeatingSprayCutawayBlock",
+            "itemDependencies": ["heating-and-spray-cutaway"],
+            "files": [
+                {
+                    "path": "blocks/heating-and-spray-cutaway/heating-and-spray-cutaway.react.ts",
+                    "target": "heating-and-spray-cutaway/heating-and-spray-cutaway.react.ts",
+                    "exports": ["HeatingSprayCutaway"]
+                }
+            ],
+            "variant": "react"
+        },
+        {
+            "name": "air-damper-with-position-feedback",
+            "title": "Air Damper with Position Feedback",
+            "type": "block",
+            "description": "An air damper cutaway with animated airflow, an adjustable blade, and synchronized analog and digital position feedback.",
+            "dependencies": [],
+            "block": "AirDamperBlock",
+            "itemDependencies": [],
+            "files": [
+                {
+                    "path": "blocks/air-damper-with-position-feedback/air-damper-with-position-feedback.ts",
+                    "target": "air-damper-with-position-feedback/air-damper-with-position-feedback.ts",
+                    "exports": ["AirDamperBlock"]
+                },
+                {
+                    "path": "blocks/utilities/ArtworkCache.ts",
+                    "target": "utilities/ArtworkCache.ts"
+                },
+                {
+                    "path": "blocks/utilities/PipeEndpoints.ts",
+                    "target": "utilities/PipeEndpoints.ts"
+                },
+                {
+                    "path": "blocks/utilities/PipeFittingDrawing.ts",
+                    "target": "utilities/PipeFittingDrawing.ts"
+                }
+            ]
+        },
+        {
+            "name": "air-damper-with-position-feedback-react",
+            "title": "Air Damper with Position Feedback for React",
+            "type": "block",
+            "description": "An air damper cutaway with animated airflow, an adjustable blade, and synchronized analog and digital position feedback.",
+            "dependencies": [],
+            "block": "AirDamperBlock",
+            "itemDependencies": ["air-damper-with-position-feedback"],
+            "files": [
+                {
+                    "path": "blocks/air-damper-with-position-feedback/air-damper-with-position-feedback.react.ts",
+                    "target": "air-damper-with-position-feedback/air-damper-with-position-feedback.react.ts",
+                    "exports": ["AirDamper"]
+                }
+            ],
+            "variant": "react"
+        },
+        {
+            "name": "pilot-gas-train",
+            "title": "Pilot Gas Train",
+            "type": "block",
+            "description": "A pilot gas train with analog gauges, control valves, and a joinable left inlet.",
+            "dependencies": [],
+            "block": "PilotGasTrainBlock",
+            "itemDependencies": [],
+            "files": [
+                {
+                    "path": "blocks/pilot-gas-train/pilot-gas-train.ts",
+                    "target": "pilot-gas-train/pilot-gas-train.ts",
+                    "exports": ["PilotGasTrainBlock"]
+                },
+                {
+                    "path": "blocks/utilities/PipeEndpoints.ts",
+                    "target": "utilities/PipeEndpoints.ts"
+                },
+                {
+                    "path": "blocks/utilities/PipeFittingDrawing.ts",
+                    "target": "utilities/PipeFittingDrawing.ts"
+                }
+            ]
+        },
+        {
+            "name": "pilot-gas-train-react",
+            "title": "Pilot Gas Train for React",
+            "type": "block",
+            "description": "A pilot gas train with analog gauges, control valves, and a joinable left inlet.",
+            "dependencies": [],
+            "block": "PilotGasTrainBlock",
+            "itemDependencies": ["pilot-gas-train"],
+            "files": [
+                {
+                    "path": "blocks/pilot-gas-train/pilot-gas-train.react.ts",
+                    "target": "pilot-gas-train/pilot-gas-train.react.ts",
+                    "exports": ["PilotGasTrain"]
+                }
+            ],
+            "variant": "react"
+        },
+        {
+            "name": "ignition-transformer",
+            "title": "Ignition Transformer",
+            "type": "block",
+            "description": "A cutaway ignition transformer with copper windings, two terminals, and animated blue discharges.",
+            "dependencies": [],
+            "block": "IgnitionTransformerBlock",
+            "itemDependencies": [],
+            "files": [
+                {
+                    "path": "blocks/ignition-transformer/ignition-transformer.ts",
+                    "target": "ignition-transformer/ignition-transformer.ts",
+                    "exports": ["IgnitionTransformerBlock"]
+                },
+                {
+                    "path": "blocks/utilities/PipeEndpoints.ts",
+                    "target": "utilities/PipeEndpoints.ts"
+                },
+                {
+                    "path": "blocks/utilities/PipeFittingDrawing.ts",
+                    "target": "utilities/PipeFittingDrawing.ts"
+                }
+            ]
+        },
+        {
+            "name": "ignition-transformer-react",
+            "title": "Ignition Transformer for React",
+            "type": "block",
+            "description": "A cutaway ignition transformer with copper windings, two terminals, and animated blue discharges.",
+            "dependencies": [],
+            "block": "IgnitionTransformerBlock",
+            "itemDependencies": ["ignition-transformer"],
+            "files": [
+                {
+                    "path": "blocks/ignition-transformer/ignition-transformer.react.ts",
+                    "target": "ignition-transformer/ignition-transformer.react.ts",
+                    "exports": ["IgnitionTransformer"]
+                }
+            ],
+            "variant": "react"
+        },
+        {
+            "name": "water-softener-treatment-plant",
+            "title": "Water Softener Treatment Plant",
+            "type": "block",
+            "description": "A water softener treatment plant with three tanks, stacked filter housings, twin pumps, and five animated sight glasses.",
+            "dependencies": [],
+            "block": "WaterSoftenerTreatmentPlantBlock",
+            "itemDependencies": [],
+            "files": [
+                {
+                    "path": "blocks/water-softener-treatment-plant/water-softener-treatment-plant.ts",
+                    "target": "water-softener-treatment-plant/water-softener-treatment-plant.ts",
+                    "exports": ["WaterSoftenerTreatmentPlantBlock"]
+                },
+                {
+                    "path": "blocks/utilities/PipeEndpoints.ts",
+                    "target": "utilities/PipeEndpoints.ts"
+                },
+                {
+                    "path": "blocks/utilities/PipeFittingDrawing.ts",
+                    "target": "utilities/PipeFittingDrawing.ts"
+                }
+            ]
+        },
+        {
+            "name": "water-softener-treatment-plant-react",
+            "title": "Water Softener Treatment Plant for React",
+            "type": "block",
+            "description": "A water softener treatment plant with three tanks, stacked filter housings, twin pumps, and five animated sight glasses.",
+            "dependencies": [],
+            "block": "WaterSoftenerTreatmentPlantBlock",
+            "itemDependencies": ["water-softener-treatment-plant"],
+            "files": [
+                {
+                    "path": "blocks/water-softener-treatment-plant/water-softener-treatment-plant.react.ts",
+                    "target": "water-softener-treatment-plant/water-softener-treatment-plant.react.ts",
+                    "exports": ["WaterSoftenerTreatmentPlant"]
+                }
+            ],
+            "variant": "react"
+        },
+        {
+            "name": "tapered-stack",
+            "type": "block",
+            "title": "Tapered Stack",
+            "description": "A tapered steel stack with a metallic collar, round base, and two flanged side pipes.",
+            "dependencies": [],
+            "block": "TaperedStackBlock",
+            "itemDependencies": [],
+            "files": [
+                {
+                    "path": "blocks/tapered-stack/tapered-stack.ts",
+                    "target": "tapered-stack/tapered-stack.ts",
+                    "exports": ["TaperedStackBlock"]
+                },
+                {
+                    "path": "blocks/utilities/PipeEndpoints.ts",
+                    "target": "utilities/PipeEndpoints.ts"
+                },
+                {
+                    "path": "blocks/utilities/PipeFittingDrawing.ts",
+                    "target": "utilities/PipeFittingDrawing.ts"
+                }
+            ]
+        },
+        {
+            "name": "tapered-stack-react",
+            "type": "block",
+            "title": "Tapered Stack for React",
+            "description": "A tapered steel stack with a metallic collar, round base, and two flanged side pipes.",
+            "dependencies": [],
+            "block": "TaperedStackBlock",
+            "itemDependencies": ["tapered-stack"],
+            "files": [
+                {
+                    "path": "blocks/tapered-stack/tapered-stack.react.ts",
+                    "target": "tapered-stack/tapered-stack.react.ts",
+                    "exports": ["TaperedStack"]
+                }
+            ],
+            "variant": "react"
+        },
+        {
             "name": "boiler-scada",
             "type": "template",
             "title": "Boiler SCADA",
-            "description": "A boiler control screen with a deaerator, a steam drum, a burner, a stack, pipes, instruments and two control panels.",
+            "description": "An assembled boiler plant SCADA screen with connected steam and feedwater circuits, fuel trains, a burner, instruments, and an exhaust stack.",
             "dependencies": [],
-            "itemDependencies": [],
+            "itemDependencies": [
+                "90-degree-elbow",
+                "boiler-drum",
+                "capped-exhaust-pipe",
+                "centrifugal-blower",
+                "geared-valve",
+                "green-handwheel-valve",
+                "inline-gauge",
+                "pressure-regulator",
+                "red-handwheel-valve",
+                "side-outlet-blower",
+                "straight-pipe",
+                "tapered-stack",
+                "tee-junction",
+                "top-cylinder-output",
+                "vertical-drum"
+            ],
             "blocks": [
-                "ValveBlock",
-                "PumpBlock",
-                "FanBlock",
-                "GaugeBlock",
-                "FlameBlock",
-                "PipeRunBlock",
-                "EconomizerCoilBlock",
-                "LevelScaleBlock",
-                "InstrumentBlock",
-                "ValueBadgeBlock",
-                "DeaeratorBlock",
+                "NinetyDegreeElbowBlock",
                 "BoilerDrumBlock",
-                "BurnerBlock",
-                "StackBlock",
-                "PanelButtonBlock",
-                "PidFaceplateBlock",
-                "BurnerPanelBlock"
+                "CappedExhaustPipeBlock",
+                "CentrifugalBlowerBlock",
+                "GearedValveBlock",
+                "GreenHandwheelValveBlock",
+                "InlineGaugeBlock",
+                "PressureRegulatorBlock",
+                "RedHandwheelValveBlock",
+                "SideOutletBlowerBlock",
+                "StraightPipeBlock",
+                "TaperedStackBlock",
+                "TeeJunctionBlock",
+                "TopCylinderOutputBlock",
+                "VerticalDrumBlock"
             ],
             "files": [
                 {
@@ -139,109 +1411,36 @@
                     ]
                 },
                 {
-                    "path": "templates/boiler-scada/theme.ts",
-                    "target": "boiler-scada/theme.ts",
-                    "exports": [
-                        "mediumColors",
-                        "scadaTheme",
-                        "scadaFont",
-                        "scadaMonoFont"
-                    ]
+                    "path": "templates/boiler-scada/BoilerDeaerator.ts",
+                    "target": "boiler-scada/BoilerDeaerator.ts"
                 },
                 {
-                    "path": "templates/boiler-scada/tags.ts",
-                    "target": "boiler-scada/tags.ts",
-                    "exports": ["boilerTags"]
+                    "path": "templates/boiler-scada/BoilerExhaust.ts",
+                    "target": "boiler-scada/BoilerExhaust.ts"
                 },
                 {
-                    "path": "templates/boiler-scada/text.ts",
-                    "target": "boiler-scada/text.ts",
-                    "exports": ["toText", "addTextProperty"]
+                    "path": "templates/boiler-scada/BoilerFeedwater.ts",
+                    "target": "boiler-scada/BoilerFeedwater.ts"
                 },
                 {
-                    "path": "templates/boiler-scada/shapes/ValveBlock.ts",
-                    "target": "boiler-scada/shapes/ValveBlock.ts",
-                    "exports": ["ValveBlock"]
+                    "path": "templates/boiler-scada/BoilerFuel.ts",
+                    "target": "boiler-scada/BoilerFuel.ts"
                 },
                 {
-                    "path": "templates/boiler-scada/shapes/PumpBlock.ts",
-                    "target": "boiler-scada/shapes/PumpBlock.ts",
-                    "exports": ["PumpBlock"]
+                    "path": "templates/boiler-scada/BoilerScadaAnnotations.ts",
+                    "target": "boiler-scada/BoilerScadaAnnotations.ts"
                 },
                 {
-                    "path": "templates/boiler-scada/shapes/FanBlock.ts",
-                    "target": "boiler-scada/shapes/FanBlock.ts",
-                    "exports": ["FanBlock"]
+                    "path": "templates/boiler-scada/BoilerScadaConnections.ts",
+                    "target": "boiler-scada/BoilerScadaConnections.ts"
                 },
                 {
-                    "path": "templates/boiler-scada/shapes/GaugeBlock.ts",
-                    "target": "boiler-scada/shapes/GaugeBlock.ts",
-                    "exports": ["GaugeBlock"]
+                    "path": "templates/boiler-scada/BoilerScadaEquipment.ts",
+                    "target": "boiler-scada/BoilerScadaEquipment.ts"
                 },
                 {
-                    "path": "templates/boiler-scada/shapes/FlameBlock.ts",
-                    "target": "boiler-scada/shapes/FlameBlock.ts",
-                    "exports": ["FlameBlock"]
-                },
-                {
-                    "path": "templates/boiler-scada/shapes/PipeRunBlock.ts",
-                    "target": "boiler-scada/shapes/PipeRunBlock.ts",
-                    "exports": ["PipeRunBlock", "pipeThrough"]
-                },
-                {
-                    "path": "templates/boiler-scada/shapes/EconomizerCoilBlock.ts",
-                    "target": "boiler-scada/shapes/EconomizerCoilBlock.ts",
-                    "exports": ["EconomizerCoilBlock"]
-                },
-                {
-                    "path": "templates/boiler-scada/shapes/LevelScaleBlock.ts",
-                    "target": "boiler-scada/shapes/LevelScaleBlock.ts",
-                    "exports": ["LevelScaleBlock"]
-                },
-                {
-                    "path": "templates/boiler-scada/instruments/InstrumentBlock.ts",
-                    "target": "boiler-scada/instruments/InstrumentBlock.ts",
-                    "exports": ["InstrumentBlock"]
-                },
-                {
-                    "path": "templates/boiler-scada/instruments/ValueBadgeBlock.ts",
-                    "target": "boiler-scada/instruments/ValueBadgeBlock.ts",
-                    "exports": ["ValueBadgeBlock"]
-                },
-                {
-                    "path": "templates/boiler-scada/equipment/DeaeratorBlock.ts",
-                    "target": "boiler-scada/equipment/DeaeratorBlock.ts",
-                    "exports": ["DeaeratorBlock"]
-                },
-                {
-                    "path": "templates/boiler-scada/equipment/BoilerDrumBlock.ts",
-                    "target": "boiler-scada/equipment/BoilerDrumBlock.ts",
-                    "exports": ["BoilerDrumBlock"]
-                },
-                {
-                    "path": "templates/boiler-scada/equipment/BurnerBlock.ts",
-                    "target": "boiler-scada/equipment/BurnerBlock.ts",
-                    "exports": ["BurnerBlock"]
-                },
-                {
-                    "path": "templates/boiler-scada/equipment/StackBlock.ts",
-                    "target": "boiler-scada/equipment/StackBlock.ts",
-                    "exports": ["StackBlock"]
-                },
-                {
-                    "path": "templates/boiler-scada/panels/PanelButtonBlock.ts",
-                    "target": "boiler-scada/panels/PanelButtonBlock.ts",
-                    "exports": ["PanelButtonBlock"]
-                },
-                {
-                    "path": "templates/boiler-scada/panels/PidFaceplateBlock.ts",
-                    "target": "boiler-scada/panels/PidFaceplateBlock.ts",
-                    "exports": ["PidFaceplateBlock"]
-                },
-                {
-                    "path": "templates/boiler-scada/panels/BurnerPanelBlock.ts",
-                    "target": "boiler-scada/panels/BurnerPanelBlock.ts",
-                    "exports": ["BurnerPanelBlock"]
+                    "path": "templates/boiler-scada/BoilerSteam.ts",
+                    "target": "boiler-scada/BoilerSteam.ts"
                 }
             ]
         }
