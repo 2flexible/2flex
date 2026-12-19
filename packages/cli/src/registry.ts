@@ -205,7 +205,7 @@ export async function readRegistryItem(
     if (raw === null) return item
     try {
         const parsed = JSON.parse(raw) as RegistryIndex | RegistryItem
-        if (isRegistryItem(parsed)) return parsed
+        if (isRegistryItem(parsed)) return { ...item, ...parsed }
     } catch {
         return item
     }
@@ -226,14 +226,25 @@ export async function resolveItems(
     source: RegistrySource,
     names: string[]
 ): Promise<RegistryItem[]> {
-    if (isRegistryItem(source.registry)) return [source.registry]
-    const items = source.registry.items
+    const single = isRegistryItem(source.registry) ? source.registry : undefined
+    if (single && !single.itemDependencies?.length) return [single]
+
+    // A direct item URL or file can still require siblings from its registry.
+    const catalog = single
+        ? await loadRegistry(source.base, source.base)
+        : source
+    const items = isRegistryItem(catalog.registry)
+        ? [catalog.registry]
+        : catalog.registry.items
     const found: RegistryItem[] = []
     const seen = new Set<string>()
     const add = async (name: string, parent?: string) => {
         if (seen.has(name)) return
         seen.add(name)
-        const item = items.find((candidate) => candidate.name === name)
+        const item =
+            name === single?.name
+                ? single
+                : items.find((candidate) => candidate.name === name)
         if (!item)
             throw new Error(
                 parent
@@ -242,12 +253,14 @@ export async function resolveItems(
                           .map((candidate) => `"${candidate.name}"`)
                           .join(', ')}.`
             )
-        for (const dependency of item.itemDependencies ?? []) {
+        const resolved =
+            item === single ? item : await readRegistryItem(catalog, item)
+        for (const dependency of resolved.itemDependencies ?? []) {
             await add(dependency, name)
         }
-        found.push(await readRegistryItem(source, item))
+        found.push(resolved)
     }
-    for (const name of names) {
+    for (const name of single ? [single.name] : names) {
         await add(name)
     }
     return found

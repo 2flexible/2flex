@@ -88,9 +88,14 @@ function replaceSpecifier(content: string, from: string, to: string): string {
  *
  * @param content - The content of the file.
  * @param config - The configuration of the command line.
+ * @param dependencyImports - Registry import paths and their installed paths.
  * @returns The content with the rewritten imports.
  */
-export function rewriteImports(content: string, config: CliConfig): string {
+export function rewriteImports(
+    content: string,
+    config: CliConfig,
+    dependencyImports: Iterable<readonly [string, string]> = []
+): string {
     let rewritten = content
     if (config.import !== DEFAULT_IMPORT)
         rewritten = replaceSpecifier(rewritten, DEFAULT_IMPORT, config.import)
@@ -100,6 +105,9 @@ export function rewriteImports(content: string, config: CliConfig): string {
             DEFAULT_REACT_IMPORT,
             config.reactImport
         )
+    for (const [from, to] of dependencyImports) {
+        if (from !== to) rewritten = replaceSpecifier(rewritten, from, to)
+    }
     return rewritten
 }
 

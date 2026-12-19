@@ -1,4 +1,4 @@
-import { relative, resolve } from 'node:path'
+import { dirname, relative, resolve, sep } from 'node:path'
 import { CONFIG_FILE, detectProjectKind, loadConfig } from './config'
 import {
     type BarrelExport,
@@ -23,6 +23,14 @@ interface AddedTemplate {
     entry?: string
 }
 
+function relativeImport(from: string, to: string): string {
+    const module = relative(dirname(from), to)
+        .split(sep)
+        .join('/')
+        .replace(/\.tsx?$/, '')
+    return module.startsWith('.') ? module : `./${module}`
+}
+
 /**
  * Adds blocks of a registry to a project.
  *
@@ -42,6 +50,7 @@ export async function add(options: CliOptions): Promise<void> {
     const kind = await detectProjectKind(root, config.react)
     const source = await loadRegistry(config.registry, root)
     const items = await resolveItems(source, options.items)
+    const itemsByName = new Map(items.map((item) => [item.name, item]))
     const blocksDir = resolve(root, config.blocks)
     const templatesDir = resolve(root, config.templates)
 
@@ -65,13 +74,37 @@ export async function add(options: CliOptions): Promise<void> {
         const isTemplate = item.type === 'template'
         const targetDir = isTemplate ? templatesDir : blocksDir
         const target = isTemplate ? templateBarrel : barrel
+        const dependencyFiles = (item.itemDependencies ?? []).flatMap(
+            (name) => {
+                const dependency = itemsByName.get(name)
+                if (
+                    !dependency ||
+                    (dependency.variant && dependency.variant !== kind)
+                )
+                    return []
+                const directory =
+                    dependency.type === 'template' ? templatesDir : blocksDir
+                return dependency.files.map((file) => ({
+                    source: file.path,
+                    destination: resolve(directory, file.target),
+                }))
+            }
+        )
         let entry: string | undefined
         for (const file of item.files) {
+            const path = resolve(targetDir, file.target)
+            const dependencyImports = dependencyFiles.map(
+                (dependency) =>
+                    [
+                        relativeImport(file.path, dependency.source),
+                        relativeImport(path, dependency.destination),
+                    ] as const
+            )
             const content = rewriteImports(
                 file.content ?? (await readRegistryFile(source, file.path)),
-                config
+                config,
+                dependencyImports
             )
-            const path = resolve(targetDir, file.target)
             const result = await writeBlockFile(
                 path,
                 content,
@@ -156,7 +189,9 @@ export async function add(options: CliOptions): Promise<void> {
             console.log('  canvas.add(scene.root)')
             console.log('')
         }
-        const classes = [...new Set(templateBlocks)]
+        const classes = [...new Set(templateBlocks)].filter(
+            (name) => !blocks.includes(name)
+        )
         if (classes.length > 0) {
             console.log('Register the blocks of the template on the canvas:')
             console.log('')

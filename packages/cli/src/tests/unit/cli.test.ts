@@ -1,7 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test'
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
-import { dirname, join } from 'node:path'
+import { dirname, join, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { add } from '../../add'
 import {
     DEFAULT_BLOCKS,
@@ -12,7 +13,11 @@ import {
 } from '../../config'
 import { parseBarrel, renderBarrel, rewriteImports } from '../../files'
 import { resolveItems, type RegistrySource } from '../../registry'
-import { type CliConfig, type RegistryItem } from '../../types'
+import {
+    type CliConfig,
+    type RegistryIndex,
+    type RegistryItem,
+} from '../../types'
 
 const folders: string[] = []
 
@@ -609,6 +614,226 @@ describe('the command that adds templates', () => {
         )
         expect(written).toContain("from './shapes/ValveBlock'")
     })
+
+    it('installs the assembled Boiler SCADA and its reusable blocks in configured folders', async () => {
+        const registry = fileURLToPath(
+            new URL('../../../../registry', import.meta.url)
+        )
+        const folder = await createProject({
+            '2flex.json': JSON.stringify({
+                registry,
+                blocks: 'shared/blocks',
+                templates: 'app/scenes',
+            }),
+        })
+        const log = vi.spyOn(console, 'log')
+        await add({
+            command: 'add',
+            items: ['boiler-scada'],
+            overwrite: false,
+            cwd: folder,
+        })
+
+        const scene = await readFile(
+            join(folder, 'app/scenes/boiler-scada/BoilerScada.ts'),
+            'utf8'
+        )
+        const sceneBarrel = await readFile(
+            join(folder, 'app/scenes/index.ts'),
+            'utf8'
+        )
+        const blockBarrel = await readFile(
+            join(folder, 'shared/blocks/index.ts'),
+            'utf8'
+        )
+        await expect(
+            readFile(
+                join(folder, 'app/scenes/boiler-scada/BoilerScadaLayout.json'),
+                'utf8'
+            )
+        ).rejects.toThrow(/ENOENT/)
+        const partNames = [
+            'BoilerDeaerator',
+            'BoilerFeedwater',
+            'BoilerSteam',
+            'BoilerFuel',
+            'BoilerExhaust',
+            'BoilerScadaEquipment',
+            'BoilerScadaConnections',
+            'BoilerScadaAnnotations',
+        ]
+        const parts = await Promise.all(
+            partNames.map((name) =>
+                readFile(
+                    join(folder, `app/scenes/boiler-scada/${name}.ts`),
+                    'utf8'
+                )
+            )
+        )
+        const templateSource = [scene, ...parts].join('\n')
+        expect(templateSource).toContain('new BoilerDrumBlock(')
+        expect(templateSource).toContain('new StraightPipeBlock(')
+        expect(templateSource).toContain('owner.joinEndpoint(')
+        for (const name of [
+            '90-degree-elbow',
+            'boiler-drum',
+            'capped-exhaust-pipe',
+            'centrifugal-blower',
+            'geared-valve',
+            'green-handwheel-valve',
+            'inline-gauge',
+            'pressure-regulator',
+            'red-handwheel-valve',
+            'side-outlet-blower',
+            'straight-pipe',
+            'tapered-stack',
+            'tee-junction',
+            'top-cylinder-output',
+            'vertical-drum',
+        ]) {
+            expect(templateSource).toContain(
+                `from '../../../shared/blocks/${name}/${name}'`
+            )
+            await expect(
+                readFile(
+                    join(folder, `shared/blocks/${name}/${name}.ts`),
+                    'utf8'
+                )
+            ).resolves.toBeTruthy()
+        }
+        expect(templateSource).toContain(
+            "from '../../../shared/blocks/utilities/PipeEndpoints'"
+        )
+        expect(blockBarrel).toContain('export { BoilerDrumBlock }')
+        expect(blockBarrel).toContain('export { TaperedStackBlock }')
+        expect(blockBarrel).not.toContain('AirDamperBlock')
+        expect(sceneBarrel).toContain('createBoilerScada')
+        expect(sceneBarrel).not.toContain('createBoilerEditor')
+        expect(sceneBarrel).not.toContain('createBoilerShapesGrid')
+        expect(sceneBarrel).not.toContain('createBoilerPlant')
+        const printed = log.mock.calls.map((call) => call.join(' ')).join('\n')
+        expect(printed).toContain(
+            "import { createBoilerScada } from './app/scenes'"
+        )
+        expect(printed.match(/canvas\.registerBlocks/g)).toHaveLength(1)
+    })
+
+    it.each(['index', 'item'])(
+        'downloads all Boiler SCADA prerequisites from a hosted registry (%s)',
+        async (source) => {
+            const registry = fileURLToPath(
+                new URL('../../../../registry', import.meta.url)
+            )
+            const manifest = JSON.parse(
+                await readFile(join(registry, 'registry.json'), 'utf8')
+            ) as RegistryIndex
+            const scada = manifest.items.find(
+                (item) => item.name === 'boiler-scada'
+            )!
+            const required = manifest.items.filter(
+                (item) =>
+                    item.name === scada.name ||
+                    scada.itemDependencies?.includes(item.name)
+            )
+            const host = 'https://registry.example/registry'
+            const fetchItem = vi
+                .spyOn(globalThis, 'fetch')
+                .mockImplementation(async (input) => {
+                    if (typeof input !== 'string')
+                        throw new Error('[2flex] Expected a registry URL.')
+                    const url = input
+                    if (url === `${host}/index.json`) {
+                        // The hosted index can omit transitive dependency metadata.
+                        return Response.json({
+                            items: required.map(
+                                ({
+                                    itemDependencies: _dependencies,
+                                    ...item
+                                }) => item
+                            ),
+                        })
+                    }
+                    const item = required.find(
+                        (item) => url === `${host}/${item.name}.json`
+                    )
+                    if (!item) return new Response(null, { status: 404 })
+                    return Response.json({
+                        ...item,
+                        files: await Promise.all(
+                            item.files.map(
+                                async ({ path, target, exports }) => ({
+                                    path,
+                                    target,
+                                    exports,
+                                    content: await readFile(
+                                        join(registry, path),
+                                        'utf8'
+                                    ),
+                                })
+                            )
+                        ),
+                    })
+                })
+            const folder = await createProject({
+                '2flex.json': JSON.stringify({
+                    registry:
+                        source === 'index' ? host : `${host}/boiler-scada.json`,
+                }),
+            })
+            await add({
+                command: 'add',
+                items: ['boiler-scada'],
+                overwrite: false,
+                cwd: folder,
+            })
+
+            expect(scada.itemDependencies).toHaveLength(15)
+            for (const item of required) {
+                expect(fetchItem).toHaveBeenCalledWith(
+                    `${host}/${item.name}.json`
+                )
+                for (const file of item.files) {
+                    const directory =
+                        item.type === 'template'
+                            ? DEFAULT_TEMPLATES
+                            : DEFAULT_BLOCKS
+                    const installed = join(folder, directory, file.target)
+                    const content = await readFile(installed, 'utf8')
+                    // Verify all sibling and dependency imports resolve from the installed tree.
+                    for (const match of content.matchAll(
+                        /from\s+['"](\.[^'"]+)['"]/g
+                    )) {
+                        const imported = resolve(
+                            dirname(installed),
+                            `${match[1]}.ts`
+                        )
+                        await expect(
+                            readFile(imported, 'utf8')
+                        ).resolves.toBeTruthy()
+                    }
+                }
+            }
+            const entry = await readFile(
+                join(folder, 'src/templates/boiler-scada/BoilerScada.ts'),
+                'utf8'
+            )
+            for (const name of [
+                'straight-pipe',
+                'tee-junction',
+                'vertical-drum',
+            ]) {
+                expect(entry).toContain(`from '../../blocks/${name}/${name}'`)
+            }
+            const log = vi
+                .mocked(console.log)
+                .mock.calls.map((call) => call.join(' '))
+            expect(
+                log.indexOf('Added src/blocks/straight-pipe/straight-pipe.ts')
+            ).toBeLessThan(
+                log.indexOf('Added src/templates/boiler-scada/BoilerScada.ts')
+            )
+        }
+    )
 
     it('should print how the scene of the template is built', async () => {
         const folder = await createProject({
