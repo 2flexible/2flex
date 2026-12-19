@@ -1513,10 +1513,40 @@ __removeChildInternal(block): void;
 
 ---
 
+### \_\_hasRenderCallback()
+
+```ts
+__hasRenderCallback(): boolean;
+```
+
+#### Returns
+
+`boolean`
+
+---
+
 ### \_\_invokeChange()
 
 ```ts
-__invokeChange(): void;
+__invokeChange(options?): void;
+```
+
+#### Parameters
+
+| Parameter  | Type                |
+| ---------- | ------------------- |
+| `options?` | readonly `string`[] |
+
+#### Returns
+
+`void`
+
+---
+
+### \_\_updateLocalOptions()
+
+```ts
+__updateLocalOptions(): void;
 ```
 
 #### Returns
