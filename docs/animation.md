@@ -1,289 +1,174 @@
 ---
 id: animation
-title: Animation
-description: Animate block options with keyframes — easing, direction, iterations, compositing, delays, and playback control.
+title: Animations
+description: Animate block properties, choose easing, control timing and playback, and animate custom drawings.
 ---
 
-Every block can animate its own options. The animation engine interpolates between keyframes and applies the result to the block on each frame.
+An animation changes block properties over time. Use `animate()` on a block to define keyframes and timing. The returned animation ID identifies that animation on its block.
 
-```typescript
+## Keyframes
 
+Keyframes are successive values of an animated property. Set a duration in milliseconds and provide the values in an array. 2flex interpolates each pair of adjacent keyframes.
 
-const block = new RectangleBlock({
-  x: 0,
-  y: 0,
-  width: 100,
-  height: 100,
-  backgroundColor: '#3b82f6',
-});
-
-block.animate({
-  x: [0, 300, 0],
-  duration: 2000,
-  iterations: Infinity,
-  easing: 'ease-in-out',
-});
-```
-
-## How keyframes work
-
-The options object you pass to `animate` mixes two kinds of key:
-
-- **Reserved keys** — `duration`, `delay`, `easing`, and the rest — configure the animation itself.
-- **Everything else** is an option to animate. The value is a list of breakpoints, and the engine interpolates between them.
-
-```typescript
-block.animate({
-  // Reserved — these configure the animation
-  duration: 1500,
-  easing: 'ease-out',
-  iterations: 3,
-
-  // Animated — these are the block's options
-  x: [0, 200],
-  backgroundColor: ['#3b82f6', '#ef4444'],
-  rotate: [0, Math.PI * 2],
-});
-```
-
-> [!NOTE] Two breakpoints means a straight interpolation
->
-> With `[0, 200]` the value moves from `0` to `200` over the whole duration. With `[0, 200, 0]` it moves to `200` and back again.
-
-### What can be animated
-
-| Kind    | Examples                                                  |
-| ------- | --------------------------------------------------------- |
-| Numbers | `x`, `y`, `width`, `height`, `rotate`, `opacity`          |
-| Colours | `backgroundColor`, `borderColor` — as `rgba(...)` strings |
-| Arrays  | `borderRadius`, `colorStops`                              |
-| Objects | `drawImage`, `clip`                                       |
-
-Colours are interpolated channel by channel, which is why they must be in `rgba(...)` form. The library normalises named and hex colours for you, so `backgroundColor: ['red', 'blue']` works.
-
-> [!WARNING] Discrete values snap
->
-> A value that is neither a number, a colour, an array, nor a plain object is treated as discrete. It changes at the halfway point of the segment rather than interpolating.
-
-## Animation settings
-
-| Option           | Type                                                          | Default     | What it does                                     |
-| ---------------- | ------------------------------------------------------------- | ----------- | ------------------------------------------------ |
-| `id`             | `string`                                                      | generated   | The animation's identifier                       |
-| `duration`       | `number`                                                      | `1000`      | The length of one iteration, in milliseconds     |
-| `delay`          | `number`                                                      | `0`         | The wait before the animation starts             |
-| `iterations`     | `number`                                                      | `Infinity`  | How many times it runs                           |
-| `iterationStart` | `number`                                                      | `0`         | Where in the timeline it starts, from `0` to `1` |
-| `easing`         | `string \| function`                                          | `'linear'`  | The easing curve                                 |
-| `direction`      | `'normal' \| 'reverse' \| 'alternate' \| 'alternate-reverse'` | `'normal'`  | The playback direction                           |
-| `composite`      | `'replace' \| 'add' \| 'accumulate'`                          | `'replace'` | How iterations combine                           |
-| `playbackRate`   | `number`                                                      | `1`         | The speed multiplier                             |
-| `autoStart`      | `boolean`                                                     | `false`     | Whether it starts on its own                     |
-| `onFinish`       | `() => void`                                                  | no-op       | Called when the animation ends                   |
-
-### autoStart
-
-By default an animation is created paused. Start it explicitly.
-
-```typescript
+```ts
 const id = block.animate({
-  x: [0, 200],
-  duration: 1000,
-});
+    duration: 900,
+    easing: 'ease-in-out',
+    iterations: Infinity,
+    x: [52, 270, 160, 52],
+    y: [75, 75, 207, 75],
+})
 
-block.animationStart(id);
+block.animationStart(id)
 ```
 
-Set `autoStart: true` to have it running as soon as it is created.
+The default is `autoStart: false`. Set `autoStart: true` to start immediately after creating the animation. The duration applies to each keyframe segment.
 
-```typescript
+Play the animation to follow the three positions. The inspector displays the block's current coordinates.
+
+<div data-guide-demo="animation"></div>
+
+## Animating multiple properties
+
+Animate several properties in one animation by providing a keyframe array for each property. Supported numeric and color values interpolate over time. Discrete values switch when interpolation crosses its midpoint.
+
+```ts
+import { degreeToRadian } from '@2flexible/2flex'
+
 block.animate({
-  x: [0, 200],
-  duration: 1000,
-  autoStart: true,
-});
+    autoStart: true,
+    duration: 1200,
+    easing: 'ease-in-out',
+    iterations: Infinity,
+    width: [140, 175, 140],
+    height: [90, 125, 90],
+    rotate: [0, degreeToRadian(38), 0],
+    backgroundColor: ['#2563eb', '#0d9488', '#2563eb'],
+    borderRadius: [8, 28, 8],
+})
 ```
+
+Observe the size, orientation, color and corner radius changing together.
+
+<div data-guide-demo="animation-properties"></div>
 
 ## Easing
 
-The built-in easing functions match the CSS names.
+Easing controls how progress changes between keyframes.
 
-| Name            | The curve                          |
-| --------------- | ---------------------------------- |
-| `'linear'`      | A constant rate                    |
-| `'ease'`        | The CSS `ease` curve               |
-| `'ease-in'`     | Slow to start                      |
-| `'ease-out'`    | Slow to stop                       |
-| `'ease-in-out'` | Slow to start and stop             |
-| `'step-start'`  | Jumps to the end value immediately |
-| `'step-end'`    | Jumps to the end value at the end  |
+| Easing                   | Behavior                              |
+| ------------------------ | ------------------------------------- |
+| `linear`                 | Constant progress.                    |
+| `ease-in`                | Starts slowly and accelerates.        |
+| `ease-out`               | Starts quickly and decelerates.       |
+| `ease-in-out`            | Slows near both ends.                 |
+| `ease`                   | Smooth acceleration and deceleration. |
+| `step-start`, `step-end` | Changes in discrete steps.            |
 
-```typescript
+```ts
 block.animate({
-  x: [0, 200],
-  duration: 800,
-  easing: 'ease-out',
-});
+    autoStart: true,
+    duration: 2000,
+    easing: 'ease-out',
+    iterations: 1,
+    x: [30, 310],
+})
 ```
 
-### A custom easing function
+The four animations below cover the same distance in the same duration. Compare their positions as they progress.
 
-An easing function takes the normalised time and returns the eased value.
+<div data-guide-demo="animation-easing"></div>
 
-```typescript
-block.animate({
-  x: [0, 200],
-  duration: 800,
-  easing: (t) => t * t,
-});
+## Timing and iterations
+
+| Option       | Effect                                                                          |
+| ------------ | ------------------------------------------------------------------------------- |
+| `duration`   | Time in milliseconds between keyframes.                                         |
+| `delay`      | Wait before the animation begins.                                               |
+| `iterations` | Number of completed keyframe segments. Use `Infinity` to continue indefinitely. |
+| `direction`  | Playback order. Use `normal`, `reverse`, `alternate` or `alternate-reverse`.    |
+| `onFinish`   | Callback when a finite animation completes.                                     |
+
+```ts
+for (const [index, block] of blocks.entries()) {
+    block.animate({
+        autoStart: true,
+        duration: 1200,
+        delay: index * 400,
+        iterations: 1,
+        x: [30, 300],
+        onFinish: () => console.log('Animation finished'),
+    })
+}
 ```
 
-The library exports the building blocks for more elaborate curves.
+The example starts each animation with a different delay. Change the stagger and iteration settings and run it again to see when each block finishes.
 
-```typescript
+<div data-guide-demo="animation-timing"></div>
 
+## Playback controls
 
-// A cubic Bézier easing curve
-const ease = bezierEasing(0.42, 0, 0.58, 1);
+Keep the ID returned by `animate()` to control playback while the animation exists.
 
-// A piecewise linear curve
-const piecewise = linear(0, 0.25, 0.5, 1);
-
-// A stepped curve
-const stepped = steps(4, 'jump-end');
-```
-
-> [!NOTE] bezierEasing returns a two-argument function
->
-> The easing functions used by the animation engine take `(t, duration)`. The exported `bezierEasing` returns a function with that signature, so it can be passed straight to `easing`.
-
-## Direction
-
-`direction` controls how the animation plays.
-
-| Value                 | Behaviour                                      |
-| --------------------- | ---------------------------------------------- |
-| `'normal'`            | Plays forwards from the first keyframe         |
-| `'reverse'`           | Plays backwards from the last keyframe         |
-| `'alternate'`         | Plays forwards, then backwards, then forwards  |
-| `'alternate-reverse'` | Plays backwards, then forwards, then backwards |
-
-```typescript
-block.animate({
-  x: [0, 200],
-  duration: 1000,
-  direction: 'alternate',
-  iterations: Infinity,
-});
-```
-
-## Compositing
-
-`composite` decides how successive iterations combine.
-
-| Value                 | Behaviour                                                   |
-| --------------------- | ----------------------------------------------------------- |
-| `'replace'` (default) | Each iteration starts from the keyframe values              |
-| `'add'`               | Each iteration's values are added to the underlying value   |
-| `'accumulate'`        | Each iteration's values are added to the previous iteration |
-
-```typescript
-// A pulse that keeps growing
-block.animate({
-  width: [100, 120],
-  duration: 500,
-  composite: 'accumulate',
-  iterations: 5,
-});
-```
-
-> [!NOTE] Compositing only applies to additive values
->
-> Only numbers, colours, arrays, and objects can be composed. A discrete value always replaces the previous one.
-
-## Playback control
-
-`animate` returns an animation id. Use it to control the animation.
-
-| Method                               | What it does                                  |
-| ------------------------------------ | --------------------------------------------- |
-| `animationStart(id)`                 | Starts or resumes it                          |
-| `animationStop(id)`                  | Pauses it                                     |
-| `animationFinish(id)`                | Jumps to the end and applies the final values |
-| `animationReverse(id)`               | Reverses the direction and the keyframes      |
-| `animationDelay(id, value)`          | Sets the delay                                |
-| `animationDuration(id, value)`       | Sets the duration                             |
-| `animationIterations(id, value)`     | Sets the iteration count                      |
-| `animationIterationStart(id, value)` | Sets the start position in the timeline       |
-| `animationPlaybackRate(id, value)`   | Sets the speed multiplier                     |
-| `animationDirection(id, value)`      | Sets the direction                            |
-| `animationAutoStart(id, value)`      | Sets whether it auto-starts                   |
-| `removeAnimation(id)`                | Removes it entirely                           |
-
-```typescript
+```ts
 const id = block.animate({
-  x: [0, 200],
-  duration: 2000,
-  iterations: Infinity,
-});
+    duration: 1800,
+    x: [32, 300],
+    iterations: Infinity,
+})
 
-block.animationStop(id);
-block.animationPlaybackRate(id, 2);
-block.animationStart(id);
-
-// Later
-block.removeAnimation(id);
+block.animationStart(id)
+block.animationStop(id)
+block.animationStart(id)
+block.animationReverse(id)
 ```
 
-> [!WARNING] animationReverse resets the accumulator
->
-> Calling `animationReverse` flips the direction setting and reverses the keyframe list, so calling it twice restores the original order. But it also resets the accumulated value to zero. With `composite: 'accumulate'`, reversing in the middle of a run discards what has been accumulated so far.
+| Method                      | Effect                                    |
+| --------------------------- | ----------------------------------------- |
+| `animationStart(id)`        | Starts or resumes an animation.           |
+| `animationStop(id)`         | Pauses at its current value.              |
+| `animationReverse(id)`      | Reverses the keyframe order.              |
+| `animationFinish(id)`       | Applies the final keyframe and stops.     |
+| `animationDuration(id, ms)` | Changes the segment duration.             |
+| `animationDelay(id, ms)`    | Sets the animation's delay configuration. |
+| `removeAnimation(id)`       | Removes the animation from playback.      |
 
-## The callback
+The example uses duration to control timing. In the current implementation, `animationPlaybackRate(id, value)` scales numeric interpolation within a segment.
 
-`animate` takes an optional second argument that is called on every frame with the timestamp and the eased progress.
+<div data-guide-demo="animation-playback"></div>
 
-```typescript
-block.animate(
-  {
-    x: [0, 200],
-    duration: 1000,
-  },
-  (timestamp, eased) => {
-    console.log('at', timestamp, 'progress', eased);
-  },
-);
+## Custom animation callbacks
+
+Pass a callback as the second argument to `animate()` to update values used by custom drawing. It receives the frame timestamp and eased progress between 0 and 1.
+
+```ts
+import { ShapeBlock } from '@2flexible/2flex'
+
+let phase = 0
+const rotor = new ShapeBlock({ width: 184, height: 184 })
+
+rotor.draw((context) => {
+    context.save()
+    context.translate(rotor.x() + 92, rotor.y() + 92)
+    context.rotate(phase * Math.PI * 2)
+    context.fillStyle = '#2563eb'
+    context.fillRect(-64, -8, 128, 16)
+    context.restore()
+})
+
+rotor.animate({
+    duration: 1600,
+    iterations: Infinity,
+    easing: 'linear',
+    autoStart: true,
+    x: [0, 0],
+}, (_, progress) => {
+    phase = progress
+})
+
+canvas.add(rotor)
 ```
 
-## Starting partway through
+The constant `x` keyframes keep the drawing in the same position while the progress repeats. Use this approach for custom indicators, rotating equipment and other drawings.
 
-`iterationStart` sets where in the timeline the animation begins, from `0` to `1`.
-
-```typescript
-// Start halfway through
-block.animate({
-  x: [0, 200],
-  duration: 1000,
-  iterationStart: 0.5,
-});
-```
-
-## onFinish
-
-`onFinish` fires when the animation runs out of iterations.
-
-```typescript
-block.animate({
-  x: [0, 200],
-  duration: 1000,
-  iterations: 1,
-  onFinish: () => {
-    console.log('done');
-  },
-});
-```
-
-## Next steps
-
-- [Custom blocks](/docs/custom-blocks/) — build your own block type.
-- [Events](/docs/events/) — trigger animations from user actions.
+<div data-guide-demo="animation-callback"></div>

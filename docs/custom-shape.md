@@ -1,177 +1,166 @@
 ---
 id: custom-shape
-title: Custom Shape
-description: Draw custom paths with ShapeBlock and the native canvas 2D context.
+title: Custom shapes
+description: Build reusable geometry with ShapeBlock and its resolved dimensions.
 ---
 
-`ShapeBlock` gives you direct access to the native 2D context while keeping every block feature — transformations, layout, events, and animation.
+Extend `ShapeBlock` to draw geometry specific to an application. The canvas calls the shape's `draw()` method when it needs to render. The context is a Canvas 2D drawing context and the inherited block options handle transforms, positioning and interaction.
 
-```javascript
+## Draw from resolved geometry
 
+Read the block's `x()`, `y()`, `width()` and `height()` inside `draw()`. These are its current resolved scene coordinates and dimensions. A triangle can derive its three points directly from its bounds.
 
-const shape = new ShapeBlock({ x: 0, y: 0, width: 100, height: 100 });
+```ts
+import { ShapeBlock, type ShapeBlockOptions, type OwnOptionAccessors } from '@2flexible/2flex'
+
+class TriangleBlock extends ShapeBlock {
+    override draw() {
+        const ctx = this.context
+        if (!ctx) return
+
+        const x = this.x(), y = this.y()
+        const w = this.width(), h = this.height()
+
+        ctx.save()
+        ctx.fillStyle = this.fillStyle() ?? '#0d9488'
+        ctx.strokeStyle = this.strokeStyle() ?? '#115e59'
+        ctx.lineWidth = this.lineWidth() ?? 3
+        ctx.beginPath()
+        ctx.moveTo(x + w / 2, y + 2)
+        ctx.lineTo(x + w - 2, y + h - 2)
+        ctx.lineTo(x + 2, y + h - 2)
+        ctx.closePath()
+        ctx.fill()
+        ctx.stroke()
+        ctx.restore()
+    }
+}
+
+const triangle = new TriangleBlock({
+    x: 78, y: 65, width: 210, height: 180,
+    fillStyle: '#0d9488',
+    strokeStyle: '#115e59',
+    lineWidth: 3,
+    draggable: true,
+    selectable: true,
+    hotLines: true,
+    resizable: true,
+    rotatable: true,
+})
+
+canvas.add(triangle)
 ```
 
-## Drawing with a callback
+Use the inherited appearance accessors to style the path. The canvas applies the block transformations. Drag, resize or rotate the triangle using standard block interactions.
 
-The `draw` method receives the rendering context and runs on every frame.
+<div data-guide-demo="custom-shape"></div>
 
-```javascript
-const shape = new ShapeBlock({ x: 0, y: 0, width: 100, height: 100 });
+## Parameterized paths
 
-shape.draw((context) => {
-  context.rect(0, 0, 100, 40);
-  context.fillStyle = 'blue';
-  context.fill();
-  context.stroke();
-});
+Register properties that describe a shape's geometry. This polygon uses the number of outer points and an inner radius ratio. A ratio of `1` produces a regular polygon, while smaller ratios produce a star.
+
+```ts
+interface PolygonBlockOptions extends ShapeBlockOptions {
+    points?: number
+    innerRatio?: number
+}
+
+class PolygonBlock extends ShapeBlock<PolygonBlockOptions> {
+    constructor(options: PolygonBlockOptions) {
+        super(options)
+        this.addProperty('points', 5)
+        this.addProperty('innerRatio', 0.6)
+    }
+
+    override draw() {
+        const ctx = this.context
+        if (!ctx) return
+
+        const x = this.x() + this.width() / 2
+        const y = this.y() + this.height() / 2
+        const radius = Math.min(this.width(), this.height()) / 2 - 2
+        const n = Math.max(3, Math.round(this.points()))
+        const ratio = Math.max(0.15, Math.min(1, this.innerRatio()))
+        const vertices = ratio < 1 ? n * 2 : n
+
+        ctx.save()
+        ctx.fillStyle = this.fillStyle() ?? '#7c3aed'
+        ctx.strokeStyle = this.strokeStyle() ?? '#5b21b6'
+        ctx.lineWidth = this.lineWidth() ?? 3
+        ctx.beginPath()
+        for (let i = 0; i < vertices; i++) {
+            const angle = -Math.PI / 2 + i * Math.PI * 2 / vertices
+            const r = ratio < 1 && i % 2 === 1 ? radius * ratio : radius
+            const px = x + Math.cos(angle) * r
+            const py = y + Math.sin(angle) * r
+            if (i === 0) ctx.moveTo(px, py)
+            else ctx.lineTo(px, py)
+        }
+        ctx.closePath()
+        ctx.fill()
+        ctx.stroke()
+        ctx.restore()
+    }
+}
+
+interface PolygonBlock extends OwnOptionAccessors<
+    PolygonBlockOptions, ShapeBlockOptions
+> {}
 ```
 
-> [!NOTE]
->
-> The context passed to `draw` is the block's own offscreen context, already translated to the block's origin and transformed by its rotation and scale.
+Change the point count and inner radius ratio to generate different closed paths from the same class.
 
-## Using shape options instead
+<div data-guide-demo="custom-polygon"></div>
 
-Many shapes can be expressed with options alone, without a callback.
+## Combine geometry in one shape
 
-```javascript
-const shape = new ShapeBlock({
-  x: 0,
-  y: 0,
-  width: 100,
-  height: 100,
-  rect: { x: 0, y: 0, width: 100, height: 40 },
-  fillStyle: 'blue',
-  fill: { fill: true },
-  stroke: { stroke: true },
-});
+A shape can draw several related elements together. A dial uses an arc for its track, a shorter arc for the current value, and a needle and text readout derived from the same property.
+
+```ts
+interface DialBlockOptions extends ShapeBlockOptions {
+    value?: number
+}
+
+class DialBlock extends ShapeBlock<DialBlockOptions> {
+    constructor(options: DialBlockOptions) {
+        super(options)
+        this.addProperty('value', 65)
+    }
+
+    override draw() {
+        const ctx = this.context
+        if (!ctx) return
+
+        const x = this.x() + this.width() / 2
+        const y = this.y() + this.height() / 2
+        const radius = Math.min(this.width(), this.height()) / 2 - 15
+        const start = Math.PI * 0.75
+        const sweep = Math.PI * 1.5
+        const progress = Math.max(0, Math.min(100, this.value())) / 100
+
+        ctx.save()
+        ctx.lineWidth = 13
+        ctx.lineCap = 'round'
+        ctx.strokeStyle = '#e2e8f0'
+        ctx.beginPath()
+        ctx.arc(x, y, radius, start, start + sweep)
+        ctx.stroke()
+
+        ctx.strokeStyle = '#0d9488'
+        ctx.beginPath()
+        ctx.arc(x, y, radius, start, start + sweep * progress)
+        ctx.stroke()
+        ctx.restore()
+    }
+}
+
+interface DialBlock extends OwnOptionAccessors<
+    DialBlockOptions, ShapeBlockOptions
+> {}
 ```
 
-## Fills and strokes
+The instrument below adds ticks, a needle and a percentage readout to this arc geometry. Updating `value` keeps all these elements synchronized.
 
-```javascript
-const shape = new ShapeBlock({
-  width: 200,
-  height: 100,
-  fill: { fill: true },
-  fillStyle: '#3b82f6',
-  stroke: { stroke: true },
-  strokeStyle: '#1e3a8a',
-  lineWidth: 4,
-  lineCap: 'round',
-  lineJoin: 'bevel',
-  lineDash: [10, 5],
-});
-```
+<div data-guide-demo="custom-dial"></div>
 
-| Option        | Type       | Description                  |
-| ------------- | ---------- | ---------------------------- |
-| `fill`        | `Fill`     | Fill the current path        |
-| `fillStyle`   | `string`   | Fill colour or gradient      |
-| `stroke`      | `Stroke`   | Stroke the current path      |
-| `strokeStyle` | `string`   | Stroke colour or gradient    |
-| `lineWidth`   | `number`   | Stroke width                 |
-| `lineCap`     | `string`   | `butt`, `round`, or `square` |
-| `lineJoin`    | `string`   | `miter`, `round`, or `bevel` |
-| `lineDash`    | `number[]` | Dash pattern                 |
-
-## Paths
-
-Path-building options mirror the canvas API.
-
-```javascript
-const shape = new ShapeBlock({
-  width: 200,
-  height: 200,
-  moveTo: { x: 0, y: 0 },
-  lineTo: { x: 100, y: 50 },
-  quadraticCurveTo: { cpx1: 150, cpy1: 100, endX: 180, endY: 20 },
-  bezierCurveTo: {
-    cpx1: 190,
-    cpy1: 60,
-    cpx2: 200,
-    cpy2: 100,
-    endX: 180,
-    endY: 160,
-  },
-  arc: { x: 100, y: 100, radius: 40, startAngle: 0, endAngle: Math.PI },
-  ellipse: {
-    x: 100,
-    y: 100,
-    radiusX: 60,
-    radiusY: 30,
-    rotation: 0,
-    startAngle: 0,
-    endAngle: Math.PI * 2,
-  },
-});
-```
-
-Available path options: `moveTo`, `lineTo`, `quadraticCurveTo`, `bezierCurveTo`, `arc`, `arcTo`, `ellipse`, `rect`, `roundRect`, `fillRect`, and `strokeRect`.
-
-To close the path, call the `closePath` method — it is not an option.
-
-```javascript
-shape.closePath();
-```
-
-## Gradients
-
-```javascript
-const shape = new ShapeBlock({
-  width: 200,
-  height: 200,
-  fill: { fill: true },
-  linearGradient: { x0: 0, y0: 0, x1: 200, y1: 200 },
-  colorStops: [
-    { stop: 0, color: '#3b82f6' },
-    { stop: 1, color: '#ef4444' },
-  ],
-});
-```
-
-| Gradient         | Description                                  |
-| ---------------- | -------------------------------------------- |
-| `linearGradient` | Linear gradient definition                   |
-| `radialGradient` | Radial gradient definition                   |
-| `conicGradient`  | Conic gradient definition                    |
-| `colorStops`     | The colour stops for the gradient, top-level |
-
-## Filters and effects
-
-```javascript
-const shape = new ShapeBlock({
-  width: 200,
-  height: 200,
-  fill: { fill: true },
-  fillStyle: '#3b82f6',
-  blur: 4,
-  brightness: 1.2,
-  contrast: 1.1,
-  grayscale: 0.3,
-  sepia: 0.2,
-  hueRotate: 45,
-  saturate: 1.3,
-  dropShadow: [4, 4, 8, 'rgba(0, 0, 0, 0.3)'],
-});
-```
-
-## Shadows
-
-```javascript
-const shape = new ShapeBlock({
-  width: 200,
-  height: 200,
-  fill: { fill: true },
-  fillStyle: 'black',
-  shadowBlur: 16,
-  shadowColor: 'rgba(0, 0, 0, 0.4)',
-  shadowOffsetX: 4,
-  shadowOffsetY: 4,
-});
-```
-
-## Reference
-
-- [ShapeBlock API](/api/shape-block) — every drawing option
+Keep strokes, effects and paths within the block's bounds. Register new shape classes before restoring a serialized scene. See [custom blocks](/docs/custom-block/) for option definitions and state, and [Canvas 2D drawing](/docs/custom-drawing/) for drawing context techniques.

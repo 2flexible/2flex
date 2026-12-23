@@ -1,220 +1,147 @@
 ---
 id: text
 title: Text
-description: Draw and edit text on the canvas — fonts, wrapping, spacing, stroke, and in-canvas editing with a caret.
+description: Draw, style, wrap, measure and edit text on the canvas.
 ---
 
-`TextBlock` renders text with the Canvas 2D text API, measures it precisely, and can be edited directly on the canvas.
+`TextBlock` draws text as part of the scene. Use it for labels, readouts, annotations and editable content. Text blocks support the same positioning, layout, transformation and interaction options as other blocks.
 
-```typescript
+## Text and typography
 
+Set the content with `text` and the font with `fontFamily`, `fontSize`, `fontWeight` and `fontStyle`. Use `color` for the glyph fill and `letterSpacing` to adjust the space between characters.
+
+```ts
+import { TextBlock } from '@2flexible/2flex'
 
 const label = new TextBlock({
-  text: 'Hello 2flex',
-  fontSize: 24,
-  fontFamily: 'Inter, sans-serif',
-  fontWeight: '600',
-  color: '#0f172a',
-});
+    x: 40,
+    y: 120,
+    text: 'Typography',
+    fontFamily: 'sans-serif',
+    fontSize: 32,
+    fontWeight: 'bold',
+    fontStyle: 'normal',
+    color: '#334155',
+    letterSpacing: 1,
+})
+
+canvas.add(label)
 ```
 
-## Fonts
+Change the content or font options through `set()`. The text is rendered again with the new values.
 
-| Option        | Type                                | Default        | What it does       |
-| ------------- | ----------------------------------- | -------------- | ------------------ |
-| `fontFamily`  | `string`                            | `'sans-serif'` | The font stack     |
-| `fontSize`    | `number \| string`                  | `0`            | The size in pixels |
-| `fontWeight`  | `string \| number`                  | `'normal'`     | The weight         |
-| `fontStyle`   | `'normal' \| 'italic' \| 'oblique'` | `'normal'`     | The style          |
-| `fontVariant` | `'normal' \| 'small-caps'`          | `'normal'`     | The variant        |
+<div data-guide-demo="text"></div>
 
-```typescript
-const heading = new TextBlock({
-  text: 'Section heading',
-  fontSize: 32,
-  fontFamily: 'Georgia, serif',
-  fontWeight: 'bold',
-  fontStyle: 'italic',
-  fontVariant: 'small-caps',
-});
+## Fill and outline
+
+Set `strokeColor` and `strokeWidth` to draw an outline around each glyph. Use a transparent `color` for outlined text.
+
+```ts
+label.set({
+    color: 'transparent',
+    strokeColor: '#2563eb',
+    strokeWidth: 2,
+})
 ```
 
-> [!NOTE] Font sizes accept units
->
-> `fontSize` is width-related, so it accepts a string with a unit — `'2rem'`, `'5%'` — as well as a number of pixels.
+<div data-guide-demo="text-stroke"></div>
 
-### Letter and word spacing
+## Wrapping and line height
 
-| Option          | Type               | Default | What it does                 |
-| --------------- | ------------------ | ------- | ---------------------------- |
-| `letterSpacing` | `number`           | `0`     | The space between letters    |
-| `wordSpacing`   | `number`           | `0`     | The space between words      |
-| `lineHeight`    | `number \| string` | `0`     | The height of a line of text |
+Specify a width to control where text wraps. The `wrap` option determines how a line breaks.
 
-`lineHeight` is a multiplier of the font size by default, but it also accepts a percentage string.
+| Value    | Behavior                                |
+| -------- | --------------------------------------- |
+| `word`   | Wraps at word boundaries when possible. |
+| `letter` | Wraps between characters.               |
+| `nowrap` | Draws the text on a single line.        |
 
-```typescript
-const body = new TextBlock({
-  text: 'Some body copy that needs a little more room between the lines.',
-  fontSize: 16,
-  lineHeight: 1.5,
-  letterSpacing: 0.2,
-});
-```
+Use `lineHeight` to change the distance between lines. A value of `1.5` or `'150%'` sets the line height to one and a half times the font size.
 
-> [!NOTE] lineHeight as a multiplier
->
-> A `lineHeight` of `1.5` means one and a half times the font size. `'150%'` means the same thing. A value of `0` means the line height equals the font size.
-
-## Wrapping
-
-`wrap` controls how the text breaks when it is wider than the block.
-
-| Value                | Behaviour                                       |
-| -------------------- | ----------------------------------------------- |
-| `'nowrap'` (default) | The text never wraps and may overflow the block |
-| `'word'`             | Breaks at word boundaries                       |
-| `'letter'`           | Breaks between any two characters               |
-
-```typescript
+```ts
 const paragraph = new TextBlock({
-  text: 'A long paragraph that will wrap when it reaches the edge of the block.',
-  fontSize: 14,
-  wrap: 'word',
-  width: 280,
-});
+    width: 172,
+    fontSize: 22,
+    text: 'Monitor feedwater flow rate',
+    wrap: 'word',
+    lineHeight: 1.5,
+    color: '#334155',
+})
 ```
 
-> [!WARNING] The block does not grow to fit the text
->
-> Wrapping keeps the text inside the block's width, but the block's height stays whatever you set it to. If the text is taller than the block, it overflows vertically. Measure the text and set the height yourself if you need it to fit.
+Change the width and wrapping mode to see how the text extends or breaks at the dashed boundary. Wrap controls horizontal line breaks. Enable **Clip overflow** to clip the text at its parent boundary using `overflow: 'hidden'`.
 
-## Colour and stroke
+<div data-guide-demo="text-wrap"></div>
 
-`color` fills the text. `strokeColor` and `strokeWidth` outline it.
+## Automatic sizing
 
-```typescript
-const outlined = new TextBlock({
-  text: 'Outlined',
-  fontSize: 40,
-  color: '#ffffff',
-  strokeColor: '#1e293b',
-  strokeWidth: 2,
-});
+Omit `width` and `height` to let a text block calculate its dimensions from the content and font. Supply a width and omit the height for text that can grow as it wraps.
+
+```ts
+const status = new TextBlock({
+    text: 'Ready',
+    fontSize: 30,
+    color: '#334155',
+})
+
+canvas.add(status)
+status.set({ text: 'System ready' })
 ```
 
-## The text context options
+The inspector displays the calculated width and height as the content changes. You can also use `measureText()` to retrieve Canvas text metrics for a string.
 
-`TextBlock` inherits the Canvas 2D text options from `ShapeBlock`.
+<div data-guide-demo="text-auto-size"></div>
 
-| Option            | Type                    | What it does               |
-| ----------------- | ----------------------- | -------------------------- |
-| `textAlign`       | `CanvasTextAlign`       | The horizontal alignment   |
-| `textBaseline`    | `CanvasTextBaseline`    | The vertical alignment     |
-| `direction`       | `CanvasDirection`       | The text direction         |
-| `fontKerning`     | `CanvasFontKerning`     | Whether kerning is applied |
-| `fontStretch`     | `CanvasFontStretch`     | The width of the glyphs    |
-| `fontVariantCaps` | `CanvasFontVariantCaps` | How capitals are rendered  |
-| `textRendering`   | `CanvasTextRendering`   | The rendering hint         |
-| `wordSpacing`     | `number`                | The space between words    |
-| `letterSpacing`   | `number`                | The space between letters  |
+## Alignment in containers
 
-## Measuring text
+Use a layout container to align a text block with other content. A flex layout with a row direction places the text horizontally using `justifyContent` and vertically using `alignItems`.
 
-`measureText` returns the standard `TextMetrics` object.
+```ts
+import { LayoutBlock } from '@2flexible/2flex'
 
-```typescript
-const metrics = label.measureText('Hello 2flex');
+const container = new LayoutBlock({
+    width: 304,
+    height: 156,
+    layout: 'flex',
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 12,
+})
 
-metrics.width;                    // the advance width
-metrics.actualBoundingBoxAscent;  // the height above the baseline
-metrics.actualBoundingBoxDescent; // the height below the baseline
+container.addChild(new TextBlock({
+    position: 'relative',
+    width: 90,
+    height: 33,
+    text: 'Ready',
+    fontSize: 30,
+    color: '#2563eb',
+}))
+
+canvas.add(container)
 ```
 
-> [!NOTE] Measuring works before the block is on screen
->
-> The text is measured against an offscreen canvas, so `measureText` returns a usable result even before the block has been added to a scene.
+<div data-guide-demo="text-alignment"></div>
 
-## Editing text on the canvas
+## Editing text
 
-Set `editable: true` and the user can double-click to edit the text in place, with a caret, a selection, and clipboard support.
+Set `editable: true` to allow native text editing on the canvas. Double-click the text to enter editing mode, type to change the content, drag to select characters, and click outside the text to finish editing.
 
-```typescript
-const note = new TextBlock({
-  text: 'Double-click to edit',
-  fontSize: 18,
-  editable: true,
-  width: 300,
-  wrap: 'word',
-
-  onEditable: (block) => {
-    console.log('the text is now:', block.text());
-  },
-});
+```ts
+const editableLabel = new TextBlock({
+    text: 'Edit this label',
+    fontSize: 25,
+    color: '#ffffff',
+    editable: true,
+    caret: true,
+    onEditable: (block) => {
+        console.log(block.text())
+    },
+})
 ```
 
-`onEditable` fires whenever the text changes.
+The `onEditable` callback receives the block when its text is edited. Set `caret: false` to hide the caret.
 
-### What the user can do
+<div data-guide-demo="text-editing"></div>
 
-| Action                         | Result                                    |
-| ------------------------------ | ----------------------------------------- |
-| Double-click                   | Enters edit mode and selects all the text |
-| Click and drag                 | Selects a range of characters             |
-| <kbd>Ctrl</kbd>+<kbd>A</kbd>   | Selects all                               |
-| <kbd>Ctrl</kbd>+<kbd>C</kbd>   | Copies the selection                      |
-| <kbd>Ctrl</kbd>+<kbd>X</kbd>   | Copies and deletes the selection          |
-| <kbd>Ctrl</kbd>+<kbd>V</kbd>   | Pastes at the caret                       |
-| <kbd>Backspace</kbd>           | Deletes backwards                         |
-| <kbd>Delete</kbd>              | Deletes forwards                          |
-| <kbd>Enter</kbd>               | Inserts a newline                         |
-| <kbd>Tab</kbd>                 | Inserts four spaces                       |
-| <kbd>←</kbd> <kbd>→</kbd>      | Moves the caret                           |
-| <kbd>↑</kbd> <kbd>↓</kbd>      | Moves the caret between lines             |
-| <kbd>Home</kbd> <kbd>End</kbd> | Moves to the start or end of the line     |
-| <kbd>Shift</kbd> + arrows      | Extends the selection                     |
-| <kbd>Escape</kbd>              | Exits edit mode                           |
-
-> [!NOTE] Editing needs focus
->
-> Keyboard editing only works when the canvas has DOM focus, and the key events are consumed so the page does not scroll while typing.
-
-### The caret
-
-A blinking caret is drawn at the selection while the text is editable. It is a built-in animation that runs only while the block is in edit mode.
-
-`caret` toggles it on and off.
-
-```typescript
-const note = new TextBlock({
-  text: 'No caret here',
-  editable: true,
-  caret: false,
-});
-```
-
-> [!NOTE] The caret is drawn over the selection highlight
->
-> The caret is only visible when there is no active selection. As soon as the user selects a range, the selection highlight replaces it.
-
-## The selection highlight
-
-While text is selected, the range is highlighted with a translucent blue rectangle behind it. The colour is fixed.
-
-## Setting the text
-
-You can set the text at any time.
-
-```typescript
-note.text('Updated text');
-```
-
-> [!WARNING] Use set() to record the change
->
-> Writing `note.text('...')` directly updates the value but does not mark the block for redraw. Use `note.set({ text: 'Updated text' })` to update it, re-render it, and record an undo step.
-
-## Next steps
-
-- [Media](/docs/media/) — images and video.
-- [Custom drawing](/docs/custom-drawing/) — the full Canvas 2D option surface.
-- [Events](/docs/events/) — handle clicks on text.
+See [Layout Block](/docs/layout/) for container alignment and [Overflow and clipping](/docs/overflow/) for bounded content.

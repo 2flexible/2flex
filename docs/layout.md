@@ -1,290 +1,162 @@
 ---
 id: layout
-title: Layout
-description: Arrange children with Flexbox and Grid containers — direction, wrapping, alignment, gaps, and grid templates.
+title: Layout Block
+description: Arrange blocks in flexible rows, columns and grids.
 ---
 
-`LayoutBlock` is a container that arranges its children. It implements a useful subset of Flexbox and Grid.
+A `LayoutBlock` calculates its children's positions and sizes according to layout rules. Use it to build toolbars, panels, dashboards and other groups that adapt as their content or available space changes.
 
-```typescript
+Choose `layout: 'flex'` for children arranged along one axis, or `layout: 'grid'` for rows and columns. Add children with `addChild()`. The layout positions its relative children automatically.
 
+## Flex layout
+
+Flex layout arranges children along a main axis. Use a row for horizontal placement or a column for vertical placement.
+
+### Direction and alignment
+
+| Option           | Effect                                    |
+| ---------------- | ----------------------------------------- |
+| `flexDirection`  | Sets the main axis to a row or column.    |
+| `justifyContent` | Distributes children along the main axis. |
+| `alignItems`     | Aligns children along the cross axis.     |
+| `gap`            | Sets the spacing between children.        |
+| `padding`        | Adds space inside the container edges.    |
+
+```ts
+import { LayoutBlock, RectangleBlock } from '@2flexible/2flex'
 
 const row = new LayoutBlock({
-  layout: 'flex',
-  flexDirection: 'row',
-  gap: 12,
-  padding: 16,
-});
+    x: 24, y: 54, width: 320, height: 220,
+    layout: 'flex',
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+})
 
-for (let i = 0; i < 4; i++) {
-  row.addChild(
-    new RectangleBlock({
-      width: 80,
-      height: 40,
-      backgroundColor: '#3b82f6',
-    }),
-  );
+for (const color of ['#2563eb', '#0d9488', '#ea580c']) {
+    row.addChild(new RectangleBlock({
+        width: 62, height: 56, margin: [0, 6], backgroundColor: color,
+    }))
 }
+
+canvas.add(row)
 ```
 
-## Choosing a layout mode
+Change the direction and alignment to see how the two axes switch. Use the arrows beside the property values to cycle through the available options.
 
-| Value           | Behaviour                                                            |
-| --------------- | -------------------------------------------------------------------- |
-| `'flex'`        | A flex container. Its children flow along the main axis.             |
-| `'inline-flex'` | Same as `'flex'`, but the container sizes itself to fit its content. |
-| `'grid'`        | A grid container. Children are placed into rows and columns.         |
-| `'inline-grid'` | Same as `'grid'`, but the container sizes itself to fit its content. |
+<div data-guide-demo="flex"></div>
 
-`inline-flex` and `inline-grid` compute their own width and height from their children when you have not set them explicitly. The regular versions keep whatever size you gave them.
+### Wrapping children
 
-> [!NOTE] Children with absolute or fixed positions are skipped
->
-> The layout algorithm only flows children whose `position` is `relative` (or unset). A child with `position: 'absolute'` or `'fixed'` is positioned by the scene instead, and does not take up space in the flow. See [Positioning](/docs/positioning/).
+Use `flexWrap: 'wrap'` to create additional lines when the children exceed the available space. With `'nowrap'`, they remain on one line. The children can shrink to fit when their shrink factors permit it.
 
-## Flex direction
-
-`flexDirection` sets the main axis.
-
-| Value              | Children are placed along |
-| ------------------ | ------------------------- |
-| `'row'` (default)  | Left to right             |
-| `'column'`         | Top to bottom             |
-| `'row-reverse'`    | Right to left             |
-| `'column-reverse'` | Bottom to top             |
-
-```typescript
-const column = new LayoutBlock({
-  layout: 'flex',
-  flexDirection: 'column',
-  gap: 8,
-});
+```ts
+row.set({
+    flexWrap: 'wrap',
+    alignContent: 'start',
+    gap: 8,
+})
 ```
 
-> [!WARNING] Reverse directions are not implemented yet
->
-> In version 1.2.0, `'row-reverse'` and `'column-reverse'` fall through to the forward algorithm. The children are placed in normal order. Use `order` on the children, or reverse the order you add them in, if you need the reversed arrangement.
+Adjust the container width and toggle wrapping. The number of rows reflects the resulting layout.
 
-## Wrapping
+<div data-guide-demo="flex-wrap"></div>
 
-`flexWrap` controls whether children stay on one line or start a new one.
+### Flexible sizing
 
-| Value                | Behaviour                                       |
-| -------------------- | ----------------------------------------------- |
-| `'nowrap'` (default) | All children on one line, overflowing if needed |
-| `'wrap'`             | Children wrap onto a new line at the edge       |
-| `'wrap-reverse'`     | Wraps onto the previous line                    |
+Each child can keep an explicit size or use flexible sizing to share the available space along the main axis.
 
-```typescript
+- `flexBasis` sets the starting size before distributing free or missing space.
+- `flexGrow` determines how a child receives extra space. A grow factor of 2 receives twice the share of a factor of 1.
+- `flexShrink` determines how a child gives up space when the available size is insufficient. Set it to 0 to prevent shrinking.
+
+```ts
+const first = new RectangleBlock({
+    width: 80,
+    height: 64,
+    flexBasis: 80,
+    flexGrow: 1,
+    flexShrink: 1,
+})
+
+const second = new RectangleBlock({
+    width: 80,
+    height: 64,
+    flexBasis: 80,
+    flexGrow: 2,
+    flexShrink: 1,
+})
+
+row.addChild(first)
+row.addChild(second)
+```
+
+Resize the container and change the factors in the inspector to see the actual widths of the children.
+
+<div data-guide-demo="flex-sizing"></div>
+
+## Grid layout
+
+Grid layout arranges children in rows and columns. A track is the space occupied by a column or row. Define track sizes on the container and add blocks in the order they should appear.
+
+### Columns, rows and gaps
+
+`gridTemplateColumns` and `gridTemplateRows` accept numeric track sizes in pixels. The grid places children from left to right and continues on the next row.
+
+```ts
 const grid = new LayoutBlock({
-  layout: 'flex',
-  flexDirection: 'row',
-  flexWrap: 'wrap',
-  width: 200,
-});
+    x: 24, y: 54, width: 320, height: 220,
+    layout: 'grid',
+    gridTemplateColumns: [93, 93, 93],
+    gridTemplateRows: [95, 95],
+    gap: 10,
+    padding: 10,
+})
+
+for (let i = 0; i < 6; i++) {
+    grid.addChild(new RectangleBlock({
+        backgroundColor: '#2563eb',
+        borderRadius: 5,
+    }))
+}
+
+canvas.add(grid)
 ```
 
-> [!WARNING] wrap-reverse wraps forward
->
-> `'wrap-reverse'` counts as wrapped — `alignContent` applies to it — but the rows are still filled in the normal direction, with no vertical reversal.
+Change the number of columns and the gap. This example recalculates the equal track sizes to fit inside the container.
 
-`flexFlow` is a shorthand that sets direction and wrap together.
+<div data-guide-demo="grid"></div>
 
-```typescript
-const wrapped = new LayoutBlock({
-  layout: 'flex',
-  flexFlow: ['column', 'wrap'],
-});
+### Independent track sizes
+
+Columns can have different widths and rows can have different heights. Use `gapColumn` and `gapRow` to set their spacing independently.
+
+```ts
+grid.set({
+    gridTemplateColumns: [110, 140],
+    gridTemplateRows: [64, 90],
+    gapColumn: 16,
+    gapRow: 12,
+})
 ```
 
-## Main axis distribution
+Adjust any track and observe the blocks resize to follow the new grid.
 
-`justifyContent` distributes the children along the main axis.
+<div data-guide-demo="grid-tracks"></div>
 
-| Value                | Behaviour                                                                                       |
-| -------------------- | ----------------------------------------------------------------------------------------------- |
-| `'normal'` (default) | Children are placed at the start of the axis                                                    |
-| `'start'`            | Children are packed at the start of the axis                                                    |
-| `'end'`              | Children are packed at the end of the axis                                                      |
-| `'center'`           | Children are centred, with equal space on either side                                           |
-| `'space-between'`    | The first child is at the start, the last at the end, and the space is distributed between them |
-| `'space-around'`     | Each child gets equal space around it                                                           |
-| `'space-evenly'`     | The space is distributed evenly, including the edges                                            |
+### Aligning items inside cells
 
-```typescript
-const spread = new LayoutBlock({
-  layout: 'flex',
-  flexDirection: 'row',
-  justifyContent: 'space-between',
-  width: 400,
-});
+A child with explicit dimensions can occupy only part of its grid cell. Use `justifyItems` to align children horizontally and `alignItems` to align them vertically. The options `start`, `center` and `end` position each item within its track.
+
+```ts
+grid.set({
+    justifyItems: 'center',
+    alignItems: 'center',
+})
 ```
 
-## Cross axis alignment
+Move the alignment along either axis. The dashed cell outlines provide a reference for the children's positions.
 
-`alignItems` aligns the children along the cross axis.
+<div data-guide-demo="grid-alignment"></div>
 
-| Value                | Behaviour                                           |
-| -------------------- | --------------------------------------------------- |
-| `'normal'` (default) | Children stretch to fill the cross axis             |
-| `'start'`            | Children are aligned to the start of the cross axis |
-| `'end'`              | Children are aligned to the end of the cross axis   |
-| `'center'`           | Children are centred on the cross axis              |
-| `'stretch'`          | Children are stretched to fill the cross axis       |
-
-> [!NOTE] alignContent is for wrapped content
->
-> `alignContent` distributes the **lines** of a wrapped flex container along the cross axis. It only has an effect when `flexWrap` is `'wrap'` or `'wrap-reverse'`, or in a grid container.
-
-```typescript
-const wrapped = new LayoutBlock({
-  layout: 'flex',
-  flexWrap: 'wrap',
-  alignContent: 'space-between',
-  height: 300,
-});
-```
-
-## The place shorthands
-
-`placeContent` sets `justifyContent` and `alignContent` at once. `placeItems` sets `justifyItems` and `alignItems`.
-
-```typescript
-const centred = new LayoutBlock({
-  layout: 'flex',
-  placeContent: 'center',
-  placeItems: 'center',
-});
-```
-
-> [!WARNING] placeContent accepts one value
->
-> `placeContent` takes a single value and applies it to both axes. To use different values for each axis, set `justifyContent` and `alignContent` separately.
-
-## Gaps
-
-`gap` sets the space between children on both axes.
-
-```typescript
-const spaced = new LayoutBlock({
-  layout: 'flex',
-  gap: 16,
-});
-```
-
-For different values per axis, use an array — the first value is the row gap, the second is the column gap.
-
-```typescript
-const spaced = new LayoutBlock({
-  layout: 'flex',
-  gap: [8, 24],   // 8px between rows, 24px between columns
-});
-```
-
-You can also set `gapRow` and `gapColumn` directly.
-
-## Flex basis
-
-`flexBasis` overrides a child's size along the main axis. When it is set to anything other than `'auto'`, the child's own `width` or `height` is ignored for that axis.
-
-```typescript
-const child = new RectangleBlock({
-  width: 40,
-  flexBasis: 200,   // 200px along the main axis regardless of width
-});
-```
-
-## Grid
-
-Set `layout` to `'grid'` and define the tracks.
-
-`gridTemplateColumns` is an array of column widths in pixels. `gridTemplateRows` is an array of row heights.
-
-```typescript
-const grid = new LayoutBlock({
-  layout: 'grid',
-  gridTemplateColumns: [120, 120, 120],
-  gridTemplateRows: [80, 80],
-  gap: 10,
-});
-```
-
-Children are placed into the grid in order, filling each row before moving to the next.
-
-`gridTemplate` is a shorthand that takes both at once — the first entry is the rows, the second is the columns.
-
-```typescript
-const grid = new LayoutBlock({
-  layout: 'grid',
-  gridTemplate: [[80, 80], [120, 120, 120]],
-});
-```
-
-### Auto tracks
-
-A track set to `'auto'` sizes itself to the content in it. Any remaining space in the container is distributed across the auto tracks.
-
-```typescript
-const grid = new LayoutBlock({
-  layout: 'grid',
-  gridTemplateColumns: [100, 'auto'],
-  gridTemplateRows: ['auto'],
-});
-```
-
-### Grid flow
-
-`gridAutoFlow` is accepted and stored, but the layout algorithm always places children row-first — filling each row before moving to the next — regardless of its value.
-
-```typescript
-const grid = new LayoutBlock({
-  layout: 'grid',
-  gridTemplateColumns: [100, 100],
-});
-```
-
-> [!WARNING] gridAutoFlow has no effect yet
->
-> In version 1.2.0 the value is recorded but the grid layout always flows row-first. If you need a different flow, control the order in which you add the children.
-
-### Grid item alignment
-
-`justifyItems` aligns a child within its grid area, horizontally.
-
-| Value                | Behaviour                        |
-| -------------------- | -------------------------------- |
-| `'normal'` (default) | The child keeps its own size     |
-| `'start'`            | Aligned to the start of the area |
-| `'end'`              | Aligned to the end of the area   |
-| `'center'`           | Centred in the area              |
-| `'stretch'`          | Stretched to fill the area       |
-
-> [!WARNING] stretch is not implemented for grid items
->
-> The `'stretch'` value is accepted but does not resize the child. Use `'normal'` and set the child's size explicitly.
-
-## Container padding and margin
-
-`padding` and `margin` work on a `LayoutBlock` just as they do on any other block. Padding insets the content area that children are placed into.
-
-```typescript
-const padded = new LayoutBlock({
-  layout: 'flex',
-  padding: [16, 24],   // 16px vertical, 24px horizontal
-  gap: 8,
-});
-```
-
-## Sizing children inside a layout
-
-A layout container will shrink its children to fit when they overflow, but only in some configurations. If you want a child to keep its size, give the container a definite size and set the child's size explicitly.
-
-> [!NOTE] Layout is not a browser engine
->
-> The layout algorithm is a purpose-built implementation, not a port of the CSS specification. It covers the common cases — direction, wrap, distribution, alignment, gaps, and fixed or auto grid tracks — but there is no `subgrid`, no `fit-content`, no intrinsic sizing, and no `flex-grow` / `flex-shrink`. Test the specific arrangements you rely on.
-
-## Next steps
-
-- [Positioning](/docs/positioning/) — take children out of the flow.
-- [Transformation](/docs/transform/) — make the container draggable and resizable.
-- [Custom blocks](/docs/custom-blocks/) — build your own container.
+Read [responsiveness](/docs/responsiveness/) for size constraints and units, and [overflow and clipping](/docs/overflow/) for content that extends beyond the container.

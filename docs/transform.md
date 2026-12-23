@@ -1,260 +1,148 @@
 ---
 id: transform
-title: Transformation
-description: Drag, resize, rotate, and flip blocks — enabling each interaction, restricting it, and reacting to changes.
+title: Transformations
+description: Understand coordinates, position blocks and change their geometry and orientation.
 ---
 
-Every block can be dragged, resized, and rotated. None of it happens unless you ask for it — each interaction has its own opt-in flag.
+A block has a position, size and orientation in the scene. Its position mode determines how it responds to its parent or the viewport.
 
-```typescript
-const block = new RectangleBlock({
-  width: 200,
-  height: 120,
+## Coordinate systems
 
-  selectable: true,
-  draggable: true,
-  resizable: true,
-  rotatable: true,
-});
+The scene starts at `(0, 0)` in the top-left corner. X increases to the right and Y increases downwards.
+
+- **Local coordinates** describe placement within a parent. A relative child uses offsets such as `left` and `top` from its position in the parent's layout.
+- **Scene coordinates** describe the resolved position of a block in the scene. The block's `x()` and `y()` return these coordinates.
+- **Canvas coordinates** describe the position in pixels after applying the viewport's translation and zoom.
+
+Change the parent's position and the child's local offsets to see how the resolved scene and canvas coordinates change.
+
+<div data-guide-demo="coordinates"></div>
+
+With a viewport of `{ tx: 30, ty: 20, scale: 2 }`, a scene point at `(50, 40)` appears at canvas position `(130, 100)`.
+
+```ts
+const screenX = canvas.view.tx + sceneX * canvas.view.scale
+const screenY = canvas.view.ty + sceneY * canvas.view.scale
 ```
 
-## Selection comes first
+Use `canvas.getCursorPosition(event)` to convert pointer coordinates into scene coordinates.
 
-`selectable` is the foundation. It marks a block as the one under the pointer, and it is what the other interactions check before they start.
+## Positioning
 
-```typescript
-const block = new RectangleBlock({
-  selectable: true,
-});
+The `position` option controls how a block is placed. Each mode has its own relationship with the parent layout or viewport.
+
+### Relative
+
+Relative children participate in the parent's layout. Use `left` and `top` to offset their assigned positions. When the parent moves, its relative children move with it.
+
+```ts
+const child = new RectangleBlock({
+    position: 'relative',
+    left: 18,
+    top: 34,
+    width: 100,
+    height: 52,
+})
+
+parent.addChild(child)
 ```
 
-> [!WARNING] draggable requires selectable
->
-> The drag handler checks `block.selectable()` when the pointer goes down. A block with `draggable: true` but `selectable: false` will not move. Set both.
+Move the parent or change the blue child's offsets. Its scene position also accounts for the preceding block in the parent's layout.
 
-## Dragging
+<div data-guide-demo="position-relative"></div>
 
-`draggable` lets the user move a block with the pointer.
+### Absolute
 
-```typescript
-const block = new RectangleBlock({
-  selectable: true,
-  draggable: true,
+An absolute block uses scene coordinates directly. Even when added as a child, its position is independent of its parent's layout.
 
-  onDraggable: (block) => {
-    console.log(block.x(), block.y());
-  },
-});
+```ts
+const child = new RectangleBlock({
+    position: 'absolute',
+    x: 140,
+    y: 106,
+    width: 100,
+    height: 52,
+})
+
+parent.addChild(child)
 ```
 
-`onDraggable` fires on every pointer move while the drag is in progress.
+Move the parent to see the blue block retain its scene position.
 
-### Locking an axis
+<div data-guide-demo="position-absolute"></div>
 
-`draggableX` and `draggableY` let you lock movement to one axis. Both default to `true`.
+### Fixed
 
-```typescript
-const slider = new RectangleBlock({
-  selectable: true,
-  draggable: true,
-  draggableY: false,   // horizontal only
-});
+A fixed block is anchored to the canvas viewport with edge offsets such as `left`, `top`, `right` and `bottom`. This is useful for controls that should stay visible as the camera pans.
+
+```ts
+const control = new RectangleBlock({
+    position: 'fixed',
+    left: 24,
+    top: 24,
+    width: 114,
+    height: 42,
+})
+
+canvas.add(control)
 ```
 
-## Resizing
+Pan the camera or change the edge offsets. The blue block stays anchored to the viewport while scene content moves.
 
-`resizable` draws eight handles around the block — four corners and four edges.
+<div data-guide-demo="position-fixed"></div>
 
-```typescript
-const block = new RectangleBlock({
-  width: 200,
-  height: 120,
-  minWidth: 80,
-  maxWidth: 400,
+### Sticky
 
-  selectable: true,
-  resizable: true,
+A sticky block follows its normal position until it reaches a specified edge. It then stays at that edge as the scene pans or its scrollable container scrolls.
 
-  onResizable: (block) => {
-    console.log(block.width(), block.height());
-  },
-});
+```ts
+const marker = new RectangleBlock({
+    position: 'sticky',
+    x: 150,
+    y: 82,
+    left: 24,
+    width: 114,
+    height: 42,
+})
+
+canvas.add(marker)
 ```
 
-### Choosing which handles appear
+Pan the camera to move the blue block towards the left edge. When it reaches the configured offset, its canvas position stops moving.
 
-Each handle can be turned off individually.
+<div data-guide-demo="position-sticky"></div>
 
-| Option                 | Handle              |
-| ---------------------- | ------------------- |
-| `resizableTopLeft`     | Top-left corner     |
-| `resizableTop`         | Top edge            |
-| `resizableTopRight`    | Top-right corner    |
-| `resizableRight`       | Right edge          |
-| `resizableBottomRight` | Bottom-right corner |
-| `resizableBottom`      | Bottom edge         |
-| `resizableBottomLeft`  | Bottom-left corner  |
-| `resizableLeft`        | Left edge           |
+See [layout](/docs/layout/) for automatic placement and [overflow](/docs/overflow/) for scrolling containers.
 
-```typescript
-const block = new RectangleBlock({
-  selectable: true,
-  resizable: true,
-  resizableTop: false,
-  resizableLeft: false,
-  resizableTopLeft: false,
-  resizableBottomLeft: false,
-  // only the right and bottom handles remain
-});
+## Block transformations
+
+Translation changes a block's position, rotation turns it around a pivot, and resizing changes its dimensions. Flipping mirrors the block along an axis.
+
+| Option                                       | Effect                                              |
+| -------------------------------------------- | --------------------------------------------------- |
+| `x`, `y`                                     | Move the block in the scene.                        |
+| `width`, `height`                            | Change its dimensions.                              |
+| `rotate`                                     | Rotate the block in radians.                        |
+| `rotationCenter`                             | Choose the block itself or its parent as the pivot. |
+| `rotationCenterX`, `rotationCenterY`         | Adjust the pivot coordinates.                       |
+| `horizontalFlipResize`, `verticalFlipResize` | Allow a resize across an edge to mirror the block.  |
+| `scale`                                      | Apply a scale factor to the block's geometry.       |
+
+```ts
+import { degreeToRadian } from '@2flexible/2flex'
+
+block.set({
+    x: 110,
+    y: 100,
+    width: 160,
+    height: 90,
+    rotate: degreeToRadian(30),
+    rotationCenter: 'self',
+})
 ```
 
-> [!NOTE] All handles are on by default
->
-> Setting `resizable: true` enables every handle. The per-handle options let you turn individual ones off — there is no separate option to turn one on when `resizable` is false.
+Change the block's position, size, angle and pivot in the inspector. Drag, resize or rotate the selected block directly. The uniform size control adjusts both dimensions proportionally, and the flip controls mirror it.
 
-### Resizing a flipped block
+<div data-guide-demo="transform"></div>
 
-On a horizontally flipped block, dragging a horizontal handle changes the width in the opposite direction. `horizontalFlipResize` and `verticalFlipResize` control whether the minimum size constraint still applies on that axis.
-
-```typescript
-const block = new RectangleBlock({
-  selectable: true,
-  resizable: true,
-  horizontalFlipResize: true,
-});
-```
-
-> [!NOTE] Both options default to off
->
-> When `horizontalFlipResize` is off — the default — a horizontal resize on a flipped block is refused if it would take the width below `minWidth`. Turning it on lifts that restriction on that axis.
-
-## Rotating
-
-`rotatable` adds four rotation handles, one at each corner.
-
-```typescript
-const block = new RectangleBlock({
-  width: 160,
-  height: 160,
-  selectable: true,
-  rotatable: true,
-
-  onRotatable: (block) => {
-    console.log(block.rotate());
-  },
-});
-```
-
-### Choosing which handles appear
-
-| Option                 | Handle              |
-| ---------------------- | ------------------- |
-| `rotatableTopLeft`     | Top-left corner     |
-| `rotatableTopRight`    | Top-right corner    |
-| `rotatableBottomLeft`  | Bottom-left corner  |
-| `rotatableBottomRight` | Bottom-right corner |
-
-```typescript
-const block = new RectangleBlock({
-  selectable: true,
-  rotatable: true,
-  rotatableBottomLeft: false,
-  rotatableBottomRight: false,
-});
-```
-
-### The rotation centre
-
-`rotationCenter` decides the point the block turns around.
-
-| Value                | Behaviour                                    |
-| -------------------- | -------------------------------------------- |
-| `'parent'` (default) | The block rotates around its parent's centre |
-| `'self'`             | The block rotates around its own centre      |
-
-```typescript
-// Spins in place
-const spinner = new RectangleBlock({
-  width: 100,
-  height: 100,
-  selectable: true,
-  rotatable: true,
-  rotationCenter: 'self',
-});
-```
-
-> [!NOTE] The default is 'parent'
->
-> With the default, a child inside a rotating parent rotates around the parent's centre. That is usually what you want for grouped content — a card and its contents turn together. Set `'self'` for a block that should spin in place.
-
-You can also set the centre explicitly with `rotationCenterX` and `rotationCenterY`. When `rotationCenter` is `'self'`, the library tracks the centre as the block moves.
-
-## Flipping
-
-`horizontalFlip` and `verticalFlip` mirror a block. They are booleans that the library maintains as the block's geometry changes — you rarely set them directly.
-
-```typescript
-const mirrored = new RectangleBlock({
-  width: 120,
-  height: 80,
-  horizontalFlip: true,
-});
-```
-
-> [!NOTE] Flips are derived, not stored
->
-> The library recomputes `horizontalFlip` and `verticalFlip` from the corner positions on every layout pass. Setting them directly is overwritten. To flip a block persistently, set a negative `width` or `height` instead.
-
-## Combining interactions
-
-The three interactions can be combined freely, and the library arbitrates between them — dragging does not start while a resize handle is being grabbed, and rotating does not start while dragging.
-
-```typescript
-const node = new RectangleBlock({
-  width: 180,
-  height: 110,
-  backgroundColor: '#8b5cf6',
-
-  selectable: true,
-  draggable: true,
-  resizable: true,
-  rotatable: true,
-  hotLines: true,
-});
-```
-
-> [!NOTE] Show the handles
->
-> Set `hotLines: true` to draw the selection outline and the corner handles. Without it, the interactions work but the user has nothing to grab. See [Chrome](/docs/chrome/).
-
-## Reading the result
-
-After an interaction, the block's options hold the new values.
-
-```typescript
-console.log(block.x(), block.y());
-console.log(block.width(), block.height());
-console.log(block.rotate());       // radians
-```
-
-The corners are also updated, so `boundingBox` reflects the rotated shape.
-
-## Recording the change
-
-Dragging, resizing, and rotating each record an undo step when they finish. You can add your own by writing to the options inside a callback.
-
-```typescript
-onDraggable: (block) => {
-  // Called on every move — this would record many steps
-}
-```
-
-> [!WARNING] Record once, at the end
->
-> The library already records the interaction as a single undo step when the pointer is released. If you call `block.set({...})` inside `onDraggable`, you will add an undo step per pointer move and flood the history. Let the built-in recording handle it.
-
-## Next steps
-
-- [Events](/docs/events/) — attach your own handlers.
-- [Chrome](/docs/chrome/) — style the selection handles.
-- [Animation](/docs/animation/) — move blocks without the user.
+The block's transformation affects its geometry. Changing `canvas.view.scale` zooms the entire scene. See [the viewport](/docs/canvas/#viewport-and-camera) and [interactions](/docs/interactions/).

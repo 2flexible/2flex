@@ -1,134 +1,180 @@
 ---
 id: custom-block
-title: Custom Block
-description: Extend the Block class to create your own block type with custom options.
+title: Custom blocks
+description: Create reusable block classes with their own options, interactions and animations.
 ---
 
-Every block in the library inherits from `Block`. Extending it gives you the full feature set — layout, transformations, events, animation — plus whatever options you define.
+A custom block is a class built on top of an existing 2flex block. Use it to encapsulate a visual model and the state or behavior shared by its instances. It inherits the sizing, positioning, layout and interaction options of its base class.
 
-```javascript
+## Define a reusable block
 
+Extend a suitable block class. Register additional options with `addProperty()` in the constructor and define their TypeScript accessors with `OwnOptionAccessors`.
 
-export class MyBlock extends Block {
-  constructor(options) {
-    super(options);
-  }
+```ts
+import {
+    ShapeBlock,
+    type ShapeBlockOptions,
+    type OwnOptionAccessors,
+} from '@2flexible/2flex'
+
+interface StatusBlockOptions extends ShapeBlockOptions {
+    running?: boolean
 }
-```
 
-## Custom options
+class StatusBlock extends ShapeBlock<StatusBlockOptions> {
+    constructor(options: StatusBlockOptions) {
+        super(options)
+        this.addProperty('running', false)
+    }
 
-Options are defined as methods. The method name becomes the option name, and its argument is the value you want to store.
+    override draw() {
+        const ctx = this.context
+        if (!ctx) return
 
-The `__valueHandler` takes care of caching the value and converting units. Return the resolved value.
-
-```javascript
-
-
-export class MyBlock extends Block {
-  constructor(options) {
-    super(options);
-  }
-
-  myOption(option) {
-    return super.__valueHandler(option, 'myOption', 'default');
-  }
-
-  myNumericOption(option) {
-    return super.__valueHandler(option, 'myNumericOption', 0);
-  }
+        ctx.fillStyle = this.running() ? '#0d9488' : '#64748b'
+        ctx.fillRect(this.x(), this.y(), this.width(), this.height())
+    }
 }
+
+interface StatusBlock extends OwnOptionAccessors<
+    StatusBlockOptions, ShapeBlockOptions
+> {}
 ```
 
-```javascript
-const block = new MyBlock({
-  width: 100,
-  height: 100,
-  myOption: 'hello',
-  myNumericOption: 42,
-});
+Create instances just as you would create any built-in block. Each instance has independent option values.
+
+```ts
+const pumpA = new StatusBlock({
+    x: 26, y: 112, width: 151, height: 80,
+    running: true,
+})
+
+const pumpB = new StatusBlock({
+    x: 196, y: 112, width: 151, height: 80,
+    running: false,
+})
+
+canvas.add(pumpA, pumpB)
+pumpB.set({ running: true })
 ```
 
-> [!NOTE]
->
-> The third argument to `__valueHandler` is the default value. The fourth argument marks the option as width-related, so percentage values resolve against the parent's width rather than its height.
+The styled indicators below share one class and each has its own `running` state.
 
-## Reading and writing options
+<div data-guide-demo="custom-block"></div>
 
-Every option you define becomes a getter/setter pair.
+## Keep interaction inside the class
 
-```javascript
-block.myOption();          // read
-block.myOption('world');   // write
-```
+Use native block events to define behavior once. A counter can update a registered `count` option whenever it is clicked. Expose methods to let external controls operate on the same state.
 
-Writing directly bypasses the history and redraw scheduling. Prefer `set` when you want both.
-
-```javascript
-block.set({ myOption: 'world' });
-```
-
-## Removing an option
-
-```javascript
-block.removeProperty('myOption');
-```
-
-## A complete example
-
-```javascript
-
-
-export class ProgressBlock extends Block {
-  constructor(options) {
-    super(options);
-  }
-
-  progress(value) {
-    return super.__valueHandler(value, 'progress', 0);
-  }
-
-  progressColor(value) {
-    return super.__valueHandler(value, 'progressColor', '#22c55e');
-  }
-
-  render() {
-    super.render();
-
-    const context = this.context;
-    if (!context) return;
-
-    const width = this.realWidth;
-    const height = this.realHeight;
-    const ratio = Math.min(1, Math.max(0, this.progress()));
-
-    context.fillStyle = 'rgba(0, 0, 0, 0.15)';
-    context.fillRect(0, 0, width, height);
-
-    context.fillStyle = this.progressColor();
-    context.fillRect(0, 0, width * ratio, height);
-  }
+```ts
+interface CounterBlockOptions extends ShapeBlockOptions {
+    count?: number
+    step?: number
 }
+
+class CounterBlock extends ShapeBlock<CounterBlockOptions> {
+    constructor(options: CounterBlockOptions) {
+        super(options)
+        this.addProperty('count', 0)
+        this.addProperty('step', 1)
+        this.click(() => this.increment())
+    }
+
+    increment() {
+        this.set({ count: this.count() + this.step() })
+    }
+
+    reset() {
+        this.set({ count: 0 })
+    }
+
+    override draw() {
+        const ctx = this.context
+        if (!ctx) return
+
+        ctx.fillStyle = '#eff6ff'
+        ctx.fillRect(this.x(), this.y(), this.width(), this.height())
+        ctx.fillStyle = '#334155'
+        ctx.font = '32px sans-serif'
+        ctx.fillText(String(this.count()), this.x() + 20, this.y() + 50)
+    }
+}
+
+interface CounterBlock extends OwnOptionAccessors<
+    CounterBlockOptions, ShapeBlockOptions
+> {}
 ```
 
-```javascript
+Click the counter itself or change its options in the property inspector. Any instance receives the same click behavior from its class.
 
+<div data-guide-demo="custom-interaction"></div>
 
+## Animate custom properties
 
-const canvas = new Canvas('my-canvas', 400, 200);
-const bar = new ProgressBlock({ width: 300, height: 16, progress: 0.65 });
+Registered properties can also be used as animation keyframes. A class can expose playback methods so animation behavior stays with each instance.
 
-canvas.add(bar);
+```ts
+interface PulseBlockOptions extends ShapeBlockOptions {
+    level?: number
+}
+
+class PulseBlock extends ShapeBlock<PulseBlockOptions> {
+    #animationId?: string
+
+    constructor(options: PulseBlockOptions) {
+        super(options)
+        this.addProperty('level', 0.2)
+    }
+
+    play() {
+        if (this.#animationId) {
+            this.animationStart(this.#animationId)
+            return
+        }
+
+        this.#animationId = this.animate({
+            level: [0.2, 1, 0.2],
+            duration: 1300,
+            iterations: Infinity,
+            autoStart: true,
+        })
+    }
+
+    pause() {
+        if (this.#animationId) this.animationStop(this.#animationId)
+    }
+
+    override draw() {
+        const ctx = this.context
+        if (!ctx) return
+
+        const radius = Math.min(this.width(), this.height()) / 2
+        ctx.beginPath()
+        ctx.arc(this.x() + this.width() / 2,
+            this.y() + this.height() / 2,
+            radius * this.level(), 0, Math.PI * 2)
+        ctx.fillStyle = '#2563eb'
+        ctx.fill()
+    }
+}
+
+interface PulseBlock extends OwnOptionAccessors<
+    PulseBlockOptions, ShapeBlockOptions
+> {}
 ```
 
-## Registering the block for serialization
+The pulse changes only its drawing state while its block dimensions stay constant. Play or pause it through the instance's methods. Use `removeAnimation()` to dispose of an animation that is no longer needed.
 
-Custom blocks need to be registered on the canvas before `load` can reconstruct them.
+<div data-guide-demo="custom-animation"></div>
 
-```javascript
-canvas.registerBlocks(ProgressBlock);
+## Register and restore a custom block
+
+Register the constructor with the canvas before loading a payload containing its class. Registered property values are stored with the scene. The constructor recreates the behavior when a new instance is loaded.
+
+```ts
+canvas.registerBlocks(StatusBlock, CounterBlock, PulseBlock)
+const saved = canvas.export()
+canvas.load(saved)
 ```
 
-## Reference
-
-- [Block API](/api/block) — `addProperty`, `__valueHandler`, `set`, and `removeProperty`
+Use [custom shapes](/docs/custom-shape/) for reusable drawing geometry and [animations](/docs/animation/) for animation playback options.

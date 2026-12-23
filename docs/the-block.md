@@ -1,149 +1,177 @@
 ---
 id: the-block
-title: The Block
-description: The core building unit of every 2flex scene — geometry, transformations, CSS-like layout options, events, and animation.
+title: Block fundamentals
+description: Choose, configure, size, nest and style blocks.
 ---
 
-The block is the essential building unit of the canvas. Every shape, layout, and custom element you create is a block, and every block inherits the same feature set.
+A block is the basic unit of a 2flex scene. It has options such as position, size and name. Visual blocks add drawing options to this common model.
 
-## Defining a block
+## Block types
 
-A block takes an options object. Nothing is required — omitted options fall back to their defaults.
+Every built-in block shares the common block options. Choose a class based on what it needs to do.
 
-```javascript
+| Class            | Purpose                                                                 |
+| ---------------- | ----------------------------------------------------------------------- |
+| `Block`          | Geometry, state, parent-child relationships, interaction and animation. |
+| `LayoutBlock`    | Arranges child blocks in flex or grid layouts.                          |
+| `ShapeBlock`     | Draws custom geometry using Canvas 2D options or a drawing callback.    |
+| `RectangleBlock` | Draws rectangles with backgrounds, borders and rounded corners.         |
+| `CircleBlock`    | Draws circles, ellipses, sectors and rings.                             |
+| `LineBlock`      | Draws straight lines, curves and editable connections.                  |
+| `TextBlock`      | Draws labels, formatted text and editable text.                         |
+| `ImageBlock`     | Displays images with fitting and cropping options.                      |
+| `VideoBlock`     | Displays and controls video directly on the canvas.                     |
 
+For example, use a `LayoutBlock` for a row of controls and a `RectangleBlock` for each control's background. Add a `TextBlock` as a child when a control needs a label.
 
-const block = new Block({ x: 0, y: 0, width: 100, height: 100 });
+See [custom shapes](/docs/custom-shape/) to draw new geometry.
+
+## Create a block
+
+```ts
+import { RectangleBlock } from '@2flexible/2flex'
+
+const card = new RectangleBlock({
+    name: 'card',
+    x: 190,
+    y: 75,
+    width: 180,
+    height: 90,
+    backgroundColor: '#2563eb',
+})
+
+canvas.add(card)
 ```
 
-Blocks are drawn from the top-left corner of the canvas. Once placed, they stay anchored to canvas coordinates as the viewport moves.
+## Read and write options
 
-> [!NOTE]
->
-> Most of the time you will use a concrete subclass like `RectangleBlock` or `TextBlock`. `Block` itself is a visual-free container, useful for grouping and for [custom blocks](/docs/custom-block/).
+Options expose methods with the same name. Calling a method without an argument reads its resolved value. Use `set()` to update options, schedule a redraw and record the change in canvas history.
 
-## Transformations
-
-Dragging, resizing, rotating, and selecting are opt-in. Enable them per block.
-
-```javascript
-const block = new RectangleBlock({
-  width: 100,
-  height: 100,
-  selectable: true,
-  resizable: true,
-  draggable: true,
-  rotatable: true,
-});
+```ts
+card.width()       // 180
+card.set({ width: 240 })
+card.set({ x: 160, height: 110 })
 ```
 
-| Option       | Effect                                             |
-| ------------ | -------------------------------------------------- |
-| `selectable` | The block responds to mouse events and hit testing |
-| `draggable`  | The block can be moved by dragging                 |
-| `resizable`  | Hot corners and edges appear for resizing          |
-| `rotatable`  | Hot corners appear for rotating                    |
+<div data-guide-demo="block-options"></div>
 
-[Transformation guide →](/docs/transform/)
+Use the arrows or double-click a property value to edit the block’s options. Drag or resize the rectangle to update its geometry.
 
-## Responsiveness
+## Units and sizing
 
-Min and max sizes let a block adapt to its parent or the canvas.
+A numeric width such as `300` sets a fixed size in scene pixels. A relative width such as `'50%'` uses half of the parent’s width.
 
-```javascript
-const block = new RectangleBlock({
-  width: 100,
-  height: 100,
-  minWidth: 30,
-  maxWidth: 60,
-  resizable: true,
-});
+```ts
+import { RectangleBlock } from '@2flexible/2flex'
+
+const panel = new RectangleBlock({
+    x: 24, y: 82,
+    width: 300, height: 130,
+    backgroundColor: '#e2e8f0',
+})
+
+panel.addChild(new RectangleBlock({
+    position: 'relative',
+    left: 20, top: 42,
+    width: '50%', height: 60,
+    backgroundColor: '#2563eb',
+}))
+
+canvas.add(panel)
 ```
 
-`minWidth`, `minHeight`, `maxWidth`, and `maxHeight` accept the same unit strings as other size options — `px`, `%`, `rem`, and friends.
+<div data-guide-demo="units"></div>
 
-[Responsibility guide →](/docs/layout/)
+The dimension lines show the actual parent and child widths. Change either value in the property editor to see the calculation update.
 
-## CSS-like layout options
+A relative size is resolved during layout. `width()` returns the resulting numeric width in scene pixels.
 
-Blocks support padding, margin, position, overflow, and z-index.
+Set `minWidth`, `maxWidth`, `minHeight` and `maxHeight` when geometry needs limits. See [responsiveness](/docs/responsiveness/) for more units, size constraints, padding and margins. Utilities such as `degreeToRadian()`, `lerp()` and `clamp()` are exported by the library.
 
-```javascript
-const parent = new RectangleBlock({
-  width: 200,
-  height: 140,
-  padding: 40,
-  margin: 20,
-  position: 'relative',
-  overflow: 'hidden',
-  zIndex: 9,
-});
+## Parent and child blocks
 
-const child = new RectangleBlock({ x: 10, y: 10, width: 100, height: 100, zIndex: 11 });
+Add a child to a block when the two belong together. A relative child participates in its parent’s layout and follows the parent as it moves.
 
-parent.addChild(child);
+```ts
+import { RectangleBlock, TextBlock } from '@2flexible/2flex'
+
+const panel = new RectangleBlock({
+    x: 85, y: 55, width: 200, height: 130,
+    backgroundColor: '#2563eb',
+    draggable: true, selectable: true,
+})
+
+panel.addChild(new TextBlock({
+    position: 'relative',
+    left: 20, top: 24,
+    text: 'Pump 01', fontSize: 18, color: 'white',
+}))
+
+canvas.add(panel)
 ```
 
-[Positions guide →](/docs/positioning/)
+<div data-guide-demo="nesting"></div>
 
-## Events
+Use `parent.removeChild(child)` to detach a child, and `canvas.remove(parent)` to remove the parent from the scene. A [layout block](/docs/layout/) can position its children automatically.
 
-Blocks expose the mouse and keyboard events you would expect from a DOM element.
+## Appearance
 
-```javascript
-const block = new RectangleBlock({ width: 100, height: 100, selectable: true });
+`ShapeBlock` exposes Canvas 2D drawing properties as block options. 2flex applies them to its drawing context when the shape renders. Built-in shapes also expose their own appearance options.
 
-block.click(() => {
-  block.set({ backgroundColor: 'red' });
-});
+### Drawing with options
 
-block.mouseenter(() => {
-  block.set({ backgroundColor: 'orange' });
-});
+Create geometry and configure its fill, stroke and opacity directly on the block.
+
+```ts
+import { ShapeBlock } from '@2flexible/2flex'
+
+const shape = new ShapeBlock({
+    x: 115, y: 65,
+    width: 180, height: 110,
+    rect: { x: 0, y: 0, width: 180, height: 110 },
+    fillStyle: '#2563eb',
+    fill: { fill: true },
+    strokeStyle: '#1e3a8a',
+    stroke: { stroke: true },
+    lineWidth: 4,
+    lineDash: [10, 6],
+    globalAlpha: 1,
+})
+
+canvas.add(shape)
 ```
 
-The `set` method is preferred over assigning properties directly — it records a history entry and schedules a redraw.
+<div data-guide-demo="appearance"></div>
 
-[Events guide →](/docs/events/)
+Use `set()` to edit these options. The canvas redraws the shape with the updated context properties.
 
-## Animation
+| Options                                                       | Controls                |
+| ------------------------------------------------------------- | ----------------------- |
+| `fillStyle`, `strokeStyle`                                    | Fill and outline colors |
+| `lineWidth`, `lineDash`, `lineCap`, `lineJoin`                | Stroke appearance       |
+| `globalAlpha`, `globalCompositeOperation`                     | Opacity and composition |
+| `shadowColor`, `shadowBlur`, `shadowOffsetX`, `shadowOffsetY` | Shadows                 |
+| `linearGradient`, `radialGradient`, `colorStops`              | Gradient fills          |
+| `blur`, `brightness`, `contrast`, `saturate`                  | Drawing filters         |
 
-Animations use a keyframe object. The `animate` method returns an id you can use to control playback later.
+### Drawing with a callback
 
-```javascript
-const block = new RectangleBlock({ width: 100, height: 100, backgroundColor: 'aqua' });
+Use `draw()` for custom paths or more complex drawing logic. Its callback receives the Canvas 2D context, so you can call native drawing methods and set context styles directly.
 
-const animationId = block.animate({
-  backgroundColor: ['aqua', 'red', 'blue'],
-  duration: 5000,
-  autoStart: true,
-  iterations: 1,
-  easing: 'ease-in-out',
-});
+```ts
+const custom = new ShapeBlock({ x: 190, y: 65, width: 180, height: 110 })
+
+custom.draw((context) => {
+    context.beginPath()
+    context.roundRect(custom.x(), custom.y(), 180, 110, 16)
+    context.fillStyle = '#0d9488'
+    context.fill()
+    context.strokeStyle = '#134e4a'
+    context.lineWidth = 4
+    context.stroke()
+})
+
+canvas.add(custom)
 ```
 
-[Animation guide →](/docs/animation/)
-
-## Creating your own block
-
-Extend `Block` and define options as methods. The method name becomes the option name, and the value handler takes care of caching and unit conversion.
-
-```javascript
-
-
-export class MyBlock extends Block {
-  constructor(options) {
-    super(options);
-  }
-
-  myOption(option) {
-    return super.__valueHandler(option, 'myOption', 'default');
-  }
-}
-```
-
-[Custom blocks →](/docs/custom-block/)
-
-## Reference
-
-- [Block API](/api/block) — the full option and method list
+Set the styles used by the callback on its context. See [custom drawing](/docs/custom-drawing/) and [custom shapes](/docs/custom-shape/) for reusable drawing behavior.

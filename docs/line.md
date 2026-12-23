@@ -1,164 +1,158 @@
 ---
 id: line
 title: Line
-description: The LineBlock — straight and cubic Bézier lines with control points, stickiness, and joining.
+description: Draw straight lines, Bézier curves, connected paths and attached endpoints.
 ---
 
-`LineBlock` draws lines between points. It is the most interactive of the shapes, with draggable endpoints and editable control points.
+`LineBlock` represents a path made of segments. Each segment has start and end coordinates and can have Bézier control coordinates. A root line uses scene coordinates, and the block derives its bounds from the path.
 
-```javascript
+## Straight lines
 
+Create a line with a stroke color and width, then add a segment with a start and an end.
+
+```ts
+import { LineBlock } from '@2flexible/2flex'
 
 const line = new LineBlock({
-  width: 120,
-  height: 120,
-  startX: 120,
-  startY: 120,
-  endX: 240,
-  endY: 240,
-  lineColor: 'white',
-  lineWidth: 30,
-});
+    lineColor: '#2563eb',
+    lineWidth: 5,
+    fillColor: 'transparent',
+})
+
+line.addControlPointToHead({
+    startX: 55,
+    startY: 205,
+    endX: 305,
+    endY: 95,
+})
+
+canvas.add(line)
 ```
 
-| Option      | Type     | Description                    |
-| ----------- | -------- | ------------------------------ |
-| `startX`    | `number` | Start point x                  |
-| `startY`    | `number` | Start point y                  |
-| `endX`      | `number` | End point x                    |
-| `endY`      | `number` | End point y                    |
-| `lineColor` | `string` | Stroke colour                  |
-| `lineWidth` | `number` | Stroke width                   |
-| `fillColor` | `string` | Fill colour (for closed paths) |
+Each segment has an ID. Segment IDs are used in the names of their options, so the first segment's coordinates can be updated using `line.set({ 'endX-0': 320 })`.
+
+Edit the start and end coordinates to see how the path's direction and length change.
+
+<div data-guide-demo="line"></div>
+
+## Stroke appearance
+
+Use `lineColor` for the stroke and `lineWidth` for its width. Line blocks also support the drawing options inherited from `ShapeBlock`, such as `lineCap`, `lineJoin` and `lineDash`.
+
+```ts
+line.set({
+    lineColor: '#0d9488',
+    lineWidth: 8,
+    lineCap: 'round',
+    lineDash: [15, 12],
+})
+```
+
+A dash pattern is a list of alternating dash and gap lengths in pixels. Set an empty array for a solid line.
+
+<div data-guide-demo="line-stroke"></div>
 
 ## Bézier curves
 
-Add control points to turn the line into a cubic Bézier curve.
+Set `startControlX`, `startControlY`, `endControlX` and `endControlY` to define a cubic Bézier curve. The control points determine the direction and curvature near each endpoint.
 
-```javascript
+```ts
 const curve = new LineBlock({
-  width: 200,
-  height: 200,
-  startX: 40,
-  startY: 160,
-  startControlX: 280,
-  startControlY: 20,
-  endX: 340,
-  endY: 160,
-  endControlX: 200,
-  endControlY: 310,
-  lineColor: 'white',
-  lineWidth: 4,
-});
+    lineColor: '#2563eb',
+    lineWidth: 5,
+    fillColor: 'transparent',
+    selectable: true,
+    draggable: true,
+    editable: true,
+})
+
+curve.addControlPointToHead({
+    startX: 46, startY: 230,
+    endX: 314, endY: 230,
+    startControlX: 95, startControlY: 57,
+    endControlX: 265, endControlY: 57,
+    startDraggable: true, endDraggable: true,
+    startControllable: true, endControllable: true,
+})
 ```
 
-| Option          | Type     | Description           |
-| --------------- | -------- | --------------------- |
-| `startControlX` | `number` | Start control point x |
-| `startControlY` | `number` | Start control point y |
-| `endControlX`   | `number` | End control point x   |
-| `endControlY`   | `number` | End control point y   |
+Drag the curve to move the entire path. Double-click the curve to enter editing mode. Drag the endpoints or control handles, or edit the control coordinates in the inspector. Clicking outside the path exits editing mode.
 
-## Draggable endpoints
+Use `controlPointsSize`, `controlPointStrokeColor`, `controlPointBackgroundColor` and `controlLineWidth` to customize the native editing handles.
 
-Set `editable` to true to let users drag the endpoints and control points.
+<div data-guide-demo="line-curve"></div>
 
-```javascript
-const line = new LineBlock({
-  width: 200,
-  height: 200,
-  startX: 40,
-  startY: 160,
-  endX: 340,
-  endY: 160,
-  lineColor: 'white',
-  lineWidth: 4,
-  editable: true,
-});
+## Multiple segments
+
+A path can contain several consecutive segments. Each segment begins at the end of the previous segment.
+
+```ts
+const path = new LineBlock({
+    lineColor: '#2563eb',
+    lineWidth: 5,
+    fillColor: 'transparent',
+})
+
+path.addControlPointToHead({
+    startX: 40, startY: 220,
+    endX: 125, endY: 220,
+})
+
+path.addControlPointToTail({
+    startX: 125, startY: 220,
+    endX: 125, endY: 86,
+})
+
+path.addControlPointToTail({
+    startX: 125, startY: 86,
+    endX: 270, endY: 86,
+})
 ```
 
-## Control point styling
+Use `addControlPointToHead()` or `addControlPointToTail()` to extend a path. Use `removeControlPointHead()` or `removeControlPointTail()` to remove a segment. The `addControlPoint()` and `removeControlPoint()` methods also accept segment IDs.
 
-```javascript
-const line = new LineBlock({
-  width: 200,
-  height: 200,
-  startX: 40,
-  startY: 160,
-  endX: 340,
-  endY: 160,
-  controlPointsSize: 12,
-  controlPointStrokeColor: 'red',
-  controlLineWidth: 2,
-});
+Add and remove segments, or edit the last endpoint.
+
+<div data-guide-demo="line-segments"></div>
+
+## Closed and filled paths
+
+Use `closeLine` to connect the final endpoint to the first point. Set `fillColor` to fill the interior, making the path suitable for polygons and custom shapes.
+
+```ts
+path.set({
+    closeLine: true,
+    fillColor: '#0d9488',
+})
 ```
 
-| Option                    | Type     | Default  |
-| ------------------------- | -------- | -------- |
-| `controlPointsSize`       | `number` | `5`      |
-| `controlPointStrokeColor` | `string` | `"blue"` |
-| `controlLineWidth`        | `number` | `2`      |
+An open path with a visible fill is implicitly closed for filling. The `closeLine` option controls whether the closing edge is also stroked.
 
-## Sticky endpoints
+<div data-guide-demo="line-closed"></div>
 
-An endpoint can be bound to another block, so the line follows it as it moves. The `x` and `y` values are offsets from the target block's origin.
+## Attached endpoints
 
-```javascript
-const start = new RectangleBlock({ width: 80, height: 80, backgroundColor: 'red' });
-const end = new RectangleBlock({ width: 80, height: 80, backgroundColor: 'blue' });
+Attach a line endpoint to another block using `stickyStart` or `stickyEnd`. Each attachment holds a block and optional X and Y offsets from that block's position. The line follows the blocks as they move.
 
-const line = new LineBlock({
-  width: 300,
-  height: 300,
-  startX: 0,
-  startY: 0,
-  endX: 0,
-  endY: 0,
-  lineColor: 'white',
-  lineWidth: 2,
-  stickyStart: { block: start, x: start.width(), y: start.height() },
-  stickyEnd: { block: end, x: 0, y: 0 },
-});
+```ts
+const connection = new LineBlock({
+    lineColor: '#64748b',
+    lineWidth: 4,
+    fillColor: 'transparent',
+})
+
+connection.addControlPointToHead({
+    startX: 120, startY: 115,
+    endX: 245, endY: 216,
+    stickyStart: { block: source, x: 92, y: 29 },
+    stickyEnd: { block: target, x: 0, y: 29 },
+})
+
+canvas.add(connection, source, target)
 ```
 
-## Editing control points
+Drag either of the two blocks to see the line follow its attached endpoints. The inspector displays the resulting scene coordinates.
 
-Control points can be added and removed at runtime. The index is the position of the point in the line's control point list.
+<div data-guide-demo="line-connections"></div>
 
-```javascript
-const line = new LineBlock({ width: 200, height: 200 });
-
-line.addControlPoint({ x: 100, y: 50 }, 0);
-line.addControlPointToHead({ x: 0, y: 0 });
-line.addControlPointToTail({ x: 200, y: 150 });
-
-line.removeControlPoint(0);
-line.removeControlPointHead();
-line.removeControlPointTail();
-```
-
-See the [LineBlock API](/api/line-block) for the full list of methods.
-
-## Closing the path
-
-Set `closeLine` to draw a line back to the start, and use `fillColor` to fill the enclosed shape.
-
-```javascript
-const triangle = new LineBlock({
-  width: 200,
-  height: 200,
-  startX: 100,
-  startY: 20,
-  endX: 180,
-  endY: 180,
-  lineColor: 'white',
-  lineWidth: 3,
-  closeLine: true,
-  fillColor: 'rgba(59, 130, 246, 0.4)',
-});
-```
-
-## Reference
-
-- [LineBlock API](/api/line-block)
-- [ShapeBlock API](/api/shape-block) — inherited drawing options
+For block coordinates and movement, see [Transformations](/docs/transform/) and [Interactions](/docs/interactions/).

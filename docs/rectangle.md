@@ -1,97 +1,125 @@
 ---
 id: rectangle
 title: Rectangle
-description: The RectangleBlock — fills, border radius, and per-side border customization.
+description: Draw rectangular shapes, customize corners and borders, and create containers.
 ---
 
-`RectangleBlock` extends [`ShapeBlock`](/api/shape-block) with the options you would expect from a box: a background colour, a border, and a corner radius.
+`RectangleBlock` draws a rectangle with an optional fill, rounded corners and borders. Use it for boxes, cards, buttons, panels and other rectangular components.
 
-```javascript
+## Geometry and fill
 
+Set `x` and `y` to position the block, `width` and `height` to size it, and `backgroundColor` to fill the rectangle.
 
-const block = new RectangleBlock({
-  width: 120,
-  height: 60,
-  backgroundColor: 'black',
-});
+```ts
+import { RectangleBlock } from '@2flexible/2flex'
+
+const rectangle = new RectangleBlock({
+    x: 48, y: 65,
+    width: 220, height: 155,
+    backgroundColor: '#2563eb',
+    borderRadius: 16,
+})
+
+canvas.add(rectangle)
 ```
 
-## Background colour
+The background accepts color values, including hexadecimal and RGBA colors. Use the alpha component of an RGBA color to change the fill's transparency.
 
-```javascript
-const block = new RectangleBlock({
-  width: 120,
-  height: 60,
-  backgroundColor: '#3b82f6',
-});
+```ts
+rectangle.set({
+    backgroundColor: 'rgba(37, 99, 235, 0.5)',
+})
 ```
 
-## Border radius
+<div data-guide-demo="rectangle"></div>
 
-The radius accepts a single value for all corners, or an array in the order `[top-left, top-right, bottom-right, bottom-left]`.
+## Rounded corners
 
-```javascript
-// All corners
-const uniform = new RectangleBlock({ width: 120, height: 60, borderRadius: 16 });
+Use `borderRadius` to round all corners or control each corner independently. The four-value array follows the corners clockwise from the top left.
 
-// Per-corner
-const mixed = new RectangleBlock({
-  width: 120,
-  height: 60,
-  borderRadius: [40, 50, 0, 0],
-});
+| Value             | Corners                                                                        |
+| ----------------- | ------------------------------------------------------------------------------ |
+| `24`              | All four corners are 24 px.                                                    |
+| `[32, 8]`         | Top left and bottom right are 32 px, the others 8 px.                          |
+| `[40, 10, 30]`    | Top left is 40 px, top right and bottom left are 10 px, bottom right is 30 px. |
+| `[40, 10, 30, 4]` | Top left, top right, bottom right and bottom left respectively.                |
+
+```ts
+rectangle.set({
+    borderRadius: [40, 10, 30, 4],
+})
 ```
+
+Adjust the four corner radii or choose one of the shorthand presets.
+
+<div data-guide-demo="rectangle-corners"></div>
 
 ## Borders
 
-The `border` option takes a CSS shorthand string.
+Use the `border` tuple to define the whole outline. Its values are the width, style and color. Both `solid` and `dotted` styles are supported.
 
-```javascript
-const block = new RectangleBlock({
-  width: 120,
-  height: 60,
-  border: '30px solid white',
-});
+```ts
+rectangle.set({
+    border: [5, 'solid', '#1e3a8a'],
+})
 ```
 
-Individual sides can be targeted too.
+The same border can be written as a string, such as `'5px solid #1e3a8a'`. The outline follows the rectangle's rounded corners.
 
-```javascript
-const block = new RectangleBlock({
-  width: 120,
-  height: 60,
-  borderTop: '30px solid white',
-  borderBottom: '2px solid black',
-});
+<div data-guide-demo="rectangle-border"></div>
+
+## Individual side borders
+
+Set `borderTop`, `borderRight`, `borderBottom` or `borderLeft` to draw edges independently. Every side accepts the same border tuple.
+
+```ts
+rectangle.set({
+    borderTop: [7, 'solid', '#2563eb'],
+    borderRight: [4, 'solid', '#0d9488'],
+    borderBottom: [8, 'dotted', '#ea580c'],
+    borderLeft: [5, 'solid', '#7c3aed'],
+})
 ```
 
-| Option         | Description |
-| -------------- | ----------- |
-| `border`       | All sides   |
-| `borderTop`    | Top side    |
-| `borderRight`  | Right side  |
-| `borderBottom` | Bottom side |
-| `borderLeft`   | Left side   |
+When individual side borders are defined, the rectangle draws those sides. Change their widths, styles and the corner radius to see the result.
 
-For finer control, set the components directly.
+<div data-guide-demo="rectangle-sides"></div>
 
-```javascript
-const block = new RectangleBlock({
-  width: 120,
-  height: 60,
-  borderWidth: 2,
-  borderColor: 'white',
-  borderStyle: 'dashed',
-});
+## Rectangles as containers
+
+A rectangle can contain other blocks. Relative children are arranged inside its content area, and padding creates space between the content and the painted rectangle's edges.
+
+```ts
+const panel = new RectangleBlock({
+    x: 24, y: 58,
+    width: 280, height: 164,
+    padding: 12,
+    borderRadius: 12,
+    backgroundColor: '#e2e8f0',
+})
+
+const header = new RectangleBlock({
+    width: '100%',
+    height: 42,
+    borderRadius: 6,
+    backgroundColor: '#2563eb',
+})
+
+const content = new RectangleBlock({
+    width: '100%',
+    height: 80,
+    marginTop: 12,
+    borderRadius: 6,
+    backgroundColor: '#ffffff',
+})
+
+panel.addChild(header)
+panel.addChild(content)
+canvas.add(panel)
 ```
 
-| Option        | Type     | Default   |
-| ------------- | -------- | --------- |
-| `borderWidth` | `number` | `0`       |
-| `borderColor` | `string` | `"white"` |
-| `borderStyle` | `string` | `"solid"` |
+Resize the panel or change its padding and the content rectangle's percentage width. The child adjusts to the parent.
 
-## Reference
+<div data-guide-demo="rectangle-panel"></div>
 
-- [RectangleBlock API](/api/rectangle-block)
-- [ShapeBlock API](/api/shape-block) — inherited drawing options
+For units and size constraints, see [Responsiveness](/docs/responsiveness/). For built-in editing behaviors such as dragging and resizing, see [Interactions](/docs/interactions/).

@@ -2,7 +2,7 @@
     "$schema": "./config.schema.json",
     "sections": [
         {
-            "label": "Getting Started",
+            "label": "Getting started",
             "tab": "get-started",
             "children": [
                 {
@@ -14,82 +14,54 @@
                     "to": "install"
                 },
                 {
-                    "label": "Overview",
-                    "to": "overview"
-                },
-                {
-                    "label": "Your First Scene",
+                    "label": "Quick start",
                     "to": "first-scene"
                 },
                 {
-                    "label": "The Block",
-                    "to": "the-block"
-                },
-                {
-                    "label": "Coordinates",
-                    "to": "coordinates"
-                },
-                {
-                    "label": "Units and Utilities",
-                    "to": "units-and-utilities"
+                    "label": "Scene architecture",
+                    "to": "overview"
                 }
             ]
         },
         {
-            "label": "Guide",
+            "label": "Blocks",
             "tab": "guides",
             "children": [
                 {
-                    "label": "Positioning",
-                    "to": "positioning"
+                    "label": "Block fundamentals",
+                    "to": "the-block"
                 },
                 {
-                    "label": "Transformation",
+                    "label": "Responsiveness",
+                    "to": "responsiveness"
+                },
+                {
+                    "label": "Transformations",
                     "to": "transform"
                 },
                 {
-                    "label": "Layout",
+                    "label": "Layout Block",
                     "to": "layout"
                 },
                 {
-                    "label": "Nesting",
-                    "to": "nesting"
+                    "label": "Overflow and clipping",
+                    "to": "overflow"
                 },
                 {
                     "label": "Events",
                     "to": "events"
                 },
                 {
-                    "label": "Animation",
+                    "label": "Interactions",
+                    "to": "interactions"
+                },
+                {
+                    "label": "Customization",
+                    "to": "block-customization"
+                },
+                {
+                    "label": "Animations",
                     "to": "animation"
-                },
-                {
-                    "label": "Viewport",
-                    "to": "viewport"
-                },
-                {
-                    "label": "Chrome",
-                    "to": "chrome"
-                },
-                {
-                    "label": "Text",
-                    "to": "text"
-                },
-                {
-                    "label": "Media",
-                    "to": "media"
-                },
-                {
-                    "label": "Primitives",
-                    "to": "primitives"
-                },
-                {
-                    "label": "Custom Drawing",
-                    "to": "custom-drawing"
-                },
-                {
-                    "label": "Custom Blocks",
-                    "to": "custom-blocks"
                 }
             ]
         },
@@ -106,12 +78,12 @@
                     "to": "circle"
                 },
                 {
-                    "label": "Text",
-                    "to": "text"
-                },
-                {
                     "label": "Line",
                     "to": "line"
+                },
+                {
+                    "label": "Text",
+                    "to": "text"
                 },
                 {
                     "label": "Image",
@@ -124,16 +96,6 @@
             ]
         },
         {
-            "label": "React",
-            "tab": "guides",
-            "children": [
-                {
-                    "label": "React",
-                    "to": "react"
-                }
-            ]
-        },
-        {
             "label": "Advanced",
             "tab": "guides",
             "children": [
@@ -142,16 +104,30 @@
                     "to": "canvas"
                 },
                 {
-                    "label": "Custom Shape",
-                    "to": "custom-shape"
-                },
-                {
-                    "label": "Custom Block",
+                    "label": "Custom blocks",
                     "to": "custom-block"
                 },
                 {
-                    "label": "Customization",
-                    "to": "customization"
+                    "label": "Custom shapes",
+                    "to": "custom-shape"
+                },
+                {
+                    "label": "Canvas 2D drawing",
+                    "to": "custom-drawing"
+                }
+            ]
+        },
+        {
+            "label": "Integrations",
+            "tab": "guides",
+            "children": [
+                {
+                    "label": "React",
+                    "to": "react"
+                },
+                {
+                    "label": "Registry and templates",
+                    "to": "custom-blocks"
                 }
             ]
         },
