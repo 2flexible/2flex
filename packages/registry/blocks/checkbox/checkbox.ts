@@ -28,6 +28,10 @@ export interface CheckboxBlockOptions extends RectangleBlockOptions {
      * Whether a click checks and unchecks the box.
      */
     checkable?: boolean
+    /** Renders the checked state as a check mark or a sliding switch. */
+    appearance?: 'checkbox' | 'switch'
+    /** Called when the user toggles the checked state. */
+    onCheckedChange?: (checked: boolean) => void
 }
 
 const DEFAULT_SIZE = 20
@@ -50,8 +54,13 @@ export class CheckboxBlock extends RectangleBlock<CheckboxBlockOptions> {
     constructor(options: CheckboxBlockOptions) {
         super(options)
         const given = this.options.get('backgroundColor')
+        const isSwitch = options.appearance === 'switch'
         this.#uncheckedBackground =
-            typeof given === 'string' ? given : 'transparent'
+            typeof given === 'string'
+                ? given
+                : isSwitch
+                  ? '#cbd5e1'
+                  : 'transparent'
         this.addProperty(
             'checked',
             DEFAULT_CHECKED,
@@ -68,8 +77,13 @@ export class CheckboxBlock extends RectangleBlock<CheckboxBlockOptions> {
         )
         this.addProperty('checkColor', DEFAULT_CHECK_COLOR)
         this.addProperty('checkable', DEFAULT_CHECKABLE)
-        if (this.options.get('width') === undefined) this.width(DEFAULT_SIZE)
+        this.addProperty('appearance', 'checkbox')
+        this.addProperty('onCheckedChange', undefined)
+        if (this.options.get('width') === undefined)
+            this.width(isSwitch ? 36 : DEFAULT_SIZE)
         if (this.options.get('height') === undefined) this.height(DEFAULT_SIZE)
+        if (isSwitch && options.borderRadius === undefined)
+            this.borderRadius(DEFAULT_SIZE / 2)
         // the colour of the checked box is read, so it is known when the
         // state of the block is applied
         const checkedBackground = this.checkedBackgroundColor()
@@ -77,14 +91,25 @@ export class CheckboxBlock extends RectangleBlock<CheckboxBlockOptions> {
             this.getOptionCurrent('checked') === true,
             checkedBackground
         )
-        this.selectable(true)
-        this.click(() => this.#toggle())
+        if (options.selectable === undefined) this.selectable(true)
+        this.click(() => {
+            this.toggle()
+            if (!this.selectable())
+                queueMicrotask(() => {
+                    if (this.nodeId !== undefined)
+                        this.canvas?.unregisterZIndex(this.nodeId)
+                })
+        })
     }
 
     draw(): void {
         super.draw()
         const context = this.context
         if (!context) return
+        if (this.appearance() === 'switch') {
+            this.#drawSwitchThumb(context)
+            return
+        }
         if (this.getOptionCurrent('checked') !== true) return
         const x = this.x()
         const y = this.y()
@@ -104,9 +129,26 @@ export class CheckboxBlock extends RectangleBlock<CheckboxBlockOptions> {
         context.restore()
     }
 
-    #toggle() {
+    #drawSwitchThumb(context: OffscreenCanvasRenderingContext2D) {
+        const height = this.height()
+        const radius = Math.min(height, this.width()) / 2
+        const x = this.checked()
+            ? this.x() + this.width() - radius
+            : this.x() + radius
+        context.save()
+        context.fillStyle = this.checkColor()
+        context.beginPath()
+        context.arc(x, this.y() + height / 2, radius * 0.72, 0, Math.PI * 2)
+        context.fill()
+        context.restore()
+    }
+
+    /** Inverts the checked state and notifies the user change callback. */
+    toggle() {
         if (!this.checkable()) return
-        this.checked(!this.checked())
+        const checked = !this.checked()
+        this.checked(checked)
+        this.onCheckedChange()?.(checked)
     }
 
     #applyState(checked: boolean, background?: string) {

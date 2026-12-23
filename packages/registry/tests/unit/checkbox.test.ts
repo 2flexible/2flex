@@ -72,6 +72,29 @@ describe('CheckboxBlock', () => {
         expect(checkbox.checked()).toBe(false)
     })
 
+    it('should support a reusable switch appearance and notify user toggles', async () => {
+        const canvas = new Canvas('myCanvas', 400, 500)
+        const values: boolean[] = []
+        const checkbox = new CheckboxBlock({
+            x: 20,
+            y: 30,
+            appearance: 'switch',
+            selectable: false,
+            onCheckedChange: (checked) => values.push(checked),
+        })
+        canvas.add(checkbox)
+        allowMouse(canvas)
+        await flush()
+        expect(checkbox.width()).toBe(36)
+        const target = page.elementLocator(canvas.canvas)
+        await userEvent.click(target, { position: { x: 30, y: 40 } })
+        await flush()
+        expect(checkbox.checked()).toBe(true)
+        expect(values).toEqual([true])
+        checkbox.checked(false)
+        expect(values).toEqual([true])
+    })
+
     it('should not check the box when it is not checkable', async () => {
         const canvas = new Canvas('myCanvas', 400, 500)
         const checkbox = new CheckboxBlock({

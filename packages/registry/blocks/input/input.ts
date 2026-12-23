@@ -1,8 +1,8 @@
 /**
  * A field of text that can be edited on the canvas.
  *
- * A field of numbers holds a stepper, the arrows of it are drawn with lines
- * of the canvas, so the block needs no image and no asset of its own.
+ * A field of numbers holds a stepper drawn on the canvas, so the block
+ * needs no image and no asset of its own.
  */
 import {
     RectangleBlock,
@@ -11,6 +11,7 @@ import {
     type OwnOptionAccessors,
     type RectangleBlockOptions,
     type TextBlockOptions,
+    type TextType,
 } from '@2flexible/2flex'
 
 export type InputType = 'text' | 'number'
@@ -19,7 +20,7 @@ export interface InputBlockOptions extends RectangleBlockOptions {
     /**
      * The text of the field.
      */
-    value?: string
+    value?: TextType
     /**
      * The kind of the field.
      *
@@ -38,6 +39,35 @@ export interface InputBlockOptions extends RectangleBlockOptions {
      * Whether the text can be edited on the canvas.
      */
     editable?: boolean
+    /** The amount added or subtracted by the numeric stepper. */
+    step?: number
+    /** Optional numeric bounds. */
+    min?: number
+    max?: number
+    /** Delay before a held arrow repeats, in milliseconds. */
+    repeatDelay?: number
+    /** Time between repeated steps, in milliseconds. */
+    repeatInterval?: number
+    /** Width reserved for the numeric arrows. */
+    stepperWidth?: number
+    /** Arrow and divider colours. When omitted they follow the text colour. */
+    stepperColor?: ColorType
+    stepperBorderColor?: ColorType
+    /** Arrow colour while the pointer is over either button. */
+    stepperHoverColor?: ColorType
+    /** Optional background applied to the hovered or pressed button. */
+    stepperHoverBackgroundColor?: ColorType
+    stepperPressedBackgroundColor?: ColorType
+    /** The font family and position of the text. */
+    fontFamily?: TextBlockOptions['fontFamily']
+    textMargin?: TextBlockOptions['margin']
+    /** Colours used while editing to contrast with the canvas caret. */
+    editingBackgroundColor?: ColorType
+    editingTextColor?: ColorType
+    /** When true, typing is committed on Enter or leaving the field. */
+    commitOnBlur?: boolean
+    /** Called for changes made by the user, including repeated steps. */
+    onValueChange?: (value: string) => void
 }
 
 /**
@@ -61,12 +91,20 @@ const DEFAULT_TEXT_COLOR: ColorType = '#ffffff'
 const DEFAULT_FONT_SIZE: number = 14
 const DEFAULT_EDITABLE: boolean = true
 const STEPPER_WIDTH = 20
-const CHEVRON_WIDTH = 10
-const CHEVRON_HEIGHT = 5
 const TEXT_MARGIN: [number, number, number, number] = [8, 0, 0, 10]
 
 export class InputBlock extends RectangleBlock<InputBlockOptions> {
     #text?: TextBlock
+    #editEvents?: AbortController
+    #holdEvents?: AbortController
+    #repeatTimer?: ReturnType<typeof setTimeout>
+    #initialValue = ''
+    #hoveredDirection?: -1 | 1
+    #pressedDirection?: -1 | 1
+
+    get editing(): boolean {
+        return this.#editEvents !== undefined
+    }
 
     constructor(options: InputBlockOptions) {
         super(options)
@@ -102,6 +140,23 @@ export class InputBlock extends RectangleBlock<InputBlockOptions> {
             false,
             (block: InputBlock, opt?: boolean) => block.#applyEditable(opt)
         )
+        this.addProperty('step', 1)
+        this.addProperty('min', undefined)
+        this.addProperty('max', undefined)
+        this.addProperty('repeatDelay', 350)
+        this.addProperty('repeatInterval', 75)
+        this.addProperty('stepperWidth', STEPPER_WIDTH)
+        this.addProperty('stepperColor', undefined)
+        this.addProperty('stepperBorderColor', undefined)
+        this.addProperty('stepperHoverColor', undefined)
+        this.addProperty('stepperHoverBackgroundColor', undefined)
+        this.addProperty('stepperPressedBackgroundColor', undefined)
+        this.addProperty('fontFamily', 'sans-serif')
+        this.addProperty('textMargin', TEXT_MARGIN)
+        this.addProperty('editingBackgroundColor', '#334155')
+        this.addProperty('editingTextColor', '#ffffff')
+        this.addProperty('commitOnBlur', false)
+        this.addProperty('onValueChange', undefined)
         if (this.options.get('width') === undefined) this.width(DEFAULT_WIDTH)
         if (this.options.get('height') === undefined)
             this.height(DEFAULT_HEIGHT)
@@ -110,35 +165,130 @@ export class InputBlock extends RectangleBlock<InputBlockOptions> {
         this.#applyText(this.getOptionCurrent('textColor'))
         this.#applyFontSize(this.getOptionCurrent('fontSize'))
         this.#applyEditable(this.getOptionCurrent('editable'))
-        this.click((event) => this.#click(event))
+        this.mousedown((event) => this.#startStep(event))
+        this.mousemove((event) => this.#updateHover(this.#stepDirection(event)))
+        this.mouseleave(() => this.#updateHover(undefined))
     }
 
     draw(): void {
         super.draw()
-        if (this.getOptionCurrent('inputType') !== 'number') return
         const context = this.context
         if (!context) return
-        const left = this.#stepperLeft()
-        const top = this.y()
-        const half = this.height() / 2
+        if (this.editing) {
+            context.save()
+            context.fillStyle = this.editingBackgroundColor()
+            context.beginPath()
+            context.roundRect(
+                this.x(),
+                this.y(),
+                this.width(),
+                this.height(),
+                3
+            )
+            context.fill()
+            context.restore()
+        }
+        if (this.getOptionCurrent('inputType') !== 'number') return
+        this.#drawStepper(context)
+    }
+
+    #stepperBounds() {
+        const width = Math.max(0, Math.min(this.stepperWidth(), this.width()))
+        return {
+            x: this.x() + this.width() - width,
+            y: this.y(),
+            width,
+            height: this.height() / 2,
+        }
+    }
+
+    #drawStepper(context: OffscreenCanvasRenderingContext2D) {
+        const { x, y, width, height } = this.#stepperBounds()
+        if (width === 0 || height <= 0) return
+        const color = this.editing
+            ? this.editingTextColor()
+            : (this.stepperColor() ?? this.textColor())
+        const hoverColor = this.editing
+            ? color
+            : (this.stepperHoverColor() ?? color)
+        const dividerColor = this.editing
+            ? undefined
+            : this.stepperBorderColor()
         context.save()
-        context.strokeStyle = this.textColor()
-        context.lineWidth = 1.5
-        context.lineCap = 'round'
-        context.lineJoin = 'round'
-        // the arrow that steps the value up
+
+        for (const direction of [1, -1] as const) {
+            const top = direction === 1 ? y : y + height
+            const pressed = direction === this.#pressedDirection
+            const hovered = direction === this.#hoveredDirection
+            if (pressed || hovered) {
+                const background = this.editing
+                    ? undefined
+                    : pressed
+                      ? (this.stepperPressedBackgroundColor() ??
+                        this.stepperHoverBackgroundColor())
+                      : this.stepperHoverBackgroundColor()
+                context.save()
+                context.fillStyle = background ?? hoverColor
+                if (!background) context.globalAlpha *= pressed ? 0.2 : 0.12
+                context.fillRect(x, top, width, height)
+                context.restore()
+            }
+
+            const centerX = x + width / 2
+            const centerY = top + height / 2
+            const halfWidth = Math.min(5, width * 0.22)
+            const baseOffset = Math.min(2, height * 0.13)
+            const tipOffset = Math.min(3, height * 0.19)
+            context.fillStyle = hovered || pressed ? hoverColor : color
+            context.beginPath()
+            context.moveTo(
+                centerX - halfWidth,
+                centerY + direction * baseOffset
+            )
+            context.lineTo(centerX, centerY - direction * tipOffset)
+            context.lineTo(
+                centerX + halfWidth,
+                centerY + direction * baseOffset
+            )
+            context.closePath()
+            context.fill()
+        }
+
+        context.strokeStyle = dividerColor ?? color
+        if (!dividerColor) context.globalAlpha *= 0.24
+        context.lineWidth = 0.6
         context.beginPath()
-        context.moveTo(left, top + half - CHEVRON_HEIGHT / 2)
-        context.lineTo(left + CHEVRON_WIDTH / 2, top + half - CHEVRON_HEIGHT)
-        context.lineTo(left + CHEVRON_WIDTH, top + half - CHEVRON_HEIGHT / 2)
-        context.stroke()
-        // the arrow that steps the value down
-        context.beginPath()
-        context.moveTo(left, top + half + CHEVRON_HEIGHT / 2)
-        context.lineTo(left + CHEVRON_WIDTH / 2, top + half + CHEVRON_HEIGHT)
-        context.lineTo(left + CHEVRON_WIDTH, top + half + CHEVRON_HEIGHT / 2)
+        context.moveTo(x, y)
+        context.lineTo(x, y + height * 2)
+        context.moveTo(x, y + height)
+        context.lineTo(x + width, y + height)
         context.stroke()
         context.restore()
+    }
+
+    #stepDirection(event: MouseEvent): -1 | 1 | undefined {
+        if (
+            this.getOptionCurrent('inputType') !== 'number' ||
+            this.getOptionCurrent('editable') === false
+        )
+            return
+        const position = this.canvas?.getCursorPosition(event)
+        const { x, y, width, height } = this.#stepperBounds()
+        if (
+            !position ||
+            position.x < x ||
+            position.x > x + width ||
+            position.y < y ||
+            position.y > y + height * 2
+        )
+            return
+        return position.y < y + height ? 1 : -1
+    }
+
+    #updateHover(direction?: -1 | 1) {
+        if (this.#hoveredDirection === direction) return
+        this.#hoveredDirection = direction
+        this.canvas?.demandInvoke(this)
     }
 
     #buildText() {
@@ -146,12 +296,15 @@ export class InputBlock extends RectangleBlock<InputBlockOptions> {
             color: DEFAULT_TEXT_COLOR,
             fontSize: DEFAULT_FONT_SIZE,
             editable: true,
-            margin: TEXT_MARGIN,
+            margin: this.textMargin(),
+            fontFamily: this.fontFamily(),
+            wrap: 'nowrap',
             onEditable: (block: TextBlock) => {
-                this.value(block.text() ?? '')
+                if (!this.commitOnBlur()) this.#changeValue(block.text() ?? '')
             },
         })
         this.#text = text
+        text.dblclick(() => this.#beginEditing())
         this.addChild(text)
     }
 
@@ -165,7 +318,7 @@ export class InputBlock extends RectangleBlock<InputBlockOptions> {
 
     #applyText(color?: ColorType) {
         if (color === undefined) return
-        this.#text?.color(color)
+        this.#text?.color(this.editing ? this.editingTextColor() : color)
     }
 
     #applyFontSize(size?: TextBlockOptions['fontSize']) {
@@ -175,36 +328,147 @@ export class InputBlock extends RectangleBlock<InputBlockOptions> {
 
     #applyEditable(editable?: boolean) {
         if (editable === undefined) return
+        if (!editable) {
+            this.finishEditing(true)
+            this.stopRepeating()
+        }
         this.#text?.editable(editable)
     }
 
-    #stepperLeft(): number {
-        return (
-            this.x() +
-            this.width() -
-            STEPPER_WIDTH +
-            (STEPPER_WIDTH - CHEVRON_WIDTH) / 2
+    #beginEditing() {
+        if (!this.editable() || this.editing || !this.canvas) return
+        this.#initialValue = toText(this.value())
+        const events = new AbortController()
+        this.#editEvents = events
+        this.#text?.color(this.editingTextColor())
+        this.canvas.demandInvoke(this)
+        const surface = this.canvas.canvas
+        const options = { capture: true, signal: events.signal }
+        window.addEventListener(
+            'mousedown',
+            (event) => {
+                if (
+                    event.target !== surface ||
+                    !this.#text?.checkInBound(event)
+                )
+                    this.finishEditing(true)
+            },
+            options
         )
+        surface.addEventListener(
+            'keydown',
+            (event) => {
+                if (event.key !== 'Enter' && event.key !== 'Escape') return
+                event.preventDefault()
+                event.stopImmediatePropagation()
+                this.finishEditing(event.key === 'Enter')
+            },
+            options
+        )
+        surface.addEventListener(
+            'blur',
+            () => this.finishEditing(true),
+            options
+        )
+        window.addEventListener('blur', () => this.finishEditing(true), options)
     }
 
-    // a click on an arrow of the stepper steps the value, a click on the
-    // field itself belongs to the text
-    #click(event: MouseEvent) {
-        if (this.getOptionCurrent('inputType') !== 'number') return
-        const position = this.canvas?.getCursorPosition(event)
-        if (!position) return
-        const left = this.x() + this.width() - STEPPER_WIDTH
-        if (position.x < left || position.x > left + STEPPER_WIDTH) return
-        const top = this.y()
-        if (position.y < top || position.y > top + this.height()) return
-        if (position.y < top + this.height() / 2) this.#stepBy(1)
-        else this.#stepBy(-1)
+    /** Finishes the current text edit, committing or discarding the draft. */
+    finishEditing(commit = true) {
+        if (!this.#editEvents) return
+        this.#editEvents.abort()
+        this.#editEvents = undefined
+        const draft = this.#text?.text() ?? ''
+        this.#text?.editable(false)
+        if (commit) this.#changeValue(draft)
+        else this.#changeValue(this.#initialValue)
+        this.#text?.text(toText(this.value()))
+        this.#text?.color(this.textColor())
+        this.#text?.editable(this.editable())
+        this.canvas?.demandInvoke(this)
+    }
+
+    #changeValue(value: string) {
+        // Reading the accessor invokes its setter callback, which would replace
+        // the draft while the native text editor still owns the caret.
+        if (value === toText(this.getOptionCurrent('value'))) return
+        this.value(value)
+        this.canvas?.demandInvoke(this)
+        this.onValueChange()?.(value)
+    }
+
+    #startStep(event: MouseEvent) {
+        if (event.button !== 0) return
+        const canvas = this.canvas
+        const delta = this.#stepDirection(event)
+        if (!canvas || delta === undefined) return
+        this.finishEditing(true)
+        this.stopRepeating()
+        this.#pressedDirection = delta
+        this.#updateHover(delta)
+        canvas.demandInvoke(this)
+        this.#stepBy(delta)
+        const events = new AbortController()
+        this.#holdEvents = events
+        const options = { signal: events.signal }
+        const stop = () => this.stopRepeating()
+        window.addEventListener('mouseup', stop, options)
+        window.addEventListener('blur', stop, options)
+        window.addEventListener('pointercancel', stop, options)
+        canvas.canvas.addEventListener(
+            'mouseleave',
+            () => {
+                this.#updateHover(undefined)
+                stop()
+            },
+            options
+        )
+        const repeat = () => {
+            if (
+                !canvas.canvas.isConnected ||
+                !this.editable() ||
+                this.hidden() ||
+                this.inputType() !== 'number' ||
+                this.canvas !== canvas ||
+                !canvas.find({ nodeId: this.nodeId }).includes(this)
+            ) {
+                stop()
+                return
+            }
+            this.#stepBy(delta)
+            this.#repeatTimer = setTimeout(
+                repeat,
+                Math.max(16, this.repeatInterval())
+            )
+        }
+        this.#repeatTimer = setTimeout(repeat, Math.max(0, this.repeatDelay()))
+    }
+
+    /** Stops a held stepper, for example when a containing panel closes. */
+    stopRepeating() {
+        clearTimeout(this.#repeatTimer)
+        this.#repeatTimer = undefined
+        if (this.#pressedDirection !== undefined) {
+            this.#pressedDirection = undefined
+            this.canvas?.demandInvoke(this)
+        }
+        if (this.#holdEvents) {
+            this.#holdEvents.abort()
+            if (this.nodeId !== undefined)
+                this.canvas?.unregisterZIndex(this.nodeId)
+            this.#holdEvents = undefined
+        }
     }
 
     #stepBy(delta: number) {
         const current = Number(this.value())
-        const next = (Number.isFinite(current) ? current : 0) + delta
-        this.value(String(next))
+        const next =
+            (Number.isFinite(current) ? current : 0) + delta * this.step()
+        const bounded = Math.max(
+            this.min() ?? -Infinity,
+            Math.min(this.max() ?? Infinity, next)
+        )
+        this.#changeValue(String(Number(bounded.toPrecision(15))))
     }
 }
 

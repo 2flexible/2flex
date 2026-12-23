@@ -83,6 +83,41 @@ describe('InputBlock', () => {
         expect(input.value()).toBe('2')
     })
 
+    it('repeats a held numeric step and stops on release', async () => {
+        const canvas = new Canvas('myCanvas', 400, 500)
+        const values: string[] = []
+        const input = new InputBlock({
+            x: 20,
+            y: 30,
+            inputType: 'number',
+            value: '3',
+            step: 2,
+            repeatDelay: 25,
+            repeatInterval: 25,
+            max: 11,
+            onValueChange: (value) => values.push(value),
+        })
+        canvas.add(input)
+        allowMouse(canvas)
+        await flush()
+        const bounds = canvas.canvas.getBoundingClientRect()
+        canvas.canvas.dispatchEvent(
+            new MouseEvent('mousedown', {
+                clientX: bounds.left + 210,
+                clientY: bounds.top + 38,
+                button: 0,
+                buttons: 1,
+                bubbles: true,
+            })
+        )
+        await new Promise((resolve) => setTimeout(resolve, 160))
+        window.dispatchEvent(new MouseEvent('mouseup'))
+        expect(input.value()).toBe('11')
+        expect(values).toEqual(['5', '7', '9', '11'])
+        await new Promise((resolve) => setTimeout(resolve, 100))
+        expect(values).toHaveLength(4)
+    })
+
     it('should not step the value when the field is clicked', async () => {
         const canvas = new Canvas('myCanvas', 400, 500)
         const input = new InputBlock({

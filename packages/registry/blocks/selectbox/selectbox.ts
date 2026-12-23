@@ -1,7 +1,7 @@
 /**
  * A box that holds a list of values, one of them is selected.
  *
- * The arrow of the box is drawn with a line of the canvas, so the block
+ * The arrow of the box is drawn on the canvas, so the block
  * needs no image and no asset of its own.
  */
 import {
@@ -11,6 +11,7 @@ import {
     type OwnOptionAccessors,
     type RectangleBlockOptions,
     type TextBlockOptions,
+    type TextType,
 } from '@2flexible/2flex'
 
 export interface SelectboxBlockOptions extends RectangleBlockOptions {
@@ -24,15 +25,29 @@ export interface SelectboxBlockOptions extends RectangleBlockOptions {
     /**
      * The value that is selected.
      */
-    value?: string
+    value?: TextType
     /**
      * The colour of the text.
      */
     textColor?: ColorType
+    /** The dropdown arrow colour; defaults to the text colour. */
+    arrowColor?: ColorType
     /**
      * The size of the font of the text.
      */
     fontSize?: TextBlockOptions['fontSize']
+    /** The font family and position of the selected text. */
+    fontFamily?: TextBlockOptions['fontFamily']
+    textMargin?: TextBlockOptions['margin']
+    /** Height of each dropdown option. */
+    rowHeight?: number
+    /** Colours of the dropdown and hovered item. */
+    listBackgroundColor?: ColorType
+    rowHoverColor?: ColorType
+    /** Optional stacking level while the dropdown is open. */
+    openZIndex?: number
+    /** Called when the user selects an item. */
+    onValueChange?: (value: string) => void
 }
 
 /**
@@ -53,9 +68,6 @@ const DEFAULT_HEIGHT = 32
 const DEFAULT_VALUE: string = ''
 const DEFAULT_TEXT_COLOR: ColorType = '#ffffff'
 const DEFAULT_FONT_SIZE: number = 14
-const CHEVRON_WIDTH = 10
-const CHEVRON_HEIGHT = 5
-const CHEVRON_GAP = 10
 const ROW_HEIGHT = 30
 const LIST_BACKGROUND: ColorType = '#1f2937'
 const ROW_HOVER_COLOR: ColorType = '#374151'
@@ -68,6 +80,9 @@ export class SelectboxBlock extends RectangleBlock<SelectboxBlockOptions> {
     #rowTexts: TextBlock[] = []
     #builtItems = ''
     #open = false
+    #selectionPending = false
+    #openEvents?: AbortController
+    #previousZIndex?: number
 
     constructor(options: SelectboxBlockOptions) {
         super(options)
@@ -110,6 +125,21 @@ export class SelectboxBlock extends RectangleBlock<SelectboxBlockOptions> {
             (block: SelectboxBlock, opt?: TextBlockOptions['fontSize']) =>
                 block.#applyFontSize(opt)
         )
+        this.addProperty('fontFamily', 'sans-serif')
+        this.addProperty('textMargin', TEXT_MARGIN)
+        this.addProperty(
+            'rowHeight',
+            ROW_HEIGHT,
+            false,
+            (block: SelectboxBlock) => {
+                block.#applyItems()
+            }
+        )
+        this.addProperty('listBackgroundColor', LIST_BACKGROUND)
+        this.addProperty('rowHoverColor', ROW_HOVER_COLOR)
+        this.addProperty('arrowColor', undefined)
+        this.addProperty('openZIndex', undefined)
+        this.addProperty('onValueChange', undefined)
         if (this.options.get('width') === undefined) this.width(DEFAULT_WIDTH)
         if (this.options.get('height') === undefined)
             this.height(DEFAULT_HEIGHT)
@@ -118,7 +148,7 @@ export class SelectboxBlock extends RectangleBlock<SelectboxBlockOptions> {
         this.#applyText(this.getOptionCurrent('textColor'))
         this.#applyFontSize(this.getOptionCurrent('fontSize'))
         this.#applyItems()
-        this.selectable(true)
+        if (options.selectable === undefined) this.selectable(true)
         // the text is drawn above the box, a click on it never reaches the
         // box, so both of them open the list
         this.click(() => this.#toggle())
@@ -134,18 +164,19 @@ export class SelectboxBlock extends RectangleBlock<SelectboxBlockOptions> {
         super.draw()
         const context = this.context
         if (!context) return
-        const x = this.x() + this.width() - CHEVRON_GAP - CHEVRON_WIDTH
-        const y = this.y() + (this.height() - CHEVRON_HEIGHT) / 2
+        const arrowWidth = Math.min(8, this.height() * 0.25)
+        const arrowHeight = Math.min(5, this.height() * 0.16)
+        const centerX =
+            this.x() + this.width() - Math.min(10, this.height() * 0.36)
+        const centerY = this.y() + this.height() / 2
         context.save()
-        context.strokeStyle = this.textColor()
-        context.lineWidth = 1.5
-        context.lineCap = 'round'
-        context.lineJoin = 'round'
+        context.fillStyle = this.arrowColor() ?? this.textColor()
         context.beginPath()
-        context.moveTo(x, y)
-        context.lineTo(x + CHEVRON_WIDTH / 2, y + CHEVRON_HEIGHT)
-        context.lineTo(x + CHEVRON_WIDTH, y)
-        context.stroke()
+        context.moveTo(centerX - arrowWidth / 2, centerY - arrowHeight / 2)
+        context.lineTo(centerX + arrowWidth / 2, centerY - arrowHeight / 2)
+        context.lineTo(centerX, centerY + arrowHeight / 2)
+        context.closePath()
+        context.fill()
         context.restore()
     }
 
@@ -153,14 +184,16 @@ export class SelectboxBlock extends RectangleBlock<SelectboxBlockOptions> {
         const text = new TextBlock({
             color: DEFAULT_TEXT_COLOR,
             fontSize: DEFAULT_FONT_SIZE,
-            margin: TEXT_MARGIN,
+            margin: this.textMargin(),
+            fontFamily: this.fontFamily(),
+            wrap: 'nowrap',
         })
         this.#text = text
         this.addChild(text)
 
         const list = new RectangleBlock({
             position: 'absolute',
-            backgroundColor: LIST_BACKGROUND,
+            backgroundColor: this.listBackgroundColor(),
             borderRadius: 6,
             width: '100%',
             height: 0,
@@ -195,7 +228,10 @@ export class SelectboxBlock extends RectangleBlock<SelectboxBlockOptions> {
         const items = this.getOptionCurrent('items')
         if (!Array.isArray(items)) return
         const values = items.map((item) => String(item))
-        const key = values.join('\u0000')
+        const key = JSON.stringify([
+            values,
+            this.getOptionCurrent('rowHeight') ?? ROW_HEIGHT,
+        ])
         if (key !== this.#builtItems) {
             this.#builtItems = key
             this.#buildRows(values)
@@ -209,26 +245,36 @@ export class SelectboxBlock extends RectangleBlock<SelectboxBlockOptions> {
         const list = this.#list
         if (!list) return
         for (const row of this.#rows) list.removeChild(row)
+        const rowHeight = Number(
+            this.getOptionCurrent('rowHeight') ?? ROW_HEIGHT
+        )
         this.#rows = []
         this.#rowTexts = []
-        list.height(values.length * ROW_HEIGHT)
+        list.height(values.length * rowHeight)
         for (const value of values) {
             const row = new RectangleBlock({
                 width: '100%',
-                height: ROW_HEIGHT,
+                height: rowHeight,
                 backgroundColor: 'transparent',
-                padding: [7, 10],
             })
             const text = new TextBlock({
                 text: value,
                 color: this.textColor(),
                 fontSize: this.fontSize(),
+                fontFamily: this.fontFamily(),
+                margin: [
+                    Math.max(0, (rowHeight - Number(this.fontSize())) / 2 - 2),
+                    0,
+                    0,
+                    5,
+                ],
+                wrap: 'nowrap',
             })
             row.addChild(text)
             // the text is drawn above the row, a click on it never reaches
             // the row, so both of them select the value
             const select = () => this.#select(value)
-            const enter = () => row.backgroundColor(ROW_HOVER_COLOR)
+            const enter = () => row.backgroundColor(this.rowHoverColor())
             const leave = () => row.backgroundColor('transparent')
             row.click(select)
             row.mouseenter(enter)
@@ -243,13 +289,65 @@ export class SelectboxBlock extends RectangleBlock<SelectboxBlockOptions> {
     }
 
     #select(value: string) {
-        this.value(value)
-        this.#setOpen(false)
+        if (!this.#open || this.#selectionPending) return
+        this.#selectionPending = true
+        // Keep the open list above overlapping controls until this click has
+        // been delivered to every canvas block.
+        queueMicrotask(() => {
+            this.#selectionPending = false
+            if (!this.#open) return
+            const changed = value !== toText(this.value())
+            this.value(value)
+            this.close()
+            if (changed) this.onValueChange()?.(value)
+        })
     }
 
     #setOpen(open: boolean) {
+        if (open === this.#open) return
         this.#open = open
         this.#list?.hidden(!open)
+        if (!open) {
+            this.#openEvents?.abort()
+            this.#openEvents = undefined
+            if (this.openZIndex() !== undefined)
+                this.set({ zIndex: this.#previousZIndex })
+            return
+        }
+        if (this.openZIndex() !== undefined) {
+            this.#previousZIndex = this.zIndex()
+            this.zIndex(this.openZIndex())
+        }
+        const canvas = this.canvas
+        if (!canvas) return
+        const events = new AbortController()
+        this.#openEvents = events
+        const options = { capture: true, signal: events.signal }
+        window.addEventListener(
+            'mousedown',
+            (event) => {
+                if (
+                    event.target !== canvas.canvas ||
+                    (!this.checkInBound(event) &&
+                        !this.#list?.checkInBound(event))
+                )
+                    this.close()
+            },
+            options
+        )
+        window.addEventListener(
+            'keydown',
+            (event) => {
+                if (event.key === 'Escape') this.close()
+            },
+            options
+        )
+        window.addEventListener('blur', () => this.close(), options)
+    }
+
+    /** Closes the list, for example when its containing panel is hidden. */
+    close() {
+        this.#setOpen(false)
     }
 
     #toggle() {
@@ -262,7 +360,20 @@ export class SelectboxBlock extends RectangleBlock<SelectboxBlockOptions> {
         const list = this.#list
         if (!list) return
         list.setOptionCurrent('x', this.x())
-        list.setOptionCurrent('y', this.y() + this.height())
+        const below = this.y() + this.height()
+        const view = this.canvas?.view
+        const viewportBottom =
+            view && this.canvas
+                ? (this.canvas.height - view.ty) / view.scale
+                : Infinity
+        const viewportTop = view ? -view.ty / view.scale : -Infinity
+        const above = this.y() - list.height()
+        list.setOptionCurrent(
+            'y',
+            below + list.height() > viewportBottom && above >= viewportTop
+                ? above
+                : below
+        )
         // the list is drawn by itself, it has to be told that its position is
         // written
         this.canvas?.demandInvoke(list)
