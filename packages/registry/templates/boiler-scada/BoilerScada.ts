@@ -56,7 +56,9 @@ export const createBoilerScada = (canvas?: Canvas): BoilerScada => {
         position: absolute,
         width: SCADA_WIDTH,
         height: SCADA_HEIGHT,
-        backgroundColor: '#20262b',
+        // the scene is see through, the canvas it is drawn on shows through
+        // where the template does not draw
+        backgroundColor: 'transparent',
     })
     const equipment = new Map<string, PipeJoinBlock>()
     const pipes: StraightPipeBlock[] = []
