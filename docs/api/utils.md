@@ -4,7 +4,7 @@ description: The helper functions of the library — units, colors, easing, and 
 slug: utils
 ---
 
-# Function: clamp()
+## clamp()
 
 ```ts
 function clamp(
@@ -16,7 +16,7 @@ function clamp(
 
 Keeps a number between two limits.
 
-## Parameters
+### Parameters
 
 | Parameter | Type     | Description                                 |
 | --------- | -------- | ------------------------------------------- |
@@ -24,11 +24,11 @@ Keeps a number between two limits.
 | `min`     | `number` | The smallest number the result can be.      |
 | `max`     | `number` | The biggest number the result can be.       |
 
-## Returns
+### Returns
 
 `number`
 
-# Function: lerp()
+## lerp()
 
 ```ts
 function lerp(
@@ -40,7 +40,7 @@ function lerp(
 
 Calculates the value between two numbers.
 
-## Parameters
+### Parameters
 
 | Parameter | Type     | Description                                            |
 | --------- | -------- | ------------------------------------------------------ |
@@ -48,39 +48,39 @@ Calculates the value between two numbers.
 | `end`     | `number` | The number the calculation ends at.                    |
 | `t`       | `number` | The position between the two numbers, from `0` to `1`. |
 
-## Returns
+### Returns
 
 `number`
 
-# Function: linear()
+## linear()
 
 ```ts
 function linear(...args): LinearEasing;
 ```
 
-## Parameters
+### Parameters
 
 | Parameter | Type       |
 | --------- | ---------- |
 | ...`args` | `number`[] |
 
-## Returns
+### Returns
 
 `LinearEasing`
 
-# Function: steps()
+## steps()
 
 ```ts
 function steps(step, position): StepsEasing;
 ```
 
-## Parameters
+### Parameters
 
 | Parameter  | Type           |
 | ---------- | -------------- |
 | `step`     | `number`       |
 | `position` | `JumpPosition` |
 
-## Returns
+### Returns
 
 `StepsEasing`

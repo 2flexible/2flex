@@ -478,8 +478,14 @@ async function collectUtilityFunctions(): Promise<void> {
             continue
         }
 
+        const content = cleanPage(
+            await readFile(resolve(outputDir, page.name), 'utf8')
+        )
+        // Each standalone function becomes a section of the Utilities page.
         parts.push(
-            cleanPage(await readFile(resolve(outputDir, page.name), 'utf8'))
+            content
+                .replace(/^## (?=Parameters$|Returns$)/gm, '### ')
+                .replace(/^# Function: /, '## ')
         )
 
         await rm(resolve(outputDir, page.name))
