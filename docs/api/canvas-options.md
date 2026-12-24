@@ -257,3 +257,20 @@ The highest quality the canvas draws in.
 ```ts
 2
 ```
+
+---
+
+### clipToViewport?
+
+```ts
+clipToViewport?: boolean;
+```
+
+Rasterizes only the part of the canvas visible through the page and its
+scroll containers. Cropped pixels may be stale until they are visible.
+
+#### Default Value
+
+```ts
+false
+```

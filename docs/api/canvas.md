@@ -691,6 +691,24 @@ demandInvoke(block): void;
 
 ---
 
+### demandLocalUpdate()
+
+```ts
+demandLocalUpdate(block): void;
+```
+
+#### Parameters
+
+| Parameter | Type                         |
+| --------- | ---------------------------- |
+| `block`   | [`BaseBlock`](base-block.md) |
+
+#### Returns
+
+`void`
+
+---
+
 ### demandAddBlock()
 
 ```ts

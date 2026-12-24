@@ -1,5 +1,11 @@
 # @2flexible/2flex
 
+## 1.2.4
+
+### Patch Changes
+
+- db555a2: Limit custom animation updates to the affected block when its layout is unchanged, and rasterize dirty tiles only when they are in view. Add optional clipping for canvases inside browser scroll containers.
+
 ## 1.2.3
 
 ### Patch Changes
