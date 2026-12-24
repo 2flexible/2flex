@@ -332,6 +332,72 @@
             ]
         },
         {
+            "name": "straight-pipe-solid-metal",
+            "type": "block",
+            "title": "Straight Pipe in Solid Metal",
+            "description": "The straight pipe of the library in solid metal, the water of the cutaway is left out.",
+            "dependencies": [],
+            "itemDependencies": ["straight-pipe"],
+            "block": "StraightPipeSolidMetalBlock",
+            "files": [
+                {
+                    "path": "blocks/straight-pipe-solid-metal/straight-pipe-solid-metal.ts",
+                    "target": "straight-pipe-solid-metal/straight-pipe-solid-metal.ts",
+                    "exports": ["StraightPipeSolidMetalBlock"]
+                }
+            ]
+        },
+        {
+            "name": "straight-pipe-solid-metal-react",
+            "type": "block",
+            "title": "Straight Pipe in Solid Metal for React",
+            "description": "The straight pipe of the library in solid metal, the water of the cutaway is left out.",
+            "dependencies": [],
+            "itemDependencies": ["straight-pipe-solid-metal"],
+            "variant": "react",
+            "block": "StraightPipeSolidMetalBlock",
+            "files": [
+                {
+                    "path": "blocks/straight-pipe-solid-metal/straight-pipe-solid-metal.react.ts",
+                    "target": "straight-pipe-solid-metal/straight-pipe-solid-metal.react.ts",
+                    "exports": ["StraightPipeSolidMetal"]
+                }
+            ]
+        },
+        {
+            "name": "straight-pipe-water-flow",
+            "type": "block",
+            "title": "Straight Pipe with Water Flow",
+            "description": "The straight pipe of the library with an animated water cutaway, the water runs through it.",
+            "dependencies": [],
+            "itemDependencies": ["straight-pipe"],
+            "block": "StraightPipeWaterFlowBlock",
+            "files": [
+                {
+                    "path": "blocks/straight-pipe-water-flow/straight-pipe-water-flow.ts",
+                    "target": "straight-pipe-water-flow/straight-pipe-water-flow.ts",
+                    "exports": ["StraightPipeWaterFlowBlock"]
+                }
+            ]
+        },
+        {
+            "name": "straight-pipe-water-flow-react",
+            "type": "block",
+            "title": "Straight Pipe with Water Flow for React",
+            "description": "The straight pipe of the library with an animated water cutaway, the water runs through it.",
+            "dependencies": [],
+            "itemDependencies": ["straight-pipe-water-flow"],
+            "variant": "react",
+            "block": "StraightPipeWaterFlowBlock",
+            "files": [
+                {
+                    "path": "blocks/straight-pipe-water-flow/straight-pipe-water-flow.react.ts",
+                    "target": "straight-pipe-water-flow/straight-pipe-water-flow.react.ts",
+                    "exports": ["StraightPipeWaterFlow"]
+                }
+            ]
+        },
+        {
             "name": "straight-pipe-react",
             "type": "block",
             "title": "Straight Pipe for React",
@@ -373,6 +439,72 @@
             ]
         },
         {
+            "name": "four-way-cross-solid-metal",
+            "type": "block",
+            "title": "Four-Way Cross in Solid Metal",
+            "description": "The four way cross of the library in solid metal, the water of the cutaway is left out.",
+            "dependencies": [],
+            "itemDependencies": ["four-way-cross"],
+            "block": "FourWayCrossSolidMetalBlock",
+            "files": [
+                {
+                    "path": "blocks/four-way-cross-solid-metal/four-way-cross-solid-metal.ts",
+                    "target": "four-way-cross-solid-metal/four-way-cross-solid-metal.ts",
+                    "exports": ["FourWayCrossSolidMetalBlock"]
+                }
+            ]
+        },
+        {
+            "name": "four-way-cross-solid-metal-react",
+            "type": "block",
+            "title": "Four-Way Cross in Solid Metal for React",
+            "description": "The four way cross of the library in solid metal, the water of the cutaway is left out.",
+            "dependencies": [],
+            "itemDependencies": ["four-way-cross-solid-metal"],
+            "variant": "react",
+            "block": "FourWayCrossSolidMetalBlock",
+            "files": [
+                {
+                    "path": "blocks/four-way-cross-solid-metal/four-way-cross-solid-metal.react.ts",
+                    "target": "four-way-cross-solid-metal/four-way-cross-solid-metal.react.ts",
+                    "exports": ["FourWayCrossSolidMetal"]
+                }
+            ]
+        },
+        {
+            "name": "four-way-cross-water-flow",
+            "type": "block",
+            "title": "Four-Way Cross with Water Flow",
+            "description": "The four way cross of the library with an animated water cutaway, the water runs through it.",
+            "dependencies": [],
+            "itemDependencies": ["four-way-cross"],
+            "block": "FourWayCrossWaterFlowBlock",
+            "files": [
+                {
+                    "path": "blocks/four-way-cross-water-flow/four-way-cross-water-flow.ts",
+                    "target": "four-way-cross-water-flow/four-way-cross-water-flow.ts",
+                    "exports": ["FourWayCrossWaterFlowBlock"]
+                }
+            ]
+        },
+        {
+            "name": "four-way-cross-water-flow-react",
+            "type": "block",
+            "title": "Four-Way Cross with Water Flow for React",
+            "description": "The four way cross of the library with an animated water cutaway, the water runs through it.",
+            "dependencies": [],
+            "itemDependencies": ["four-way-cross-water-flow"],
+            "variant": "react",
+            "block": "FourWayCrossWaterFlowBlock",
+            "files": [
+                {
+                    "path": "blocks/four-way-cross-water-flow/four-way-cross-water-flow.react.ts",
+                    "target": "four-way-cross-water-flow/four-way-cross-water-flow.react.ts",
+                    "exports": ["FourWayCrossWaterFlow"]
+                }
+            ]
+        },
+        {
             "name": "four-way-cross-react",
             "title": "Four-Way Cross for React",
             "type": "block",
@@ -410,6 +542,72 @@
                 {
                     "path": "blocks/utilities/PipeFittingDrawing.ts",
                     "target": "utilities/PipeFittingDrawing.ts"
+                }
+            ]
+        },
+        {
+            "name": "s-bend-offset-solid-metal",
+            "type": "block",
+            "title": "S-Bend Offset in Solid Metal",
+            "description": "The s bend offset of the library in solid metal, the water of the cutaway is left out.",
+            "dependencies": [],
+            "itemDependencies": ["s-bend-offset"],
+            "block": "SBendOffsetSolidMetalBlock",
+            "files": [
+                {
+                    "path": "blocks/s-bend-offset-solid-metal/s-bend-offset-solid-metal.ts",
+                    "target": "s-bend-offset-solid-metal/s-bend-offset-solid-metal.ts",
+                    "exports": ["SBendOffsetSolidMetalBlock"]
+                }
+            ]
+        },
+        {
+            "name": "s-bend-offset-solid-metal-react",
+            "type": "block",
+            "title": "S-Bend Offset in Solid Metal for React",
+            "description": "The s bend offset of the library in solid metal, the water of the cutaway is left out.",
+            "dependencies": [],
+            "itemDependencies": ["s-bend-offset-solid-metal"],
+            "variant": "react",
+            "block": "SBendOffsetSolidMetalBlock",
+            "files": [
+                {
+                    "path": "blocks/s-bend-offset-solid-metal/s-bend-offset-solid-metal.react.ts",
+                    "target": "s-bend-offset-solid-metal/s-bend-offset-solid-metal.react.ts",
+                    "exports": ["SBendOffsetSolidMetal"]
+                }
+            ]
+        },
+        {
+            "name": "s-bend-offset-water-flow",
+            "type": "block",
+            "title": "S-Bend Offset with Water Flow",
+            "description": "The s bend offset of the library with an animated water cutaway, the water runs through it.",
+            "dependencies": [],
+            "itemDependencies": ["s-bend-offset"],
+            "block": "SBendOffsetWaterFlowBlock",
+            "files": [
+                {
+                    "path": "blocks/s-bend-offset-water-flow/s-bend-offset-water-flow.ts",
+                    "target": "s-bend-offset-water-flow/s-bend-offset-water-flow.ts",
+                    "exports": ["SBendOffsetWaterFlowBlock"]
+                }
+            ]
+        },
+        {
+            "name": "s-bend-offset-water-flow-react",
+            "type": "block",
+            "title": "S-Bend Offset with Water Flow for React",
+            "description": "The s bend offset of the library with an animated water cutaway, the water runs through it.",
+            "dependencies": [],
+            "itemDependencies": ["s-bend-offset-water-flow"],
+            "variant": "react",
+            "block": "SBendOffsetWaterFlowBlock",
+            "files": [
+                {
+                    "path": "blocks/s-bend-offset-water-flow/s-bend-offset-water-flow.react.ts",
+                    "target": "s-bend-offset-water-flow/s-bend-offset-water-flow.react.ts",
+                    "exports": ["SBendOffsetWaterFlow"]
                 }
             ]
         },
@@ -459,6 +657,72 @@
             ]
         },
         {
+            "name": "90-degree-elbow-solid-metal",
+            "type": "block",
+            "title": "90-Degree Elbow in Solid Metal",
+            "description": "The 90 degree elbow of the library in solid metal, the water of the cutaway is left out.",
+            "dependencies": [],
+            "itemDependencies": ["90-degree-elbow"],
+            "block": "NinetyDegreeElbowSolidMetalBlock",
+            "files": [
+                {
+                    "path": "blocks/90-degree-elbow-solid-metal/90-degree-elbow-solid-metal.ts",
+                    "target": "90-degree-elbow-solid-metal/90-degree-elbow-solid-metal.ts",
+                    "exports": ["NinetyDegreeElbowSolidMetalBlock"]
+                }
+            ]
+        },
+        {
+            "name": "90-degree-elbow-solid-metal-react",
+            "type": "block",
+            "title": "90-Degree Elbow in Solid Metal for React",
+            "description": "The 90 degree elbow of the library in solid metal, the water of the cutaway is left out.",
+            "dependencies": [],
+            "itemDependencies": ["90-degree-elbow-solid-metal"],
+            "variant": "react",
+            "block": "NinetyDegreeElbowSolidMetalBlock",
+            "files": [
+                {
+                    "path": "blocks/90-degree-elbow-solid-metal/90-degree-elbow-solid-metal.react.ts",
+                    "target": "90-degree-elbow-solid-metal/90-degree-elbow-solid-metal.react.ts",
+                    "exports": ["NinetyDegreeElbowSolidMetal"]
+                }
+            ]
+        },
+        {
+            "name": "90-degree-elbow-water-flow",
+            "type": "block",
+            "title": "90-Degree Elbow with Water Flow",
+            "description": "The 90 degree elbow of the library with an animated water cutaway, the water runs through it.",
+            "dependencies": [],
+            "itemDependencies": ["90-degree-elbow"],
+            "block": "NinetyDegreeElbowWaterFlowBlock",
+            "files": [
+                {
+                    "path": "blocks/90-degree-elbow-water-flow/90-degree-elbow-water-flow.ts",
+                    "target": "90-degree-elbow-water-flow/90-degree-elbow-water-flow.ts",
+                    "exports": ["NinetyDegreeElbowWaterFlowBlock"]
+                }
+            ]
+        },
+        {
+            "name": "90-degree-elbow-water-flow-react",
+            "type": "block",
+            "title": "90-Degree Elbow with Water Flow for React",
+            "description": "The 90 degree elbow of the library with an animated water cutaway, the water runs through it.",
+            "dependencies": [],
+            "itemDependencies": ["90-degree-elbow-water-flow"],
+            "variant": "react",
+            "block": "NinetyDegreeElbowWaterFlowBlock",
+            "files": [
+                {
+                    "path": "blocks/90-degree-elbow-water-flow/90-degree-elbow-water-flow.react.ts",
+                    "target": "90-degree-elbow-water-flow/90-degree-elbow-water-flow.react.ts",
+                    "exports": ["NinetyDegreeElbowWaterFlow"]
+                }
+            ]
+        },
+        {
             "name": "90-degree-elbow-react",
             "title": "90-Degree Elbow for React",
             "type": "block",
@@ -504,6 +768,72 @@
             ]
         },
         {
+            "name": "y-branch-solid-metal",
+            "type": "block",
+            "title": "Y-Branch in Solid Metal",
+            "description": "The y branch of the library in solid metal, the water of the cutaway is left out.",
+            "dependencies": [],
+            "itemDependencies": ["y-branch"],
+            "block": "YBranchSolidMetalBlock",
+            "files": [
+                {
+                    "path": "blocks/y-branch-solid-metal/y-branch-solid-metal.ts",
+                    "target": "y-branch-solid-metal/y-branch-solid-metal.ts",
+                    "exports": ["YBranchSolidMetalBlock"]
+                }
+            ]
+        },
+        {
+            "name": "y-branch-solid-metal-react",
+            "type": "block",
+            "title": "Y-Branch in Solid Metal for React",
+            "description": "The y branch of the library in solid metal, the water of the cutaway is left out.",
+            "dependencies": [],
+            "itemDependencies": ["y-branch-solid-metal"],
+            "variant": "react",
+            "block": "YBranchSolidMetalBlock",
+            "files": [
+                {
+                    "path": "blocks/y-branch-solid-metal/y-branch-solid-metal.react.ts",
+                    "target": "y-branch-solid-metal/y-branch-solid-metal.react.ts",
+                    "exports": ["YBranchSolidMetal"]
+                }
+            ]
+        },
+        {
+            "name": "y-branch-water-flow",
+            "type": "block",
+            "title": "Y-Branch with Water Flow",
+            "description": "The y branch of the library with an animated water cutaway, the water runs through it.",
+            "dependencies": [],
+            "itemDependencies": ["y-branch"],
+            "block": "YBranchWaterFlowBlock",
+            "files": [
+                {
+                    "path": "blocks/y-branch-water-flow/y-branch-water-flow.ts",
+                    "target": "y-branch-water-flow/y-branch-water-flow.ts",
+                    "exports": ["YBranchWaterFlowBlock"]
+                }
+            ]
+        },
+        {
+            "name": "y-branch-water-flow-react",
+            "type": "block",
+            "title": "Y-Branch with Water Flow for React",
+            "description": "The y branch of the library with an animated water cutaway, the water runs through it.",
+            "dependencies": [],
+            "itemDependencies": ["y-branch-water-flow"],
+            "variant": "react",
+            "block": "YBranchWaterFlowBlock",
+            "files": [
+                {
+                    "path": "blocks/y-branch-water-flow/y-branch-water-flow.react.ts",
+                    "target": "y-branch-water-flow/y-branch-water-flow.react.ts",
+                    "exports": ["YBranchWaterFlow"]
+                }
+            ]
+        },
+        {
             "name": "y-branch-react",
             "title": "Y-Branch for React",
             "type": "block",
@@ -545,6 +875,72 @@
                 {
                     "path": "blocks/utilities/PipeFittingBlock.ts",
                     "target": "utilities/PipeFittingBlock.ts"
+                }
+            ]
+        },
+        {
+            "name": "tee-junction-solid-metal",
+            "type": "block",
+            "title": "Tee Junction in Solid Metal",
+            "description": "The tee junction of the library in solid metal, the water of the cutaway is left out.",
+            "dependencies": [],
+            "itemDependencies": ["tee-junction"],
+            "block": "TeeJunctionSolidMetalBlock",
+            "files": [
+                {
+                    "path": "blocks/tee-junction-solid-metal/tee-junction-solid-metal.ts",
+                    "target": "tee-junction-solid-metal/tee-junction-solid-metal.ts",
+                    "exports": ["TeeJunctionSolidMetalBlock"]
+                }
+            ]
+        },
+        {
+            "name": "tee-junction-solid-metal-react",
+            "type": "block",
+            "title": "Tee Junction in Solid Metal for React",
+            "description": "The tee junction of the library in solid metal, the water of the cutaway is left out.",
+            "dependencies": [],
+            "itemDependencies": ["tee-junction-solid-metal"],
+            "variant": "react",
+            "block": "TeeJunctionSolidMetalBlock",
+            "files": [
+                {
+                    "path": "blocks/tee-junction-solid-metal/tee-junction-solid-metal.react.ts",
+                    "target": "tee-junction-solid-metal/tee-junction-solid-metal.react.ts",
+                    "exports": ["TeeJunctionSolidMetal"]
+                }
+            ]
+        },
+        {
+            "name": "tee-junction-water-flow",
+            "type": "block",
+            "title": "Tee Junction with Water Flow",
+            "description": "The tee junction of the library with an animated water cutaway, the water runs through it.",
+            "dependencies": [],
+            "itemDependencies": ["tee-junction"],
+            "block": "TeeJunctionWaterFlowBlock",
+            "files": [
+                {
+                    "path": "blocks/tee-junction-water-flow/tee-junction-water-flow.ts",
+                    "target": "tee-junction-water-flow/tee-junction-water-flow.ts",
+                    "exports": ["TeeJunctionWaterFlowBlock"]
+                }
+            ]
+        },
+        {
+            "name": "tee-junction-water-flow-react",
+            "type": "block",
+            "title": "Tee Junction with Water Flow for React",
+            "description": "The tee junction of the library with an animated water cutaway, the water runs through it.",
+            "dependencies": [],
+            "itemDependencies": ["tee-junction-water-flow"],
+            "variant": "react",
+            "block": "TeeJunctionWaterFlowBlock",
+            "files": [
+                {
+                    "path": "blocks/tee-junction-water-flow/tee-junction-water-flow.react.ts",
+                    "target": "tee-junction-water-flow/tee-junction-water-flow.react.ts",
+                    "exports": ["TeeJunctionWaterFlow"]
                 }
             ]
         },
