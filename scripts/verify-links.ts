@@ -246,7 +246,8 @@ async function main(): Promise<void> {
     for (const file of files) {
         const name = file.slice(docsDir.length + 1).replace(/\.md$/, '')
 
-        if (name.startsWith('api/')) {
+        // The API inventory is maintained by repository tooling and has no route.
+        if (name.startsWith('api/') || name === 'api-index') {
             continue
         }
 

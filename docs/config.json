@@ -136,10 +136,6 @@
             "tab": "api",
             "children": [
                 {
-                    "label": "API Index",
-                    "to": "api-index"
-                },
-                {
                     "label": "Canvas",
                     "to": "api/canvas"
                 },
