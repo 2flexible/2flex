@@ -1,5 +1,11 @@
 # @2flexible/registry
 
+## 0.1.5
+
+### Patch Changes
+
+- 2b1b39f: Improve input and selectbox controls with compact, themeable numeric steppers with hold-to-repeat, focused editing colours, configurable dropdowns, a reusable switch appearance for checkboxes, and user change callbacks. Dropdown selections keep overlapping controls from receiving the same click.
+
 ## 0.1.4
 
 ### Patch Changes
