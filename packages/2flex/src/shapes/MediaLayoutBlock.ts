@@ -7,16 +7,36 @@ type ObjectFit = 'contain' | 'cover' | 'fill' | 'scale-down'
 type Repeat = number | 'fill'
 
 export interface MediaLayoutBlockOptions extends ShapeBlockOptions {
+    /** The source drawn inside the block. */
     source: ResolvedAs<
         string | CanvasImageSource,
         string | CanvasImageSource | undefined
     >
+    /** Horizontal sampling offset in the source. Defaults to 0. Cover fitting computes its own offset. */
     clipX?: RelativeType
+    /** Vertical sampling offset in the source. Defaults to 0. Cover fitting computes its own offset. */
     clipY?: RelativeType
+    /** Requested source sampling width. Fitting can recalculate it, and tiling uses the remaining source width. */
     clipWidth?: RelativeType
+    /** Requested source sampling height. Fitting can recalculate it, and tiling uses the remaining source height. */
     clipHeight?: RelativeType
+    /**
+     * Fits the source within the block using `contain`, `cover`, `fill` or
+     * `scale-down` (default). Tiling takes precedence when either repeat option
+     * is set.
+     */
     objectFit?: ObjectFit
+    /**
+     * Horizontal tiling. A positive tile count divides the block width into
+     * equal tiles. Use `'fill'` to draw whole source-sized tiles where they fit.
+     * An unset axis uses the full block width.
+     */
     repeatX?: Repeat
+    /**
+     * Vertical tiling. A positive tile count divides the block height into
+     * equal tiles. Use `'fill'` to draw whole source-sized tiles where they fit.
+     * An unset axis uses the full block height.
+     */
     repeatY?: Repeat
 }
 

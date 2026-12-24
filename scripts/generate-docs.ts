@@ -17,6 +17,7 @@ import {
     Converter,
     type DeclarationReflection,
     ReflectionKind,
+    ReferenceType,
     type ProjectReflection,
     type TypeDocOptions,
 } from 'typedoc'
@@ -43,7 +44,7 @@ const descriptions: Record<string, string> = {
     TextBlock: 'Editable, wrappable text with full font control.',
     LineBlock: 'A straight or cubic Bézier line with editable control points.',
     ImageBlock: 'An image with object-fit, clipping, and tiling.',
-    VideoBlock: 'Video playback drawn onto the canvas.',
+    VideoBlock: 'Video playback with fitting, clipping, and tiling.',
     utils: 'The helper functions of the library — units, colors, easing, and geometry.',
 }
 
@@ -98,7 +99,6 @@ const slugs: Record<string, string> = {
     LineBlock: 'line-block',
     ImageBlock: 'image-block',
     VideoBlock: 'video-block',
-    MediaLayoutBlock: 'media-layout-block',
 }
 
 /**
@@ -228,27 +228,47 @@ function removeInheritedMembers(project: ProjectReflection): void {
     const classes = project.getReflectionsByKind(
         ReflectionKind.Class
     ) as DeclarationReflection[]
-    /**
-     * A member is inherited when it comes from a parent class. The blocks are
-     * built from mixin functions, so the parent is not always a class the
-     * documentation knows about.
-     */
-    const isInherited = (child: { inheritedFrom?: unknown }): boolean =>
-        child.inheritedFrom !== undefined
-
     for (const reflection of classes) {
         if (keepsInheritedMembers.has(reflection.name)) {
             continue
         }
 
-        reflection.children = reflection.children?.filter(
-            (child) => !isInherited(child as { inheritedFrom?: unknown })
-        )
+        const options = project.getChildByName(`${reflection.name}Options`)
+        const keepMember = (child: DeclarationReflection): boolean => {
+            if (!child.inheritedFrom) return true
 
-        // the list of the children is cached, the groups are built from it
+            // Keep the accessors for options introduced by the unpublished
+            // media base. Refer to the public options type in their signatures.
+            const type = child.type
+            if (
+                !options ||
+                type?.type !== 'reference' ||
+                type.name !== 'OptionAccessor' ||
+                type.typeArguments?.[0]?.type !== 'reference' ||
+                type.typeArguments[0].qualifiedName !==
+                    'MediaLayoutBlockOptions'
+            ) {
+                return false
+            }
+
+            type.typeArguments[0] = ReferenceType.createResolvedReference(
+                options.name,
+                options,
+                project
+            )
+            child.comment ??= options
+                .getChildByName(child.name)
+                ?.comment?.clone()
+            return true
+        }
+
+        reflection.children = reflection.children?.filter(keepMember)
+
+        // The document list may also contain non-member reflections.
+        const children = new Set(reflection.children)
         reflection.childrenIncludingDocuments =
             reflection.childrenIncludingDocuments?.filter(
-                (child) => !isInherited(child as { inheritedFrom?: unknown })
+                (child) => !child.isDeclaration() || children.has(child)
             )
 
         // the groups are cached as well, they have to be built again

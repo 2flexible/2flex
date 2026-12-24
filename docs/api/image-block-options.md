@@ -1487,6 +1487,8 @@ selectable?: boolean;
 source: ResolvedAs<string | CanvasImageSource, string | CanvasImageSource | undefined>;
 ```
 
+The source drawn inside the block.
+
 ---
 
 ### clipX?
@@ -1494,6 +1496,8 @@ source: ResolvedAs<string | CanvasImageSource, string | CanvasImageSource | unde
 ```ts
 clipX?: RelativeType;
 ```
+
+Horizontal sampling offset in the source. Defaults to 0. Cover fitting computes its own offset.
 
 ---
 
@@ -1503,6 +1507,8 @@ clipX?: RelativeType;
 clipY?: RelativeType;
 ```
 
+Vertical sampling offset in the source. Defaults to 0. Cover fitting computes its own offset.
+
 ---
 
 ### clipWidth?
@@ -1510,6 +1516,8 @@ clipY?: RelativeType;
 ```ts
 clipWidth?: RelativeType;
 ```
+
+Requested source sampling width. Fitting can recalculate it, and tiling uses the remaining source width.
 
 ---
 
@@ -1519,6 +1527,8 @@ clipWidth?: RelativeType;
 clipHeight?: RelativeType;
 ```
 
+Requested source sampling height. Fitting can recalculate it, and tiling uses the remaining source height.
+
 ---
 
 ### objectFit?
@@ -1526,6 +1536,10 @@ clipHeight?: RelativeType;
 ```ts
 objectFit?: ObjectFit;
 ```
+
+Fits the source within the block using `contain`, `cover`, `fill` or
+`scale-down` (default). Tiling takes precedence when either repeat option
+is set.
 
 ---
 
@@ -1535,6 +1549,10 @@ objectFit?: ObjectFit;
 repeatX?: Repeat;
 ```
 
+Horizontal tiling. A positive tile count divides the block width into
+equal tiles. Use `'fill'` to draw whole source-sized tiles where they fit.
+An unset axis uses the full block width.
+
 ---
 
 ### repeatY?
@@ -1542,3 +1560,7 @@ repeatX?: Repeat;
 ```ts
 repeatY?: Repeat;
 ```
+
+Vertical tiling. A positive tile count divides the block height into
+equal tiles. Use `'fill'` to draw whole source-sized tiles where they fit.
+An unset axis uses the full block height.

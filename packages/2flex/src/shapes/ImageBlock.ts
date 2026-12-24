@@ -7,7 +7,7 @@ type ImageSourceFactory = (mediaSource?: HTMLImageElement) => HTMLImageElement
 type ImageBlockSource = string | ImageSourceFactory | CanvasImageSource
 
 /**
- * An image that is drawn onto the canvas.
+ * Draws an image URL or a canvas-compatible image source with fitting, cropping and tiling.
  */
 export class ImageBlock<
     T extends ImageBlockOptions = ImageBlockOptions,

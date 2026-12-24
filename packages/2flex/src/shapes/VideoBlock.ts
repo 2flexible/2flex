@@ -3,7 +3,9 @@ import { MediaLayoutBlock } from './MediaLayoutBlock'
 import { type OwnOptionAccessors } from '../BaseBlock'
 type OnPlayCallback = (timestamp: number) => void
 export interface VideoBlockOptions extends MediaLayoutBlockOptions {
+    /** Starts playback when the block initializes. Defaults to false. */
     autoPlay?: boolean
+    /** Called with the animation frame timestamp while playback is active. */
     onPlay?: OnPlayCallback
 }
 
@@ -13,7 +15,7 @@ interface VideoBlockAccessors extends OwnOptionAccessors<
 > {}
 
 /**
- * A video that is played onto the canvas.
+ * Plays an HTML video element on the canvas with fitting, cropping and frame tiling.
  */
 export class VideoBlock<
     T extends VideoBlockOptions = VideoBlockOptions,
