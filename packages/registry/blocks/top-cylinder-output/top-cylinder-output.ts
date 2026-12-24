@@ -37,11 +37,18 @@ const FRAMES_PER_CYCLE = 96
 
 type GradientStop = [offset: number, color: string]
 type DrawingContext = OffscreenCanvasRenderingContext2D
-type FlameFrame = {
+
+/**
+ * The frames of the flame, drawn once and kept.
+ *
+ * The flame is drawn from noise, the drawing of it costs more than the rest
+ * of the block. Every frame of the cycle is drawn once, the frames are kept
+ * in one picture, one under the other, so a frame of the flame is a copy of
+ * a picture.
+ */
+type FlameFrames = {
     canvas: OffscreenCanvas
-    context: DrawingContext
     image: ImageData
-    index: number
 }
 
 const HEAT_ROUTE = [
@@ -115,7 +122,7 @@ const FLANGE_STEEL: GradientStop[] = [
 
 /** Draws a burner and its flanged, cutaway outlet pipe. */
 export class TopCylinderOutputBlock extends PipeJoinBlock<TopCylinderOutputBlockOptions> {
-    #flameFrame?: FlameFrame
+    #flame?: FlameFrames
 
     constructor(options: TopCylinderOutputBlockOptions) {
         super(options)
@@ -751,36 +758,74 @@ export class TopCylinderOutputBlock extends PipeJoinBlock<TopCylinderOutputBlock
     }
 
     #drawFlame(context: DrawingContext, progress: number): void {
-        if (!this.#flameFrame) {
-            const canvas = new OffscreenCanvas(FLAME_WIDTH, FLAME_HEIGHT)
-            const flameContext = canvas.getContext('2d')
-            if (!flameContext) return
-            this.#flameFrame = {
-                canvas,
-                context: flameContext,
-                image: flameContext.createImageData(FLAME_WIDTH, FLAME_HEIGHT),
-                index: -1,
-            }
-        }
+        const frames = this.#flameFrames()
+        if (!frames) return
 
-        const frame = this.#flameFrame
-        const index = Math.floor(progress * FRAMES_PER_CYCLE)
-        if (frame.index !== index) {
-            this.#rasterizeFlame(frame, index / FRAMES_PER_CYCLE)
-            frame.index = index
-        }
+        const index = Math.floor(progress * FRAMES_PER_CYCLE) % FRAMES_PER_CYCLE
+        const sourceY = index * FLAME_HEIGHT
 
         context.save()
         context.globalCompositeOperation = 'screen'
         context.globalAlpha *= 0.3
         context.filter = `blur(${5 * this.#drawingScale(context)}px)`
-        context.drawImage(frame.canvas, 878, 982, 880, 292)
+        context.drawImage(
+            frames.canvas,
+            0,
+            sourceY,
+            FLAME_WIDTH,
+            FLAME_HEIGHT,
+            878,
+            982,
+            880,
+            292
+        )
         context.restore()
-        context.drawImage(frame.canvas, 878, 982, 880, 292)
+        context.drawImage(
+            frames.canvas,
+            0,
+            sourceY,
+            FLAME_WIDTH,
+            FLAME_HEIGHT,
+            878,
+            982,
+            880,
+            292
+        )
     }
 
-    #rasterizeFlame(frame: FlameFrame, progress: number): void {
-        const { width, height, data } = frame.image
+    /**
+     * The frames of the flame.
+     *
+     * The frames are drawn the first time the flame is drawn, they are kept
+     * then. The frames are drawn in one picture, one under the other.
+     */
+    #flameFrames(): FlameFrames | undefined {
+        if (this.#flame) return this.#flame
+
+        const canvas = new OffscreenCanvas(
+            FLAME_WIDTH,
+            FLAME_HEIGHT * FRAMES_PER_CYCLE
+        )
+        const flameContext = canvas.getContext('2d')
+        if (!flameContext) return undefined
+
+        const frames: FlameFrames = {
+            canvas,
+            image: flameContext.createImageData(FLAME_WIDTH, FLAME_HEIGHT),
+        }
+
+        for (let index = 0; index < FRAMES_PER_CYCLE; index++) {
+            this.#rasterizeFlame(frames, index / FRAMES_PER_CYCLE)
+            flameContext.putImageData(frames.image, 0, index * FLAME_HEIGHT)
+        }
+
+        this.#flame = frames
+
+        return frames
+    }
+
+    #rasterizeFlame(frames: FlameFrames, progress: number): void {
+        const { width, height, data } = frames.image
         // Each noise layer travels one full period per cycle to join at the loop.
         const drift = progress * 16
 
@@ -875,8 +920,6 @@ export class TopCylinderOutputBlock extends PipeJoinBlock<TopCylinderOutputBlock
                 data[index + 3] = alpha * 255
             }
         }
-
-        frame.context.putImageData(frame.image, 0, 0)
     }
 
     #mix(from: number, to: number, amount: number): number {
