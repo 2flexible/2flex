@@ -45,7 +45,7 @@ export const SelectableBlock = <TBase extends BlockConstructor<BaseBlock>>(
             block.#eventsAdded = true
 
             const mouseDownEvent = (event: MouseEvent) => {
-                if (!block.#isSelectable) return
+                if (!block.#isSelectable || block.canvas?.multiSelect) return
                 const isSelected = block.__isRunningEventActive(
                     SELECTABLE_RUNNING_EVENT
                 )

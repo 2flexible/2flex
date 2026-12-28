@@ -130,7 +130,9 @@ export const HotLineBlock = <TBase extends BlockConstructor<BaseBlock>>(
             block.#hotLineBlock.onRender((hotLineBlock: BaseBlock) => {
                 if (
                     !block.__isRunningEventActive(SELECTABLE_RUNNING_EVENT) ||
-                    !block.hotLines()
+                    !block.hotLines() ||
+                    (block.canvas?.multiSelect &&
+                        block.canvas.selectedBlocks.length > 1)
                 )
                     return
                 const size = block.hotCornerSize()

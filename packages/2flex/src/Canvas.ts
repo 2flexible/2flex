@@ -1,5 +1,6 @@
 import { type BaseBlockOptions, type BlockPayload } from './BaseBlock'
 import { BaseBlock } from './BaseBlock'
+import { Block } from './Block'
 import { CanvasScene } from './CanvasScene'
 import { type BlockQuery } from './CanvasScene'
 import { defaultBlocks } from './defaultBlocks'
@@ -18,6 +19,7 @@ import {
 } from './types'
 import {
     getPrototype,
+    rotateCordinatesByRadian,
     invalidArgument,
     isRecord,
     requireRecord,
@@ -29,6 +31,13 @@ import {
     validateLoadBlocks,
 } from './Utils'
 import {
+    DRAGGABLE_RUNNING_EVENT,
+    TEXT_EDITABLE_RUNNING_EVENT,
+    OVERFLOW_X_SCROLL_RUNNING_EVENT,
+    OVERFLOW_Y_SCROLL_RUNNING_EVENT,
+    RESIZABLE_RUNNING_EVENT,
+    ROTATABLE_RUNNING_EVENT,
+    SELECTABLE_RUNNING_EVENT,
     HOT_LINE_BLOCK_NAME,
     OVERFLOW_X_SCROLL_BAR_BLOCK_NAME,
     OVERFLOW_Y_SCROLL_BAR_BLOCK_NAME,
@@ -78,6 +87,11 @@ export interface CanvasOptions {
      * @defaultValue true
      */
     mouseMovement?: boolean
+    /**
+     * Enables Shift-click, background drag selection, Select All and group dragging.
+     * @defaultValue false
+     */
+    multiSelect?: boolean
     /**
      * Whether the actions of the canvas are stored in its history.
      *
@@ -150,6 +164,31 @@ export interface CanvasOptions {
 interface DefaultCanvasOptions extends Required<{
     [K in keyof CanvasOptions]-?: CanvasOptions[K]
 }> {}
+
+type Point = { x: number; y: number }
+type Marquee = {
+    start: Point
+    end: Point
+    initial: BaseBlock[]
+    extend: boolean
+}
+
+type GroupBounds = {
+    center: Point
+    width: number
+    height: number
+    angle: number
+}
+type GroupGesture = {
+    kind: 'drag' | 'resize' | 'rotate'
+    axis?: 'x' | 'y'
+    extent?: number
+    start: Point
+    last: Point
+    pivot: Point
+    angle: number
+    origins: Map<Block, Record<string, number>>
+}
 
 interface CanvasCurrentPosition {
     x: number
@@ -233,6 +272,12 @@ export class Canvas {
      */
     options?: CanvasOptions & ICssProperties
     #defaultOptions: DefaultCanvasOptions
+    #selected = new Set<Block>()
+    #marquee?: Marquee
+    #gesture?: GroupGesture
+    #groupAngle = 0
+    #frame?: Block
+    #selectionEvents = false
 
     #domCanvas: CanvasDOMManager
     #scene: CanvasScene
@@ -312,6 +357,7 @@ export class Canvas {
             moveSpeed: 100,
             keyboardMovement: true,
             mouseMovement: true,
+            multiSelect: false,
             positionX: 0,
             positionY: 0,
             positionZ: 1,
@@ -399,6 +445,8 @@ export class Canvas {
             this.#defaultOptions.moveSpeed = options.moveSpeed
         if (options.keyboardMovement !== undefined)
             this.#defaultOptions.keyboardMovement = options.keyboardMovement
+        if (options.multiSelect !== undefined)
+            this.#defaultOptions.multiSelect = options.multiSelect
         if (options.mouseMovement !== undefined)
             this.#defaultOptions.mouseMovement = options.mouseMovement
         if (options.positionX !== undefined)
@@ -438,6 +486,19 @@ export class Canvas {
         this.#primeGrid()
         this.#canvasFocusHandler()
         this.#checkMousePositionInCanvas()
+        this.#finishSelection()
+        this.#setSelection([])
+        if (this.multiSelect && !this.#selectionEvents) {
+            this.#selectionEvents = true
+            this.#addWindowListener('keydown', (event: KeyboardEvent) =>
+                this.#selectionKey(event)
+            )
+            this.#addWindowListener('mousemove', (event: MouseEvent) =>
+                this.#moveSelection(event)
+            )
+            this.#addWindowListener('mouseup', () => this.#finishSelection())
+            this.#addWindowListener('blur', () => this.#finishSelection())
+        }
         if (this.#defaultOptions.history) this.#snapshotHandler()
         if (this.#defaultOptions.mouseMovement) this.#handMove()
         if (this.#defaultOptions.keyboardMovement) this.#keyboardMove()
@@ -641,6 +702,7 @@ export class Canvas {
         this.#refreshHead()
         this.#applyPendingQuality(timestamp)
         this.#drawCachedBlocks()
+        if (this.#marquee || this.#selected.size > 1) this.#drawSelection()
         this.#buildDemandedHistory()
         this.#clearQueue()
     }
@@ -669,6 +731,12 @@ export class Canvas {
         const isRefresh = this.#queue['canvas:refresh:head']
         if (isRefresh) {
             this.#scene.sortBlocksByZIndex()
+            if (this.#selected.size) {
+                const live = new Set(this.#scene.getSortedBlocksByZIndex())
+                this.#setSelection(
+                    [...this.#selected].filter((block) => live.has(block))
+                )
+            }
             this.#sortAllDomEventsByZIndex()
             this.#registerDomEvents()
         }
@@ -779,6 +847,7 @@ export class Canvas {
             block.__disableRunningEvents()
         }
         this.#registeredCursors = new Map()
+        if (this.#selected.size) this.#setSelection(this.selectedBlocks)
     }
     #invokeAnimations(timestamp: Timestamp) {
         for (const animeFunc of Object.values(this.#canvasAnimations)) {
@@ -833,8 +902,14 @@ export class Canvas {
     }
     #buildDomEventFunc(eventName: string) {
         this.#canvasEvents[eventName].func = (e: Event) => {
+            const selecting =
+                this.multiSelect &&
+                eventName === 'mousedown' &&
+                e instanceof MouseEvent
+            if (selecting && this.#startGroup(e)) return
             for (const event of this.#canvasEvents[eventName].events)
                 event.func(e)
+            if (selecting) this.#selectionDown(e)
         }
     }
     #buildAddedDomEvents() {
@@ -1144,6 +1219,677 @@ export class Canvas {
         validateBlockConstructors(blocks, BaseBlock)
         this.#registeredBlocks.push(...blocks)
     }
+    #eligible(block: BaseBlock): block is Block {
+        return (
+            !block.__isHidden() && block.getOptionCurrent('selectable') === true
+        )
+    }
+
+    // Project both rectangles onto their edge normals. Equal endpoints count as
+    // contact, including a marquee touching just one rotated corner.
+    #touches(block: BaseBlock, start: Point, end: Point) {
+        const left = block.x()
+        const top = block.y()
+        const right = left + block.__boxWidth()
+        const bottom = top + block.__boxHeight()
+        const angle = block.__rotation()
+        if (!angle) {
+            return (
+                Math.max(start.x, end.x) >= Math.min(left, right) &&
+                Math.min(start.x, end.x) <= Math.max(left, right) &&
+                Math.max(start.y, end.y) >= Math.min(top, bottom) &&
+                Math.min(start.y, end.y) <= Math.max(top, bottom)
+            )
+        }
+        const corners = [
+            block.__rotateCordiantesByCenter(left, top, angle),
+            block.__rotateCordiantesByCenter(right, top, angle),
+            block.__rotateCordiantesByCenter(right, bottom, angle),
+            block.__rotateCordiantesByCenter(left, bottom, angle),
+        ]
+        const [topLeft, topRight, , bottomLeft] = corners
+        const axes = [
+            { x: 1, y: 0 },
+            { x: 0, y: 1 },
+            { x: topRight.x - topLeft.x, y: topRight.y - topLeft.y },
+            { x: bottomLeft.x - topLeft.x, y: bottomLeft.y - topLeft.y },
+        ]
+        return axes.every(({ x, y }) => {
+            const project = (p: Point) => p.x * x + p.y * y
+            const values = corners.map(project)
+            const a = project(start)
+            const b = project(end)
+            const c = project({ x: start.x, y: end.y })
+            const d = project({ x: end.x, y: start.y })
+            return (
+                Math.max(...values) >= Math.min(a, b, c, d) &&
+                Math.min(...values) <= Math.max(a, b, c, d)
+            )
+        })
+    }
+
+    #hasMovingParent(block: BaseBlock, moving: Set<BaseBlock>) {
+        while (block.__hasParentBlock && block.parentNode) {
+            block = block.parentNode
+            if (moving.has(block)) return true
+        }
+        return false
+    }
+
+    #selectionPosition(block: BaseBlock) {
+        const values: Record<string, number> = { x: block.x(), y: block.y() }
+        for (const key of ['left', 'top', 'right', 'bottom'] as const) {
+            const value = block[key]()
+            if (value !== undefined) values[key] = value
+        }
+        return values
+    }
+
+    #setSelection(items: BaseBlock[]) {
+        const next = new Set(
+            items.filter(
+                (block): block is Block =>
+                    block.canvas === this && this.#eligible(block)
+            )
+        )
+        if (
+            next.size !== this.#selected.size ||
+            [...next].some((block) => !this.#selected.has(block))
+        )
+            this.#groupAngle = 0
+        // The group owns the handles while multiple blocks are selected.
+        for (const block of new Set([...this.#selected, ...next])) {
+            const active = next.size === 1 && next.has(block)
+            if (
+                block.__isRunningEventActive(SELECTABLE_RUNNING_EVENT) ===
+                active
+            )
+                continue
+            block.__updateRunningEvent(SELECTABLE_RUNNING_EVENT, active)
+            block.__invokeChange()
+            // Corner handles can occupy tiles outside the owner's bounds.
+            // Invalidate the helper itself when its visibility changes.
+            block.listOnlyChilds((child) => {
+                if (child.getOptionCurrent('name') === HOT_LINE_BLOCK_NAME)
+                    this.demandInvoke(child)
+            })
+        }
+        this.#selected = next
+    }
+
+    #finishSelection(cancel = false) {
+        if (this.#marquee && cancel) this.#setSelection(this.#marquee.initial)
+        this.#marquee = undefined
+        const gesture = this.#gesture
+        if (!gesture) return
+        this.#gesture = undefined
+        if (cancel) this.#groupAngle = gesture.angle
+        for (const [block, before] of gesture.origins) {
+            const after = this.#transformValues(block, gesture.kind)
+            if (Object.keys(before).every((key) => before[key] === after[key]))
+                continue
+            if (cancel) this.#applyTransform(block, before)
+            else block.__invokeHistory(before, after)
+        }
+    }
+
+    #transformValues(block: Block, kind: GroupGesture['kind']) {
+        const values = this.#selectionPosition(block)
+        if (kind === 'resize') {
+            values.width = block.width()
+            values.height = block.height()
+        }
+        if (kind === 'rotate') values.rotate = block.rotate()
+        return values
+    }
+
+    #applyTransform(block: Block, values: Record<string, number>) {
+        // Accessors update geometry without recording a history entry per move.
+        for (const [key, value] of Object.entries(values))
+            getPrototype(block, key)?.value.call(block, value)
+        block.__invokeChange()
+    }
+
+    #groupBounds(): GroupBounds | undefined {
+        if (this.#selected.size < 2) return
+        const selected = this.selectedBlocks
+        if (selected.length < 2) return
+        let left = Infinity,
+            top = Infinity,
+            right = -Infinity,
+            bottom = -Infinity
+        for (const block of selected) {
+            const x = block.x(),
+                y = block.y()
+            for (const px of [x, x + block.__boxWidth()]) {
+                for (const py of [y, y + block.__boxHeight()]) {
+                    const corner = block.__rotateCordiantesByCenter(
+                        px,
+                        py,
+                        block.__rotation()
+                    )
+                    const point = rotateCordinatesByRadian(
+                        corner.x,
+                        corner.y,
+                        0,
+                        0,
+                        -this.#groupAngle
+                    )
+                    left = Math.min(left, point.x)
+                    top = Math.min(top, point.y)
+                    right = Math.max(right, point.x)
+                    bottom = Math.max(bottom, point.y)
+                }
+            }
+        }
+        const center = rotateCordinatesByRadian(
+            (left + right) / 2,
+            (top + bottom) / 2,
+            0,
+            0,
+            this.#groupAngle
+        )
+        return {
+            center,
+            width: right - left,
+            height: bottom - top,
+            angle: this.#groupAngle,
+        }
+    }
+
+    #groupStyle() {
+        const members = this.selectedBlocks
+        return (
+            members.find((block) => block.hotLines()) ??
+            members.find((block) => !block.initOptions.has('hotLines'))
+        )
+    }
+
+    #groupTarget(point: Point, bounds: GroupBounds) {
+        const { center, width, height, angle } = bounds
+        const local = rotateCordinatesByRadian(
+            point.x,
+            point.y,
+            center.x,
+            center.y,
+            -angle
+        )
+        const dx = local.x - center.x,
+            dy = local.y - center.y
+        const x = Math.abs(dx) - width / 2,
+            y = Math.abs(dy) - height / 2
+        const style = this.#groupStyle()
+        if (style) {
+            const size = Math.max(
+                style.hotCornerSize() / 2,
+                5 / this.view.scale
+            )
+            const nearX = Math.abs(x) <= size
+            const nearY = Math.abs(y) <= size
+            if (
+                (nearX || nearY) &&
+                x <= size &&
+                y <= size &&
+                this.selectedBlocks.some((block) => block.resizable())
+            ) {
+                const axis: GroupGesture['axis'] =
+                    nearX && nearY ? undefined : nearX ? 'x' : 'y'
+                const oppositeX = axis === 'y' ? 0 : (Math.sign(dx) * width) / 2
+                const oppositeY =
+                    axis === 'x' ? 0 : (Math.sign(dy) * height) / 2
+                const pivot = rotateCordinatesByRadian(
+                    center.x - oppositeX,
+                    center.y - oppositeY,
+                    center.x,
+                    center.y,
+                    angle
+                )
+                const extent =
+                    axis === 'x'
+                        ? 2 * oppositeX
+                        : axis === 'y'
+                          ? 2 * oppositeY
+                          : undefined
+                const direction =
+                    angle +
+                    (axis === 'x'
+                        ? 0
+                        : axis === 'y'
+                          ? Math.PI / 2
+                          : dx * dy > 0
+                            ? Math.PI / 4
+                            : -Math.PI / 4)
+                const cursors = [
+                    'ew-resize',
+                    'nwse-resize',
+                    'ns-resize',
+                    'nesw-resize',
+                ]
+                const cursor =
+                    cursors[
+                        ((Math.round(direction / (Math.PI / 4)) % 4) + 4) % 4
+                    ]
+                return { kind: 'resize' as const, axis, extent, pivot, cursor }
+            }
+            const reach = Math.max(
+                style.hotRotatableAreaSize(),
+                15 / this.view.scale
+            )
+            if (
+                x >= -size &&
+                y >= -size &&
+                x <= reach &&
+                y <= reach &&
+                (x > size || y > size) &&
+                this.selectedBlocks.some((block) => block.rotatable())
+            )
+                return {
+                    kind: 'rotate' as const,
+                    pivot: center,
+                    cursor: 'cell',
+                }
+        }
+        if (x <= 0 && y <= 0)
+            return { kind: 'drag' as const, pivot: center, cursor: 'move' }
+    }
+
+    #startGroup(event: MouseEvent) {
+        if (
+            event.button !== 0 ||
+            event.shiftKey ||
+            !this.isMouseEventAllowed ||
+            event.defaultPrevented
+        )
+            return false
+        const bounds = this.#groupBounds()
+        if (!bounds) return false
+        const start = this.getCursorPosition(event)
+        const target = this.#groupTarget(start, bounds)
+        if (!target) return false
+        if (target.kind === 'drag') {
+            const hit = this.#hitSelection(event)
+            if (hit && !this.#selected.has(hit)) return false
+            if (
+                this.#scene
+                    .getSortedBlocksByZIndex()
+                    .some(
+                        (block) =>
+                            [
+                                OVERFLOW_X_SCROLL_BAR_BLOCK_NAME,
+                                OVERFLOW_Y_SCROLL_BAR_BLOCK_NAME,
+                            ].includes(block.getOptionCurrent('name') ?? '') &&
+                            !block.__isHidden() &&
+                            block.checkInBound(event)
+                    )
+            )
+                return false
+        }
+        this.#finishSelection()
+        const moving = new Set(
+            this.selectedBlocks.filter(
+                (block) =>
+                    block.position() !== 'fixed' &&
+                    (target.kind === 'drag'
+                        ? block.draggable()
+                        : target.kind === 'resize'
+                          ? block.resizable()
+                          : block.rotatable())
+            )
+        )
+        const origins = new Map<Block, Record<string, number>>()
+        for (const block of moving) {
+            if (!this.#hasMovingParent(block, moving))
+                origins.set(block, this.#transformValues(block, target.kind))
+        }
+        if (!origins.size) return false
+        this.#gesture = {
+            kind: target.kind,
+            start,
+            last: start,
+            pivot: target.pivot,
+            axis: target.axis,
+            extent: target.extent,
+            angle: bounds.angle,
+            origins,
+        }
+        event.preventDefault()
+        return true
+    }
+
+    #hitSelection(event: MouseEvent) {
+        const scene = this.#scene.getSortedBlocksByZIndex()
+        for (let index = scene.length - 1; index >= 0; index--) {
+            const block = scene[index]
+            if (this.#eligible(block) && block.checkInBound(event)) return block
+        }
+    }
+
+    #selectionDown(event: MouseEvent) {
+        if (
+            event.button !== 0 ||
+            !this.isMouseEventAllowed ||
+            event.defaultPrevented
+        )
+            return
+        this.#finishSelection()
+        const scene = this.#scene.getSortedBlocksByZIndex()
+        if (
+            scene.some((block) =>
+                [
+                    RESIZABLE_RUNNING_EVENT,
+                    ROTATABLE_RUNNING_EVENT,
+                    OVERFLOW_X_SCROLL_RUNNING_EVENT,
+                    OVERFLOW_Y_SCROLL_RUNNING_EVENT,
+                ].some((key) => block.__isRunningEventActive(key))
+            )
+        )
+            return
+        const start = this.getCursorPosition(event)
+        const hit = this.#hitSelection(event)
+        if (!hit) {
+            this.#marquee = {
+                start,
+                end: start,
+                initial: [...this.#selected],
+                extend: event.shiftKey,
+            }
+            if (!event.shiftKey) this.#setSelection([])
+        } else if (event.shiftKey) {
+            hit.__updateRunningEvent(DRAGGABLE_RUNNING_EVENT, false)
+            this.#setSelection(
+                this.#selected.has(hit)
+                    ? [...this.#selected].filter((item) => item !== hit)
+                    : [...this.#selected, hit]
+            )
+        } else if (!this.#selected.has(hit)) this.#setSelection([hit])
+    }
+
+    #moveSelection(event: MouseEvent) {
+        if (!this.multiSelect) return
+        if (!this.#marquee && !this.#gesture) {
+            if (!this.isMouseEventAllowed) return
+            if (
+                event.target !== this.canvas ||
+                event.buttons ||
+                this.#selected.size < 2
+            )
+                return
+            const bounds = this.#groupBounds()
+            if (bounds)
+                this.changeCursor(
+                    this.#groupTarget(this.getCursorPosition(event), bounds)
+                        ?.cursor ?? 'auto'
+                )
+            return
+        }
+        if (!event.buttons) return this.#finishSelection()
+        const point = this.getCursorPosition(event)
+        if (this.#marquee) {
+            const area = this.#marquee
+            area.end = point
+            const hits = this.#scene
+                .getSortedBlocksByZIndex()
+                .filter(
+                    (block) =>
+                        this.#eligible(block) &&
+                        this.#touches(block, area.start, area.end)
+                )
+            this.#setSelection(area.extend ? [...area.initial, ...hits] : hits)
+        }
+        if (this.#gesture) this.#moveGroup(this.#gesture, point, event)
+    }
+
+    #resizeFactors(block: Block, gesture: GroupGesture) {
+        if (!gesture.axis) return { x: 1, y: 1 }
+        // Keep the block's own rotation. A quarter-turn swaps its local axes.
+        const angle = block.__rotation() - gesture.angle
+        const horizontal = Math.cos(angle) ** 2
+        const vertical = Math.sin(angle) ** 2
+        return gesture.axis === 'x'
+            ? { x: horizontal, y: vertical }
+            : { x: vertical, y: horizontal }
+    }
+
+    #moveGroup(gesture: GroupGesture, point: Point, event: MouseEvent) {
+        const { kind, start, last, pivot, origins } = gesture
+        const dx = point.x - last.x,
+            dy = point.y - last.y
+        gesture.last = point
+        if (kind === 'drag') {
+            for (const block of origins.keys()) {
+                if (dx && block.draggableX()) block.__translateX(dx)
+                if (dy && block.draggableY()) block.__translateY(dy)
+                block.onDraggable()?.(event)
+                block.__invokeChange()
+            }
+            return
+        }
+        const sx = start.x - pivot.x,
+            sy = start.y - pivot.y
+        const px = point.x - pivot.x,
+            py = point.y - pivot.y
+        const angle =
+            kind === 'rotate'
+                ? Math.atan2(py * sx - px * sy, px * sx + py * sy)
+                : 0
+        let scale = 1
+        const { axis, extent } = gesture
+        if (kind === 'resize') {
+            if (axis && extent) {
+                const delta = rotateCordinatesByRadian(
+                    point.x - start.x,
+                    point.y - start.y,
+                    0,
+                    0,
+                    -gesture.angle
+                )
+                scale = 1 + delta[axis] / extent
+            } else {
+                const length = sx * sx + sy * sy
+                if (!length) return
+                scale = (px * sx + py * sy) / length
+            }
+            let min = 0.001,
+                max = Infinity
+            for (const [block, before] of origins) {
+                const factors = this.#resizeFactors(block, gesture)
+                for (const [size, lower, upper, factor] of [
+                    [
+                        before.width,
+                        block.minWidth(),
+                        block.maxWidth(),
+                        factors.x,
+                    ],
+                    [
+                        before.height,
+                        block.minHeight(),
+                        block.maxHeight(),
+                        factors.y,
+                    ],
+                ]) {
+                    if (!size || !factor) continue
+                    min = Math.max(
+                        min,
+                        1 + ((lower ?? 0) / Math.abs(size) - 1) / factor
+                    )
+                    max = Math.min(
+                        max,
+                        1 + ((upper ?? Infinity) / Math.abs(size) - 1) / factor
+                    )
+                }
+            }
+            scale = Math.min(max, Math.max(min, scale))
+        }
+        this.#groupAngle = gesture.angle + angle
+        for (const [block, before] of origins) {
+            const width = before.width ?? block.width(),
+                height = before.height ?? block.height()
+            const cx = before.x + width / 2,
+                cy = before.y + height / 2
+            let center = rotateCordinatesByRadian(
+                cx,
+                cy,
+                pivot.x,
+                pivot.y,
+                angle
+            )
+            let nextWidth = width,
+                nextHeight = height
+            if (kind === 'resize') {
+                const local = rotateCordinatesByRadian(
+                    cx,
+                    cy,
+                    pivot.x,
+                    pivot.y,
+                    -gesture.angle
+                )
+                const scaleX = axis === 'y' ? 1 : scale
+                const scaleY = axis === 'x' ? 1 : scale
+                center = rotateCordinatesByRadian(
+                    pivot.x + (local.x - pivot.x) * scaleX,
+                    pivot.y + (local.y - pivot.y) * scaleY,
+                    pivot.x,
+                    pivot.y,
+                    gesture.angle
+                )
+                const factors = this.#resizeFactors(block, gesture)
+                nextWidth = width * (1 + (scale - 1) * factors.x)
+                nextHeight = height * (1 + (scale - 1) * factors.y)
+            }
+            const x = center.x - nextWidth / 2
+            const y = center.y - nextHeight / 2
+            const values: Record<string, number> = { ...before, x, y }
+            if (kind === 'resize') {
+                values.width = nextWidth
+                values.height = nextHeight
+            } else values.rotate = before.rotate + angle
+            if (block.__hasParentBlock && block.position() === 'relative') {
+                values.left = (before.left ?? 0) + x - before.x
+                values.top = (before.top ?? 0) + y - before.y
+            }
+            this.#applyTransform(block, values)
+            if (kind === 'resize') block.onResizable()?.(event)
+            else block.onRotatable()?.(event)
+        }
+    }
+
+    #drawSelection() {
+        const ctx = this.context
+        if (!ctx || (!this.#marquee && this.#selected.size < 2)) return
+        const { scale, tx, ty } = this.view
+        const ratio = this.#domCanvas.pixelRatio
+        ctx.save()
+        ctx.setTransform(
+            ratio * scale,
+            0,
+            0,
+            ratio * scale,
+            ratio * tx,
+            ratio * ty
+        )
+        if (this.#marquee && this.#marquee.start !== this.#marquee.end) {
+            const { start, end } = this.#marquee
+            ctx.fillStyle = 'rgba(37, 99, 235, 0.12)'
+            ctx.strokeStyle = '#2563eb'
+            ctx.lineWidth = 1 / scale
+            ctx.fillRect(start.x, start.y, end.x - start.x, end.y - start.y)
+            ctx.strokeRect(start.x, start.y, end.x - start.x, end.y - start.y)
+        }
+        const bounds = this.#groupBounds()
+        if (bounds) {
+            const style = this.#groupStyle()
+            if (style) this.#drawGroup(ctx, bounds, style)
+        }
+        ctx.restore()
+    }
+
+    #drawGroup(
+        ctx: CanvasRenderingContext2D,
+        bounds: GroupBounds,
+        style: Block
+    ) {
+        // Keep the proxy off the scene graph. Its native hotline child paints
+        // directly over the cached tiles, without changing the selected parents.
+        if (!this.#frame) {
+            this.#frame = new Block({
+                hotLines: true,
+                selectable: true,
+                draggable: true,
+                resizable: true,
+                rotatable: true,
+                width: 1,
+                height: 1,
+            })
+            this.#frame.init()
+            this.#frame.__updateRunningEvent(SELECTABLE_RUNNING_EVENT, true)
+            this.#frame.listOnlyChilds((child) => child.init())
+        }
+        const frame = this.#frame
+        const { center, width, height, angle } = bounds
+        frame.x(center.x - width / 2)
+        frame.y(center.y - height / 2)
+        frame.width(width)
+        frame.height(height)
+        frame.hotCornerSize(style.hotCornerSize())
+        frame.hotCornerRadius(style.hotCornerRadius())
+        frame.hotCornerStrokeWidth(style.hotCornerStrokeWidth())
+        frame.hotCornerStrokeColor(style.hotCornerStrokeColor())
+        frame.hotCornerBackgroundColor(style.hotCornerBackgroundColor())
+        frame.hotLineStrokeWidth(style.hotLineStrokeWidth())
+        frame.hotLineStrokeColor(style.hotLineStrokeColor())
+        frame.updateCords()
+        ctx.translate(center.x, center.y)
+        ctx.rotate(angle)
+        ctx.translate(-center.x, -center.y)
+        frame.listOnlyChilds((child) => {
+            child.context = ctx as unknown as OffscreenCanvasRenderingContext2D
+            child.render()
+            child.context = undefined
+        })
+    }
+
+    #selectionKey(event: KeyboardEvent) {
+        const selectAll =
+            (event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'a'
+        if (!this.multiSelect || (!selectAll && event.key !== 'Escape')) return
+        if (
+            !this.isFocused ||
+            event.defaultPrevented ||
+            event.isComposing ||
+            this.#scene
+                .getSortedBlocksByZIndex()
+                .some((block) =>
+                    block.__isRunningEventActive(TEXT_EDITABLE_RUNNING_EVENT)
+                )
+        )
+            return
+        if (selectAll) this.selectAll()
+        else if (this.#marquee || this.#gesture) this.#finishSelection(true)
+        else this.clearSelection()
+        event.preventDefault()
+    }
+
+    /** Whether the canvas manages multi-selection. */
+    get multiSelect() {
+        return this.#defaultOptions.multiSelect
+    }
+    /** Returns the visible, selectable blocks in the current selection. */
+    get selectedBlocks(): Block[] {
+        return [...this.#selected].filter((block) => this.#eligible(block))
+    }
+    /** Replaces the selection on a canvas with multi-selection enabled. */
+    select(...blocks: BaseBlock[]) {
+        if (this.multiSelect) this.#setSelection(blocks)
+    }
+    /** Selects all visible, selectable blocks when multi-selection is enabled. */
+    selectAll() {
+        if (this.multiSelect)
+            this.#setSelection(this.#scene.getSortedBlocksByZIndex())
+    }
+    /** Clears the current multi-selection. */
+    clearSelection() {
+        this.#setSelection([])
+    }
     /**
      * Searches the scene and returns every block that matches the query.
      *
@@ -1201,6 +1947,10 @@ export class Canvas {
             window.removeEventListener(type, func)
         this.#windowListeners = []
         this.#domCanvas.destroy()
+        this.#selected.clear()
+        this.#frame = undefined
+        this.#gesture = undefined
+        this.#marquee = undefined
         this.#scene.head.childNodes.clear()
     }
     /**
@@ -1208,6 +1958,7 @@ export class Canvas {
      */
     undo() {
         if (!this.#defaultOptions.history) return
+        this.#groupAngle = 0
         this.#history.toBack()
         this.#invokeHistory()
     }
@@ -1216,6 +1967,7 @@ export class Canvas {
      */
     redo() {
         if (!this.#defaultOptions.history) return
+        this.#groupAngle = 0
         this.#history.toFuture()
         this.#invokeHistory()
     }

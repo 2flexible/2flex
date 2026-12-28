@@ -23,6 +23,7 @@ export const HELPER_BLOCK_NAMES = [
     HOT_LINE_BLOCK_NAME,
 ]
 
+export const TEXT_EDITABLE_RUNNING_EVENT = 'text-editable'
 export const SELECTABLE_RUNNING_EVENT = 'selecting'
 export const RESIZABLE_RUNNING_EVENT = 'resizing'
 export const DRAGGABLE_RUNNING_EVENT = 'dragging'

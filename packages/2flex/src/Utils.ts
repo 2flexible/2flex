@@ -1005,6 +1005,7 @@ export function validateCanvasSettings(
             case 'history':
             case 'keyboardMovement':
             case 'mouseMovement':
+            case 'multiSelect':
                 if (typeof value !== 'boolean')
                     invalidArgument(method, field, 'a boolean', value)
                 break

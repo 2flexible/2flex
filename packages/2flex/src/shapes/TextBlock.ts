@@ -6,6 +6,7 @@ import {
 import {
     initialCorners,
     SELECTABLE_RUNNING_EVENT,
+    TEXT_EDITABLE_RUNNING_EVENT,
     DRAGGABLE_RUNNING_EVENT,
 } from '../const'
 import { DummyCanvas } from '../DummyCanvas'
@@ -97,7 +98,6 @@ type LetterMetrics = {
     descent: number
 }
 
-const TEXT_EDITABLE_RUNNING_EVENT = 'text-editable'
 const TEXT_EDITING_RUNNING_EVENT = 'text-editing'
 const TEXT_HIGHLIGHT_COLOR = 'rgba(0, 13, 255, 0.47)'
 const CARET_LINE_HEIGHT_GAP = 10
