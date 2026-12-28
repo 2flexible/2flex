@@ -70,6 +70,72 @@
             ]
         },
         {
+            "name": "color-selector",
+            "type": "block",
+            "title": "Color selector",
+            "description": "Select a color on the canvas using hue, saturation, brightness and hex values.",
+            "dependencies": [],
+            "itemDependencies": ["input"],
+            "block": "ColorSelectorBlock",
+            "files": [
+                {
+                    "path": "blocks/color-selector/color-selector.ts",
+                    "target": "color-selector/color-selector.ts",
+                    "exports": ["ColorSelectorBlock"]
+                }
+            ]
+        },
+        {
+            "name": "color-selector-react",
+            "type": "block",
+            "title": "Color selector for React",
+            "description": "Select a color on the canvas using hue, saturation, brightness and hex values.",
+            "dependencies": [],
+            "itemDependencies": ["color-selector"],
+            "variant": "react",
+            "block": "ColorSelectorBlock",
+            "files": [
+                {
+                    "path": "blocks/color-selector/color-selector.react.ts",
+                    "target": "color-selector/color-selector.react.ts",
+                    "exports": ["ColorSelector"]
+                }
+            ]
+        },
+        {
+            "name": "combobox",
+            "type": "block",
+            "title": "Combobox",
+            "description": "Search and select an option on the canvas.",
+            "dependencies": [],
+            "itemDependencies": ["input"],
+            "block": "ComboboxBlock",
+            "files": [
+                {
+                    "path": "blocks/combobox/combobox.ts",
+                    "target": "combobox/combobox.ts",
+                    "exports": ["ComboboxBlock"]
+                }
+            ]
+        },
+        {
+            "name": "combobox-react",
+            "type": "block",
+            "title": "Combobox for React",
+            "description": "Search and select an option on the canvas.",
+            "dependencies": [],
+            "itemDependencies": ["combobox"],
+            "variant": "react",
+            "block": "ComboboxBlock",
+            "files": [
+                {
+                    "path": "blocks/combobox/combobox.react.ts",
+                    "target": "combobox/combobox.react.ts",
+                    "exports": ["Combobox"]
+                }
+            ]
+        },
+        {
             "name": "selectbox",
             "type": "block",
             "title": "Selectbox",
