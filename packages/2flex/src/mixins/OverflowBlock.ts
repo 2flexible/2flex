@@ -120,13 +120,6 @@ export const OverflowBlock = <TBase extends BlockConstructor<BaseBlock>>(
             if (!this.#overflowXscrollBarBlock) return
             const { minX, maxX, minY, maxY } = this.#visualBounds()
             const coverTop = Math.max(maxY - OVERFLOW_AREA_GAP, minY)
-            const scale = this.canvas?.view.scale ?? 1
-            const tx = this.canvas?.view.tx ?? 0
-            const ty = this.canvas?.view.ty ?? 0
-            const position = this.getOptionCurrent('position')
-            const isExpilict = position === 'fixed' || position === 'sticky'
-            const left = !isExpilict ? minX : minX * scale + tx
-            const top = !isExpilict ? coverTop : coverTop * scale + ty
             this.#overflowXscrollBarBlock.rotationCenterX(
                 this.rotationCenterX()
             )
@@ -134,8 +127,8 @@ export const OverflowBlock = <TBase extends BlockConstructor<BaseBlock>>(
                 this.rotationCenterY()
             )
             this.#overflowXscrollBarBlock.rotate(this.__rotation())
-            this.#overflowXscrollBarBlock.left(left)
-            this.#overflowXscrollBarBlock.top(top)
+            this.#overflowXscrollBarBlock.left(minX)
+            this.#overflowXscrollBarBlock.top(coverTop)
             this.#overflowXscrollBarBlock.width(maxX - minX)
             this.#overflowXscrollBarBlock.height(OVERFLOW_AREA_GAP)
         }
@@ -146,15 +139,6 @@ export const OverflowBlock = <TBase extends BlockConstructor<BaseBlock>>(
                 OVERFLOW_AREA_GAP,
                 maxY - minY - this.#overflowScrollYHeightCut
             )
-            const scale = this.canvas?.view.scale ?? 1
-            const tx = this.canvas?.view.tx ?? 0
-            const ty = this.canvas?.view.ty ?? 0
-            const position = this.getOptionCurrent('position')
-            const isExpilict = position === 'fixed' || position === 'sticky'
-            const left = !isExpilict
-                ? maxX - OVERFLOW_AREA_GAP
-                : (maxX - OVERFLOW_AREA_GAP) * scale + tx
-            const top = !isExpilict ? minY : minY * scale + ty
             this.#overflowYscrollBarBlock.rotationCenterX(
                 this.rotationCenterX()
             )
@@ -162,8 +146,8 @@ export const OverflowBlock = <TBase extends BlockConstructor<BaseBlock>>(
                 this.rotationCenterY()
             )
             this.#overflowYscrollBarBlock.rotate(this.__rotation())
-            this.#overflowYscrollBarBlock.left(left)
-            this.#overflowYscrollBarBlock.top(top)
+            this.#overflowYscrollBarBlock.left(maxX - OVERFLOW_AREA_GAP)
+            this.#overflowYscrollBarBlock.top(minY)
             this.#overflowYscrollBarBlock.width(OVERFLOW_AREA_GAP)
             this.#overflowYscrollBarBlock.height(coverHeight)
         }
@@ -380,9 +364,10 @@ export const OverflowBlock = <TBase extends BlockConstructor<BaseBlock>>(
         #overflowXScrollBar(block: OverflowBlock) {
             if (block.#overflowXscrollBarBlock)
                 return block.#overflowXscrollBarBlock
+            // The bounds are in canvas coordinates, including for fixed parents.
             const scrollBar = new BaseBlock({
                 name: OVERFLOW_X_SCROLL_BAR_BLOCK_NAME,
-                position: 'fixed',
+                position: 'absolute',
             })
             block.#overflowXscrollBarBlock = scrollBar
             block.#updateOverflowXBlockParameters()
@@ -533,7 +518,7 @@ export const OverflowBlock = <TBase extends BlockConstructor<BaseBlock>>(
 
             const scrollBar = new BaseBlock({
                 name: OVERFLOW_Y_SCROLL_BAR_BLOCK_NAME,
-                position: 'fixed',
+                position: 'absolute',
             })
             block.#overflowYscrollBarBlock = scrollBar
             block.#updateOverflowYBlockParameters()

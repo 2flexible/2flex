@@ -22,7 +22,6 @@ export class CanvasScene {
     #latestNodeId
     #blocks: BaseBlock[]
     #nodeIdIndex: Map<number, BaseBlock>
-    #treeOrder: Map<number, number>
     #contextOf: Map<number, StackingContext>
     #nestedContextOf: Map<number, StackingContext>
     #paintContextOf: Map<number, StackingContext>
@@ -35,7 +34,6 @@ export class CanvasScene {
         this.#latestNodeId = 1
         this.#blocks = []
         this.#nodeIdIndex = new Map()
-        this.#treeOrder = new Map()
         this.#contextOf = new Map()
         this.#nestedContextOf = new Map()
         this.#paintContextOf = new Map()
@@ -104,7 +102,6 @@ export class CanvasScene {
         }
         groups.negative.sort((a, b) => this.#compareByZIndex(a, b))
         groups.positive.sort((a, b) => this.#compareByZIndex(a, b))
-        groups.inFlow.sort((a, b) => this.#compareByTreeOrder(a, b))
         return [...groups.negative, ...groups.inFlow, ...groups.positive]
     }
     // the content of the owner of a helper block, the owner itself when it
@@ -115,7 +112,7 @@ export class CanvasScene {
         const content = context.participants.find(
             (participant) =>
                 participant !== owner &&
-                participant !== helper &&
+                !this.#isHelperBlock(participant) &&
                 this.#isDescendantOf(participant, owner)
         )
         return content ?? owner
@@ -133,31 +130,28 @@ export class CanvasScene {
         // a helper has no z index, it follows the content of its owner
         const aZIndex = a.__zIndex()
         const bZIndex = b.__zIndex()
-        if (aZIndex === bZIndex) return this.#compareByTreeOrder(a, b)
+        if (aZIndex === bZIndex) return 0
         if (aZIndex === undefined) return 1
         if (bZIndex === undefined) return -1
         return aZIndex - bZIndex
     }
-    #compareByTreeOrder(a: BaseBlock, b: BaseBlock) {
-        if (this.#isHelperBlock(a) && this.#isHelperBlock(b)) {
-            const aRank = this.#helperRank(a)
-            const bRank = this.#helperRank(b)
-            if (aRank !== bRank) return aRank - bRank
-        }
-        return this.#treeOrder.get(a.nodeId!)! - this.#treeOrder.get(b.nodeId!)!
-    }
-
     #isHelperBlock(block: BaseBlock) {
         const name = block.getOptionCurrent('name')
         return !!name && HELPER_BLOCK_NAMES.includes(name)
     }
     #helperRank(block: BaseBlock) {
-        return block.getOptionCurrent('name') === HOT_LINE_BLOCK_NAME ? 1 : 0
+        if (!this.#isHelperBlock(block)) return 0
+        return block.getOptionCurrent('name') === HOT_LINE_BLOCK_NAME ? 2 : 1
     }
     #buildContexts(owner: BaseBlock | undefined, context: StackingContext) {
         const children = owner
             ? [...(owner.childNodes as Set<BaseBlock>)]
             : [...(this.head.childNodes as Set<BaseBlock>)]
+        // Order helpers within their owner before flattening the tree. Stable
+        // z-index sorting then preserves this order between equal participants.
+        if (children.some((child) => this.#isHelperBlock(child))) {
+            children.sort((a, b) => this.#helperRank(a) - this.#helperRank(b))
+        }
         for (const child of children) {
             context.participants.push(child)
             this.#contextOf.set(child.nodeId!, context)
@@ -234,12 +228,9 @@ export class CanvasScene {
     buildSceneGraph() {
         this.#blocks = []
         this.#nodeIdIndex = new Map()
-        this.#treeOrder.clear()
-        let treeOrder = 0
         this.preOrderTraversal((block: BaseBlock) => {
             this.#assignNodeId(block)
             this.#blocks.push(block)
-            this.#treeOrder.set(block.nodeId!, treeOrder++)
             if (block.nodeId !== undefined) {
                 this.#nodeIdIndex.set(block.nodeId, block)
             }

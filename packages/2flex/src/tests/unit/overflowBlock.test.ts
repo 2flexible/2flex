@@ -43,6 +43,69 @@ describe('OverflowBlock', () => {
         afterEach(() => {
             canvas.isFocused = false
         })
+        it('keeps both scrollbars attached across zoom and pan', async () => {
+            block.set({ x: 80, y: 90, overflow: 'scroll' })
+            block.addChild(new Block({ width: 300, height: 300 }))
+            await flush()
+            const [horizontal] = xScrollBars()
+            const [vertical] = yScrollBars()
+            for (const view of [
+                { scale: 2, tx: -100, ty: -140 },
+                { scale: 2, tx: -60, ty: -90 },
+                { scale: 0.75, tx: 20, ty: 40 },
+            ]) {
+                canvas.view = view
+                canvas.flush()
+                expect(horizontal.x()).toBeCloseTo(block.x())
+                expect(horizontal.y() + horizontal.height()).toBeCloseTo(
+                    block.y() + block.height()
+                )
+                expect(vertical.y()).toBeCloseTo(block.y())
+                expect(vertical.x() + vertical.width()).toBeCloseTo(
+                    block.x() + block.width()
+                )
+            }
+        })
+        it('scrolls by dragging the bars after zoom and pan', async () => {
+            canvas.view = { scale: 2, tx: -100, ty: -140 }
+            block.set({ x: 80, y: 90, overflow: 'scroll' })
+            block.addChild(new Block({ width: 300, height: 300 }))
+            await flush()
+            allowMouse(canvas)
+            const surface = canvas.canvas
+            for (const [x, y, dx, dy] of [
+                [80, 225, 30, 0],
+                [245, 60, 0, 30],
+            ]) {
+                dispatchMouse(surface, 'mousedown', x, y, 1)
+                dispatchMouse(surface, 'mousemove', x + dx, y + dy, 1)
+                dispatchMouse(surface, 'mouseup', x + dx, y + dy, 0)
+                await flush()
+            }
+            expect(block.overflowPositionX()).toBeLessThan(0)
+            expect(block.overflowPositionY()).toBeLessThan(0)
+        })
+        it('keeps scrollbars on a fixed parent when the view changes', async () => {
+            block.set({
+                position: 'fixed',
+                left: 80,
+                top: 90,
+                overflow: 'scroll',
+            })
+            await flush()
+            canvas.view = { scale: 2, tx: -100, ty: -140 }
+            canvas.flush()
+            const [horizontal] = xScrollBars()
+            const [vertical] = yScrollBars()
+            expect(horizontal.x()).toBeCloseTo(block.x())
+            expect(horizontal.y() + horizontal.height()).toBeCloseTo(
+                block.y() + block.height()
+            )
+            expect(vertical.x() + vertical.width()).toBeCloseTo(
+                block.x() + block.width()
+            )
+            expect(vertical.y()).toBeCloseTo(block.y())
+        })
         it('should hide overflow', async () => {
             block.set({ overflow: 'hidden' })
             const childBlock = new Block({
@@ -372,6 +435,38 @@ describe('OverflowBlock', () => {
             expect(
                 canvas.find({ name: OVERFLOW_Y_SCROLL_BAR_BLOCK_NAME })
             ).toHaveLength(1)
+        })
+        it('paints both bars over each outlined rectangle added in sequence', async () => {
+            for (const x of [20, 150, 280]) {
+                const owner = new RectangleBlock({
+                    position: 'absolute',
+                    x,
+                    y: 50,
+                    width: 100,
+                    height: 100,
+                    backgroundColor: 'red',
+                    selectable: true,
+                    hotLines: true,
+                })
+                canvas.add(owner)
+                await flush()
+                owner.set({ overflow: 'scroll' })
+                await flush()
+            }
+            for (const x of [20, 150, 280]) {
+                for (const [px, py] of [
+                    [x + 40, 142],
+                    [x + 92, 90],
+                ]) {
+                    const pixel = canvas.context!.getImageData(
+                        px,
+                        py,
+                        1,
+                        1
+                    ).data
+                    expect([...pixel]).toEqual([128, 128, 128, 255])
+                }
+            }
         })
         it('should paint the scroll bars below the hot lines of their owner', async () => {
             const owner = new RectangleBlock({
