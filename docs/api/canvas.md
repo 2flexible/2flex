@@ -117,6 +117,38 @@ Whether the mouse events are delivered to the canvas.
 
 ## Accessors
 
+### multiSelect
+
+#### Get Signature
+
+```ts
+get multiSelect(): boolean;
+```
+
+Whether the canvas manages multi-selection.
+
+##### Returns
+
+`boolean`
+
+---
+
+### selectedBlocks
+
+#### Get Signature
+
+```ts
+get selectedBlocks(): Block<BlockOptions>[];
+```
+
+Returns the visible, selectable blocks in the current selection.
+
+##### Returns
+
+[`Block`](block.md)\<[`BlockOptions`](block-options.md)\>[]
+
+---
+
 ### context
 
 #### Get Signature
@@ -352,6 +384,54 @@ held blocks of a custom class.
 | Parameter   | Type                                    |
 | ----------- | --------------------------------------- |
 | ...`blocks` | _typeof_ [`BaseBlock`](base-block.md)[] |
+
+#### Returns
+
+`void`
+
+---
+
+### select()
+
+```ts
+select(...blocks): void;
+```
+
+Replaces the selection on a canvas with multi-selection enabled.
+
+#### Parameters
+
+| Parameter   | Type                                                                          |
+| ----------- | ----------------------------------------------------------------------------- |
+| ...`blocks` | [`BaseBlock`](base-block.md)\<[`BaseBlockOptions`](base-block-options.md)\>[] |
+
+#### Returns
+
+`void`
+
+---
+
+### selectAll()
+
+```ts
+selectAll(): void;
+```
+
+Selects all visible, selectable blocks when multi-selection is enabled.
+
+#### Returns
+
+`void`
+
+---
+
+### clearSelection()
+
+```ts
+clearSelection(): void;
+```
+
+Clears the current multi-selection.
 
 #### Returns
 

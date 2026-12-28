@@ -110,6 +110,22 @@ true
 
 ---
 
+### multiSelect?
+
+```ts
+multiSelect?: boolean;
+```
+
+Enables Shift-click, background drag selection, Select All and group dragging.
+
+#### Default Value
+
+```ts
+false
+```
+
+---
+
 ### history?
 
 ```ts
