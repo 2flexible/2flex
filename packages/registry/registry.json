@@ -37,6 +37,105 @@
             ]
         },
         {
+            "name": "arrow",
+            "type": "block",
+            "title": "Arrow",
+            "description": "Draw a straight or curved arrow with a configurable head and label.",
+            "dependencies": [],
+            "itemDependencies": [],
+            "block": "ArrowBlock",
+            "files": [
+                {
+                    "path": "blocks/arrow/arrow.ts",
+                    "target": "arrow/arrow.ts",
+                    "exports": ["ArrowBlock"]
+                }
+            ]
+        },
+        {
+            "name": "arrow-react",
+            "type": "block",
+            "title": "Arrow for React",
+            "description": "Draw a straight or curved arrow with a configurable head and label.",
+            "dependencies": [],
+            "itemDependencies": ["arrow"],
+            "variant": "react",
+            "block": "ArrowBlock",
+            "files": [
+                {
+                    "path": "blocks/arrow/arrow.react.ts",
+                    "target": "arrow/arrow.react.ts",
+                    "exports": ["Arrow"]
+                }
+            ]
+        },
+        {
+            "name": "code-editor",
+            "type": "block",
+            "title": "Code editor",
+            "description": "Edit multiline code with JavaScript highlighting, line numbers and selection.",
+            "dependencies": [],
+            "itemDependencies": [],
+            "block": "CodeEditorBlock",
+            "files": [
+                {
+                    "path": "blocks/code-editor/code-editor.ts",
+                    "target": "code-editor/code-editor.ts",
+                    "exports": ["CodeEditorBlock"]
+                }
+            ]
+        },
+        {
+            "name": "code-editor-react",
+            "type": "block",
+            "title": "Code editor for React",
+            "description": "Edit multiline code with JavaScript highlighting, line numbers and selection.",
+            "dependencies": [],
+            "itemDependencies": ["code-editor"],
+            "variant": "react",
+            "block": "CodeEditorBlock",
+            "files": [
+                {
+                    "path": "blocks/code-editor/code-editor.react.ts",
+                    "target": "code-editor/code-editor.react.ts",
+                    "exports": ["CodeEditor"]
+                }
+            ]
+        },
+        {
+            "name": "switch",
+            "type": "block",
+            "title": "Switch",
+            "description": "Toggle a boolean value with a sliding thumb.",
+            "dependencies": [],
+            "itemDependencies": [],
+            "block": "SwitchBlock",
+            "files": [
+                {
+                    "path": "blocks/switch/switch.ts",
+                    "target": "switch/switch.ts",
+                    "exports": ["SwitchBlock"]
+                }
+            ]
+        },
+        {
+            "name": "switch-react",
+            "type": "block",
+            "title": "Switch for React",
+            "description": "Toggle a boolean value with a sliding thumb.",
+            "dependencies": [],
+            "itemDependencies": ["switch"],
+            "variant": "react",
+            "block": "SwitchBlock",
+            "files": [
+                {
+                    "path": "blocks/switch/switch.react.ts",
+                    "target": "switch/switch.react.ts",
+                    "exports": ["Switch"]
+                }
+            ]
+        },
+        {
             "name": "input",
             "type": "block",
             "title": "Input",
