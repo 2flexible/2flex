@@ -992,11 +992,20 @@ export class Canvas {
                     (i) => ![...removedBlocks].includes(i.block)
                 )
             }
+            let cursorChanged = false
             for (const block of removedBlocks) {
+                // A reattached block can reuse its node ID, but its old hover
+                // and cursor registrations belong to the previous position.
+                if (block.nodeId !== undefined) {
+                    this.unregisterZIndex(block.nodeId)
+                    if (this.#registeredCursors.delete(block.nodeId))
+                        cursorChanged = true
+                }
                 this.#grid.removeBlock(block)
                 this.#scene.removeBlock(block)
             }
             this.#scene.buildSceneGraph()
+            if (cursorChanged) this.__releaseCanvasCursor()
             this.demandRefreshHead()
         }
     }

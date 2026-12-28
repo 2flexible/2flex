@@ -163,6 +163,50 @@ describe('ResizableBlock', () => {
             allowMouse(canvas)
             await flush()
         })
+        it('releases a hovered child when it is nested under another block', async () => {
+            block.set({ draggable: true, resizable: true })
+            const child = new Block({
+                x: 160,
+                y: 100,
+                width: 40,
+                height: 30,
+                selectable: true,
+                draggable: true,
+                resizable: true,
+                hotLines: true,
+            })
+            canvas.add(child)
+            await flush()
+            const surface = canvas.canvas
+            dispatchMouse(surface, 'mousedown', 180, 115, 1)
+            dispatchMouse(surface, 'mouseup', 180, 115)
+            await flush()
+            dispatchMouse(surface, 'mousemove', 200, 130)
+            expect(canvas.whoIsTheFirst(child.nodeId!)).toBe(true)
+
+            canvas.remove(child)
+            canvas.flush()
+            child.set({ position: 'relative', left: 0, top: 0 })
+            block.addChild(child)
+            canvas.flush()
+            expect(canvas.whoIsTheFirst(child.nodeId!)).toBe(false)
+
+            dispatchMouse(surface, 'mousemove', 70, 60)
+            dispatchMouse(surface, 'mousedown', 70, 60, 1)
+            dispatchMouse(surface, 'mousemove', 90, 70, 1)
+            dispatchMouse(surface, 'mouseup', 90, 70)
+            await flush()
+            expect([block.x(), block.y()]).toEqual([20, 10])
+            expect([child.x(), child.y()]).toEqual([20, 10])
+
+            dispatchMouse(surface, 'mousemove', 120, 110)
+            dispatchMouse(surface, 'mousedown', 120, 110, 1)
+            dispatchMouse(surface, 'mousemove', 150, 130, 1)
+            dispatchMouse(surface, 'mouseup', 150, 130)
+            await flush()
+            expect([block.width(), block.height()]).toEqual([130, 120])
+            expect([child.width(), child.height()]).toEqual([40, 30])
+        })
         it('should resize block by dragging', async () => {
             block.set({ resizable: true })
             await flush()
